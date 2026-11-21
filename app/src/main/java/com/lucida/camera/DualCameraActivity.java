@@ -1436,7 +1436,26 @@ public class DualCameraActivity extends Activity implements SurfaceHolder.Callba
                         reqB[cam] = rb;
                         fillReq(cam, rb);
                         cs.setRepeatingRequest(rb.build(), capCallback(cam), camH);
-                    } catch (Exception e) { fail("error", "开启预览失败：" + e.getMessage() + "。" + diag()); return; }
+                    } catch (Exception e) {
+                        // 完整请求起不来（vivo / OriginOS 等定制框架）：只留「目标 + 连续对焦」的最小请求先把画面拉起来
+                        AppLog.warn("预览请求", "完整请求失败：" + e.getMessage());
+                        try {
+                            CaptureRequest.Builder mb = d.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
+                            mb.addTarget(s);
+                            mb.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
+                            reqB[cam] = mb;
+                            cs.setRepeatingRequest(mb.build(), capCallback(cam), camH);
+                            synchronized (DualCameraActivity.this) { openedCount++; }
+                            if (openedCount >= needCount()) ui.post(new Runnable() { @Override public void run() {
+                                spinnerView.setVisibility(View.GONE);
+                                say("这台手机不吃完整相机参数，已用基础参数打开（变焦 / 曝光等仍可用）");
+                            } });
+                            return;
+                        } catch (Exception e2) {
+                            AppLog.warn("预览请求", "最小请求也失败：" + e2.getMessage());
+                        }
+                        fail("error", "开启预览失败：" + e.getMessage() + "。" + diag()); return;
+                    }
                     synchronized (DualCameraActivity.this) { openedCount++; }
                     if (openedCount >= needCount()) ui.post(new Runnable() { @Override public void run() {
                         spinnerView.setVisibility(View.GONE);
@@ -1465,18 +1484,27 @@ public class DualCameraActivity extends Activity implements SurfaceHolder.Callba
 
     /** 把这颗摄像头当前的所有状态（连续对焦 / 帧率 / 倍数 / 测光区域 / AE 锁 / 曝光补偿）写进预览请求（相机线程调用） */
     private void fillReq(int cam, CaptureRequest.Builder rb) {
-        rb.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
-        if (cam == 0) rb.set(CaptureRequest.FLASH_MODE, (torchByReq && torchOn) ? Integer.valueOf(CaptureRequest.FLASH_MODE_TORCH) : null);
-        if (reqStage < 2) rb.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, new Range<Integer>(fpsRange[cam][0], fpsRange[cam][1]));
+        // 每一项单独包 try：vivo / OriginOS 的定制相机框架里 Builder.set(key, null) 会走到 Integer 拆箱炸 NPE
+        // （AOSP 主线里 null = 删除字段，是安全的；定制框架不是）。以前 FLASH_MODE 传 null 是相机一开就崩的直接原因。
+        try { rb.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE); } catch (Throwable ignore) {}
+        if (cam == 0) {
+            // 手电筒：写显式的「亮 / 灭」，永远不写 null（null 在定制框架上会崩；TEMPLATE_PREVIEW 默认就是灭）
+            int flash = (torchByReq && torchOn) ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF;
+            try { rb.set(CaptureRequest.FLASH_MODE, Integer.valueOf(flash)); } catch (Throwable ignore) {}
+        }
+        if (reqStage < 2) {
+            try { rb.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, new Range<Integer>(fpsRange[cam][0], fpsRange[cam][1])); } catch (Throwable ignore) {}
+        }
         float z = reqZoom(cam);
-        if (Build.VERSION.SDK_INT >= 30) rb.set(CaptureRequest.CONTROL_ZOOM_RATIO, z);
-        else {
+        if (Build.VERSION.SDK_INT >= 30) {
+            try { rb.set(CaptureRequest.CONTROL_ZOOM_RATIO, z); } catch (Throwable ignore) {}
+        } else {
             Rect a = activeArr[cam];
             if (a != null) {
                 float zz = Math.max(1f, z);
                 int w = Math.round(a.width() / zz), h = Math.round(a.height() / zz);
                 int l = a.left + (a.width() - w) / 2, t = a.top + (a.height() - h) / 2;
-                rb.set(CaptureRequest.SCALER_CROP_REGION, new Rect(l, t, l + w, t + h));
+                try { rb.set(CaptureRequest.SCALER_CROP_REGION, new Rect(l, t, l + w, t + h)); } catch (Throwable ignore) {}
             }
         }
         // 下面这些「点按对焦 / 曝光补偿 / 锁定」只在真的用到时才写进请求；平时一律不写（写 null = 清掉）。

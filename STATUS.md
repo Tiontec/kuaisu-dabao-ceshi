@@ -1,5 +1,17 @@
 # 状态
 
+## 「无法打开相机」热修（vivo / iQOO / OriginOS）
+- **现象**：iQOO Z10x、iQOO Neo10 等 vivo 机型（Android 15 / 17）一打开相机就弹「无法打开相机」，报
+  `开启预览失败：Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference`，
+  诊断显示「请求完成 0/0」「会话 后✓前✗」——会话建好了、预览请求发不出去。vivo 三台都一样。
+- **根因**：`fillReq()` 里后置摄像头每次都要写 `rb.set(CaptureRequest.FLASH_MODE, null)`（手电筒关着时写 null = 「清掉」）。
+  AOSP 主线框架里 `set(key, null)` 是安全语义（删除该字段），**但 vivo 的定制相机框架会走到 Integer 拆箱，直接 NPE**。
+  手电筒默认是关的 → 等于每次开相机必炸。这版安卓工程从来没在真机上跑过（只做过 javac 检查），所以 vivo 是第一台暴露问题的机器。
+- **修法**：
+  1. `FLASH_MODE` 永远写显式值（亮 = `FLASH_MODE_TORCH`，灭 = `FLASH_MODE_OFF`），不再写 null；`TEMPLATE_PREVIEW` 默认就是灭，行为不变。
+  2. `fillReq()` 里每一项 `rb.set` 单独包了 try/catch——某一项在别的机型再炸也不会把整帧预览拖死。
+  3. `onConfigured` 里万一完整请求还是失败，用「只留目标 + 连续对焦」的最小请求先把画面拉起来，再不行才报错。
+
 ## 2.0.0（versionCode 20000）· 设置整页（合并 B 第 3 次交付）+ 液态玻璃
 - **合并 B_delivery_03**：设置变成三层页面（设置主页 → 集合二级页 → 单选页），所有条目来自一份注册表（由 `tools/gen_settings.py` 同时生成 iOS / 安卓）。已把 1.8/1.9 接好线的 8 项（实况帧率/时长/保存方式/计时、变焦速度、超广角、长焦倍数、变焦倍率扩充）改成可用；前置画面镜像默认关。
 - **面板「编辑」排序**：用 A 自己的 1.7.0 版（B 也做了一份，没有采用，原因见交付说明）。

@@ -1147,7 +1147,8 @@ public class DualCameraActivity extends Activity implements SurfaceHolder.Callba
                 rep.append(id).append(": 等效").append(Math.round(eq)).append("mm ").append(px / 1000000f).append("MP").append(ok && !mono ? "" : "（不可用）").append("；");
                 if (id.equals(mainBackId) || !ok || mono || eq <= 0 || px < 2500000L) continue;
                 float r = eq / mainEq;
-                if (r >= .3f && r <= .85f && px > bestUw) { bestUw = px; uwId = id; uwRatio = Math.round(r * 10f) / 10f; }
+                // 调宽超广角识别下限：从 .3f 改为 .2f，兼容更多安卓机型的 0.5~0.8 倍广角（如 0.6×、0.5× 等）
+                if (r >= .2f && r <= .85f && px > bestUw) { bestUw = px; uwId = id; uwRatio = Math.round(r * 10f) / 10f; }
                 else if (r >= 1.5f && px > bestTele) { bestTele = px; teleId = id; teleRatio = Math.round(r * 2f) / 2f; }
             }
         } catch (Throwable t) { rep.append("枚举出错：").append(t); }
@@ -1177,10 +1178,26 @@ public class DualCameraActivity extends Activity implements SurfaceHolder.Callba
     /** 转盘倍数变了：该换镜头就换（单摄后置才换；双摄 / 录像中不换） */
     private void maybeSwitchLens(float z) {
         if (!lensExtOn()) return;
-        int want = (uwId != null && z < 0.995f) ? -1 : (teleId != null && z >= teleRatio * 0.995f) ? 1 : 0;
+        // 先检查这台手机是否是合成摄像头（多数手机由系统无缝切换，我们的代码最好让渡）
+        boolean synthetic = zoomMin[0] < 0.98f;
+        if (synthetic) {
+            // 合成摄像头：让系统来换，我们只记录状态，不主动调用 switchLens
+            // 但仍记录一下当前检测到的镜头，用于显示
+            AppLog.info("镜头", "合成摄像头 detected zoomMin="+zoomMin[0]+"，让系统自动切换超广角/长焦");
+            // 仍更新 lensReport，让 UI 显示当前可用镜头
+            StringReport();
+            return;
+        }
+        // 非合成摄像头：才由我们的代码尝试控制切换
+        int want = 0;
+        // 变焦低于 0.95× 时尝试切换到超广角（兼容 0.6×、0.5× 等常见广角倍数）
+        if (uwId != null && z < 0.95f) want = -1;
+        // 变焦达到 teleRatio 的 90% 时尝试切换到长焦，阈值放宽避免抖动
+        else if (teleId != null && z >= teleRatio * 0.9f) want = 1;
         if (want == curLens) return;
         if (recording || clipping) return;
         if (System.currentTimeMillis() < lensBusyUntil) return;
+        AppLog.info("镜头", "maybeSwitchLens(z="+String.format("%.2f",z)+") -> want="+want+"(curLens="+curLens+", synth="+synthetic+")");
         switchLens(want);
     }
 

@@ -1185,7 +1185,8 @@ public class DualCameraActivity extends Activity implements SurfaceHolder.Callba
             // 但仍记录一下当前检测到的镜头，用于显示
             AppLog.info("镜头", "合成摄像头 detected zoomMin="+zoomMin[0]+"，让系统自动切换超广角/长焦");
             // 仍更新 lensReport，让 UI 显示当前可用镜头
-            StringReport();
+            lensReport = (uwId != null ? "超广角 " + uwId + "（" + uwRatio + "×）" : "无超广角") + "，" + (teleId != null ? "长焦 " + teleId + "（" + teleRatio + "×）" : "无长焦") + "。后置镜头：" + rep;
+            AppLog.info("镜头", lensReport);
             return;
         }
         // 非合成摄像头：才由我们的代码尝试控制切换

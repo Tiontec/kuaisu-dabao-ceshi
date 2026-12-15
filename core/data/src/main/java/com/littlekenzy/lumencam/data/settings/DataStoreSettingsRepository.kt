@@ -125,6 +125,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val activeLutStudioTemplateId = stringPreferencesKey("lut_active_tpl_id")
         val activeLutStudioName = stringPreferencesKey("lut_active_name")
         val panelOrder = stringPreferencesKey("panel_order")
+        val splashWave = booleanPreferencesKey("splash_wave")
+        val waveMode = stringPreferencesKey("wave_mode")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -229,6 +231,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             activeLutStudioTemplateId = p[Keys.activeLutStudioTemplateId] ?: d.activeLutStudioTemplateId,
             activeLutStudioName = p[Keys.activeLutStudioName] ?: d.activeLutStudioName,
             panelOrder = p[Keys.panelOrder] ?: d.panelOrder,
+            splashWave = p[Keys.splashWave] ?: d.splashWave,
+            waveMode = p[Keys.waveMode] ?: d.waveMode,
         )
     }
 
@@ -321,6 +325,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         p[Keys.activeLutStudioTemplateId] = n.activeLutStudioTemplateId
         p[Keys.activeLutStudioName] = n.activeLutStudioName
         p[Keys.panelOrder] = n.panelOrder
+        p[Keys.splashWave] = n.splashWave
+        p[Keys.waveMode] = n.waveMode
     }
 
     private fun readMirrorBackup(): AppSettings? {

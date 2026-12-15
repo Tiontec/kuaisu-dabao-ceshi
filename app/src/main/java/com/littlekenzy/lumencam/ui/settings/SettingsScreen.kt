@@ -167,6 +167,26 @@ fun SettingsScreen(
         }
 
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // ============ 波浪动画（需求4：用户要求可配置）============
+            SettingsGroupHeader("波浪动画")
+            SettingsGroupCard {
+                SettingsToggleRow(
+                    title = "开屏波浪动画",
+                    subtitle = "打开澄影相机时先显示图标与文字，再用波浪过渡到拍摄界面；关闭时快速打开",
+                    checked = s.splashWave,
+                    onChange = { v -> vm.update { it.copy(splashWave = v) } },
+                )
+                SettingsRow(
+                    title = "波浪模式",
+                    subtitle = "快速冷启动：波浪推走开屏，下面是实时拍摄画面（默认）；截图折射：抓取页面截图做折射（静态）",
+                )
+                Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SegChip("快速冷启动", s.waveMode == "live") { vm.update { it.copy(waveMode = "live") } }
+                    SegChip("截图折射", s.waveMode == "refract") { vm.update { it.copy(waveMode = "refract") } }
+                    SegChip("无", s.waveMode == "none") { vm.update { it.copy(waveMode = "none") } }
+                }
+            }
+
             // ============ 界面与外观 ============
             SettingsGroupHeader("界面与外观")
             SettingsGroupCard {

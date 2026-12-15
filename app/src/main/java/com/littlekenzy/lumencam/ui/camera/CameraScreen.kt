@@ -123,6 +123,7 @@ import com.littlekenzy.lumencam.designsystem.glass.rememberReduceMotion
 import com.littlekenzy.lumencam.ui.camera.SpecPill
 import com.littlekenzy.lumencam.ui.camera.RoundGlassButton
 import com.littlekenzy.lumencam.ui.camera.QuickPanel
+import com.littlekenzy.lumencam.ui.camera.ZoomTicksBar
 import com.littlekenzy.lumencam.ui.camera.ModeHint
 import com.littlekenzy.lumencam.ui.camera.TopBar
 import com.littlekenzy.lumencam.ui.camera.BottomControls
@@ -302,7 +303,7 @@ private fun CameraScreen(
                             state.modes.getOrNull(idx + dir)?.let(vm::onModeSelected)
                         },
                     )
-                    .semantics { contentDescription = "Viewfinder. Tap to focus, press and hold to lock exposure, pinch to zoom, swipe to change mode." },
+                    .semantics { contentDescription = "取景框。点按对焦，长按锁定曝光，双指变焦，横滑切换模式。" },
             ) {
                 if (state.settings.showGrid) GridOverlay(Modifier.fillMaxSize())
                 if (state.settings.showLevel) LevelIndicator(Modifier.fillMaxSize())
@@ -818,7 +819,93 @@ private fun BottomControls(
             }
         }
 
-        // 需求1②：变焦滑动条已隐藏（含其上方功能键条）；变焦走双指手势与镜头切换
+        // 变焦滑动条（用户要求保留：双指变焦 + 点档位展开的 100× 对数滑条）
+
+        // Expandable Liquid Glass 100× Logarithmic Zoom Slider (opens when tapping active zoom chip).
+        val minZoom = state.minZoom
+        val maxZoom = state.maxZoom
+        AnimatedVisibility(
+            visible = state.showZoomSlider && maxZoom > minZoom + 0.05f,
+            enter = if (reduceMotion) fadeIn(tween(120)) else slideInVertically(liquidJellySpring()) { it / 2 } + fadeIn(tween(150)),
+            exit = if (reduceMotion) fadeOut(tween(100)) else slideOutVertically { it / 2 } + fadeOut(tween(120)),
+        ) {
+            GlassPanel(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                cornerRadius = 22.dp,
+                overGpuGlass = true,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (state.extraDigitalZoom > 1.05f) {
+                                "Force Zoom · ${vm.formatZoom(state.zoom)} (HW ${vm.formatZoom(state.hardwareZoom)})"
+                            } else {
+                                "Zoom · ${vm.formatZoom(state.zoom)}"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                        )
+                        GlassChip(
+                            text = "完成",
+                            selected = false,
+                            onClick = { vm.onToggleZoomSlider(false) },
+                            overGpuGlass = false,
+                            minWidth = 36.dp,
+                        )
+                    }
+                    GlassSlider(
+                        value = ZoomMath.zoomToLogFraction(state.zoom, minZoom, maxZoom),
+                        onValueChange = vm::onZoomLogFraction,
+                        valueRange = 0f..1f,
+                        activeTrackColor = LumenColors.Gold,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.24f),
+                        modifier = Modifier.semantics { contentDescription = "Zoom slider up to ${vm.formatZoom(maxZoom)}" },
+                    )
+                    val quickStops = remember(minZoom, maxZoom) {
+                        buildList {
+                            if (minZoom < 0.85f) add(minZoom)
+                            listOf(1f, 2f, 5f, 10f, 30f, 50f, 100f).forEach { stop ->
+                                if (stop in minZoom..maxZoom) add(stop)
+                            }
+                            if (lastOrNull()?.let { abs(it - maxZoom) > 0.5f } == true) add(maxZoom)
+                        }
+                    }
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        quickStops.forEach { stop ->
+                            val isNear = abs(state.zoom - stop) / stop.coerceAtLeast(1f) < 0.08f
+                            GlassChip(
+                                text = vm.formatZoom(stop),
+                                selected = isNear,
+                                onClick = { vm.onZoomTo(stop) },
+                                overGpuGlass = false,
+                                minWidth = 36.dp,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 图1：变焦刻度条（.5 1 2 3 5 10 15 20 25 30 50 80 100，当前档黄字深色圆底）
+        if (maxZoom > 1.05f) {
+            ZoomTicksBar(
+                zoom = state.zoom,
+                minZoom = minZoom,
+                maxZoom = maxZoom,
+                formatZoom = vm::formatZoom,
+                onZoomTo = vm::onZoomTo,
+            )
+        }
 
         // 图1 模式条：视频/照片（选中黄字+胶囊）；右侧镜像(黄=开)与闪光灯圆钮
         if (!state.isRecording) {

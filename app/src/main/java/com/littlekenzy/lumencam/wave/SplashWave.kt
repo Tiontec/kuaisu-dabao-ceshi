@@ -27,12 +27,14 @@ import com.littlekenzy.lumencam.R
 @Composable
 fun SplashWaveOverlay(
     onFinish: () -> Unit,
+    enabled: Boolean = true,
+    waveMode: String = "live",
     refractCapture: (() -> Bitmap?)? = null,
 ) {
     val context = LocalContext.current
-    // 模式："live"（快速冷启动，默认）/ "refract"（截图折射）/ "none"（无波浪直接进）
-    val mode = remember { WaveTransitionView.mode(context) }
-    if (mode == "none") {
+    // 设置里的波浪模式："live"（快速冷启动，默认）/ "refract"（截图折射）/ "none"（无波浪直接进）
+    val mode = waveMode.ifBlank { "live" }
+    if (!enabled || mode == "none") {
         LaunchedEffect(Unit) { onFinish() }
         return
     }
@@ -64,26 +66,44 @@ fun SplashWaveOverlay(
                     val splashBm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     splash.draw(Canvas(splashBm))
                     splash.visibility = View.GONE
+                    root.postDelayed({
+                        if (root.parent != null) {
+                            onFinish()
+                            (root.parent as? ViewGroup)?.removeView(root)
+                        }
+                    }, 4500)
                     val onDone = Runnable {
                         onFinish()
-                        (root as? ViewGroup)?.removeAllViews()
+                        (root.parent as? ViewGroup)?.removeView(root)
                     }
                     val wave = WaveTransitionView(
                         ctx, splashBm, camBm, w / dens, true, onDone, null,
                     )
+                    wave.setZOrderMediaOverlay(true)
                     root.addView(wave, FrameLayout.LayoutParams(-1, -1))
                 } else {
                     // 快速冷启动（实时版）
                     val launchBm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     splash.draw(Canvas(launchBm))
+                    // 安全兜底：无论 GL 回调是否触发，最多 4.5s 后强制收尾，
+                    // 防止 GLSurfaceView 因设备不支持/初始化失败而永久挡住主界面
+                    root.postDelayed({
+                        if (root.parent != null) {
+                            onFinish()
+                            (root.parent as? ViewGroup)?.removeView(root)
+                        }
+                    }, 4500)
                     val onDone = Runnable {
                         onFinish()
-                        (root as? ViewGroup)?.removeAllViews()
+                        (root.parent as? ViewGroup)?.removeView(root)
                     }
                     val onFirstFrame = Runnable { splash.visibility = View.GONE }
                     val wave = WaveTransitionView(
                         ctx, launchBm, null, w / dens, true, onDone, onFirstFrame,
                     )
+                    // 关键：GL 层不能盖在 UI 之上——用 media overlay 层级，
+                    // 波浪扫过的区域露出下面真实界面，UI 仍然可点
+                    wave.setZOrderMediaOverlay(true)
                     root.addView(wave, FrameLayout.LayoutParams(-1, -1))
                 }
             }

@@ -166,4 +166,8 @@ data class AppSettings(
     val activeLutStudioName: String = "",
     /** 功能面板按钮顺序（逗号分隔的按钮 id；空 = 默认顺序）。参照澄影 PanelRegistry。 */
     val panelOrder: String = "",
+    /** 需求4：开屏波浪动画开关（照 iOS 澄影「开屏波浪动画」）。 */
+    val splashWave: Boolean = true,
+    /** 需求4：波浪模式 "live"=快速冷启动（默认）/ "refract"=截图折射 / "none"=无。 */
+    val waveMode: String = "live",
 )

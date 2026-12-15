@@ -93,7 +93,11 @@ class MainActivity : ComponentActivity() {
                 // 需求4：开屏波浪（快速冷启动 / 截图折射 / 无，照 lucida-wave-skill 实时版移植）
                 var splashDone by remember { mutableStateOf(false) }
                 if (!splashDone) {
-                    SplashWaveOverlay(onFinish = { splashDone = true })
+                    SplashWaveOverlay(
+                        onFinish = { splashDone = true },
+                        enabled = settings.splashWave,
+                        waveMode = settings.waveMode,
+                    )
                 }
                 LumenNavHost(
                     checkingUpdate = manualStatus is ManualCheckResult.Checking,

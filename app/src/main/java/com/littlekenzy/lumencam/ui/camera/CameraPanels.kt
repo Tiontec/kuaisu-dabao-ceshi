@@ -122,9 +122,9 @@ fun FilterPanel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 GlassChip("专业风格", selectedTab == "PRO_STYLE", { selectedTab = "PRO_STYLE" })
-                GlassChip("Film", selectedTab == "CREATIVE", { selectedTab = "CREATIVE" })
+                GlassChip("胶片", selectedTab == "CREATIVE", { selectedTab = "CREATIVE" })
                 GlassChip("常用", selectedTab == "MOST_USED", { selectedTab = "MOST_USED" })
-                GlassChip("Templates", selectedTab == "TEMPLATES", { selectedTab = "TEMPLATES" })
+                GlassChip("模板", selectedTab == "TEMPLATES", { selectedTab = "TEMPLATES" })
                 GlassChip("LUTs (${importedLuts.size})", selectedTab == "LUTS", { selectedTab = "LUTS" })
                 GlassChip("LUT 创意工房", false, onOpenLutStudio, contentDescription = "打开 LUT 创意工房")
             }
@@ -410,14 +410,14 @@ fun ProPanel(
                 )
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassChip("Peaking", peaking, { onAssist(!peaking, null, null) }, contentDescription = "对焦峰值")
-                GlassChip("Zebra", zebra, { onAssist(null, !zebra, null) }, contentDescription = "斑马纹")
+                GlassChip("峰值", peaking, { onAssist(!peaking, null, null) }, contentDescription = "对焦峰值")
+                GlassChip("斑马纹", zebra, { onAssist(null, !zebra, null) }, contentDescription = "斑马纹")
                 GlassChip("直方图", histogramOn, { onAssist(null, null, !histogramOn) }, contentDescription = "直方图")
                 if (rawAvailable) GlassChip("RAW+JPEG", rawEnabled, onToggleRaw, contentDescription = "同时保存 RAW DNG 与 JPEG")
             }
             if (!caps.supportsManualExposure && !caps.supportsManualFocus) {
                 Text(
-                    "This camera doesn't expose manual sensor control – only exposure compensation is available.",
+                    "这台相机的手动传感器控制不可用，仅能调节曝光补偿。",
                     style = MaterialTheme.typography.bodySmall, color = style.contentMuted,
                 )
             }
@@ -430,7 +430,7 @@ private fun AutoRow(label: String, isAuto: Boolean, onAuto: () -> Unit, content:
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { content() }
         Spacer(Modifier.padding(start = 8.dp))
-        GlassChip("A", isAuto, onAuto, contentDescription = "$label automatic", minWidth = 28.dp)
+        GlassChip("A", isAuto, onAuto, contentDescription = "${label}自动", minWidth = 28.dp)
     }
 }
 

@@ -92,6 +92,8 @@ object SettingsJsonCodec {
             "activeLutStudioTemplateId" to quote(s.activeLutStudioTemplateId),
             "activeLutStudioName" to quote(s.activeLutStudioName),
             "panelOrder" to quote(s.panelOrder),
+            "splashWave" to s.splashWave.toString(),
+            "waveMode" to quote(s.waveMode),
         )
         return pairs.entries.joinToString(prefix = "{", postfix = "}") { (k, v) -> "\"$k\":$v" }
     }
@@ -177,6 +179,8 @@ object SettingsJsonCodec {
             activeLutStudioTemplateId = map["activeLutStudioTemplateId"] ?: d.activeLutStudioTemplateId,
             activeLutStudioName = map["activeLutStudioName"] ?: d.activeLutStudioName,
             panelOrder = map["panelOrder"] ?: d.panelOrder,
+            splashWave = map["splashWave"]?.toBooleanStrictOrNull() ?: d.splashWave,
+            waveMode = map["waveMode"] ?: d.waveMode,
         )
     }
 

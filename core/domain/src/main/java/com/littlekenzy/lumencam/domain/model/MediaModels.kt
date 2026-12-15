@@ -43,21 +43,21 @@ data class GeoLocation(val latitude: Double, val longitude: Double, val altitude
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class ShutterSoundStyle(val label: String) {
-    CLASSIC("Classic"),
-    SOFT("Soft"),
-    CRISP("Crisp"),
-    SYSTEM("System"),
+    CLASSIC("经典"),
+    SOFT("柔和"),
+    CRISP("清脆"),
+    SYSTEM("系统"),
 }
 
 enum class ExportQuality(val label: String, val jpegQuality: Int, val maxLongEdge: Int) {
-    MAXIMUM("Maximum", 100, Int.MAX_VALUE),
-    HIGH("High", 92, Int.MAX_VALUE),
-    BALANCED("Balanced", 85, 3072),
+    MAXIMUM("最高", 100, Int.MAX_VALUE),
+    HIGH("高", 92, Int.MAX_VALUE),
+    BALANCED("均衡", 85, 3072),
     SMALL("Small", 75, 1600),
 }
 
 enum class CleanShotDuration(val label: String, val maxSeconds: Int, val isSmart: Boolean = false) {
-    SMART("Smart", 8, isSmart = true),
+    SMART("智能", 8, isSmart = true),
     SEC_3("3 s", 3),
     SEC_5("5 s", 5),
     SEC_8("8 s", 8),
@@ -66,16 +66,16 @@ enum class CleanShotDuration(val label: String, val maxSeconds: Int, val isSmart
 }
 
 enum class ProcessingQuality(val label: String) {
-    AUTO("Auto"),
-    FAST("Fast"),
-    BALANCED("Balanced"),
-    BEST("Best"),
+    AUTO("自动"),
+    FAST("快速"),
+    BALANCED("均衡"),
+    BEST("最佳"),
 }
 
 enum class SuperResZoomMode(val label: String) {
-    AUTO("Auto (≥1.5×)"),
-    ALWAYS("Always"),
-    OFF("Off"),
+    AUTO("自动（≥1.5×）"),
+    ALWAYS("始终"),
+    OFF("关闭"),
 }
 
 /**

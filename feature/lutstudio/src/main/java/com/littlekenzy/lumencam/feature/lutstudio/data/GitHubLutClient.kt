@@ -344,14 +344,14 @@ class GitHubLutClient(
                     while (true) {
                         if (isCancelled()) {
                             tmp.delete()
-                            return@withContext Result.failure(java.util.concurrent.CancellationException("Download cancelled"))
+                            return@withContext Result.failure(java.util.concurrent.CancellationException("下载 cancelled"))
                         }
                         val n = inp.read(buf)
                         if (n <= 0) break
                         downloaded += n
                         if (downloaded > maxBytes) {
                             tmp.delete()
-                            return@withContext Result.failure(IllegalStateException("Download exceeded ${maxBytes / (1024 * 1024)} MB safety cap."))
+                            return@withContext Result.failure(IllegalStateException("下载 exceeded ${maxBytes / (1024 * 1024)} MB safety cap."))
                         }
                         out.write(buf, 0, n)
                         onProgress(downloaded, total)

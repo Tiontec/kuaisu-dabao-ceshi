@@ -112,7 +112,7 @@ class GitHubUpdateChecker @Inject constructor(
             if (tag.isEmpty()) return null
 
             val normalized = VersionComparator.normalize(tag)
-            val title = obj.optString("name", "").trim().ifEmpty { "Lumen Cam $tag" }
+            val title = obj.optString("name", "").trim().ifEmpty { "液态相机 $tag" }
             val htmlUrl = obj.optString("html_url", "").trim().ifEmpty { "$REPO_RELEASES_URL/tag/$tag" }
             val rawNotes = obj.optString("body", "").trim()
 
@@ -157,7 +157,7 @@ class GitHubUpdateChecker @Inject constructor(
         }
 
         private fun cleanReleaseNotes(markdown: String): String {
-            if (markdown.isBlank()) return "Versi terbaru Lumen Cam sudah tersedia dengan peningkatan performa dan stabilitas."
+            if (markdown.isBlank()) return "Versi terbaru 液态相机 sudah tersedia dengan peningkatan performa dan stabilitas."
             val lines = markdown.removePrefix("\uFEFF")
                 .lines()
                 .takeWhile { !it.trimStart().startsWith("### SHA-256", ignoreCase = true) }

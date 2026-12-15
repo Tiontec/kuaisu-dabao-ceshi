@@ -96,18 +96,18 @@ data class ClipAnalysis(
 // ------------------------------------------------------------------ Timeline & Duration
 
 enum class TimelineStrategy(val label: String, val description: String) {
-    SMART("Smart", "Motion-weighted timing around key frames"),
-    EQUAL("Equal", "每个片段分配 T / N 秒"),
-    NATURAL("Natural", "Real speed; trims or holds edges to hit T"),
-    KEY_FRAME_FOCUS("Key-frame", "以每个关键帧为中心并停留"),
-    MANUAL("Manual", "总时长锁定，可自由拖动边缘"),
+    SMART("智能", "Motion-weighted timing around key frames"),
+    EQUAL("均分", "每个片段分配 T / N 秒"),
+    NATURAL("自然", "Real speed; trims or holds edges to hit T"),
+    KEY_FRAME_FOCUS("关键帧", "以每个关键帧为中心并停留"),
+    MANUAL("手动", "总时长锁定，可自由拖动边缘"),
 }
 
 enum class FillMethod(val label: String) {
     SLOW_MOTION("慢动作"),
     STILL_HOLD("Key-frame hold"),
-    BOUNCE("Bounce"),
-    LOOP("Loop"),
+    BOUNCE("往返"),
+    LOOP("循环"),
 }
 
 enum class TransitionKind(val label: String) {
@@ -121,7 +121,7 @@ enum class TransitionKind(val label: String) {
 }
 
 enum class AspectPreset(val label: String, val widthRatio: Int, val heightRatio: Int) {
-    ORIGINAL("Original", 0, 0),
+    ORIGINAL("原图", 0, 0),
     RATIO_9_16("9:16", 9, 16),
     RATIO_16_9("16:9", 16, 9),
     RATIO_1_1("1:1", 1, 1),
@@ -141,14 +141,14 @@ enum class OutputResolution(val label: String, val shortEdge: Int, val longEdge:
     FHD_1080P("1080p", 1080, 1920),
     QHD_1440P("1440p", 1440, 2560),
     UHD_4K("4K", 2160, 3840),
-    ORIGINAL("Original", 0, 0),
+    ORIGINAL("原图", 0, 0),
 }
 
 enum class BitratePreset(val label: String, val factor: Float) {
-    LOW("Low", 0.55f),
-    MEDIUM("Medium", 0.85f),
-    HIGH("High", 1.0f),
-    MAXIMUM("Maximum", 1.45f),
+    LOW("低", 0.55f),
+    MEDIUM("中", 0.85f),
+    HIGH("高", 1.0f),
+    MAXIMUM("最高", 1.45f),
     CUSTOM("Custom", 1.0f),
 }
 
@@ -163,7 +163,7 @@ enum class VideoCodecChoice(val label: String, val mime: String) {
 }
 
 enum class InterpolationMethod(val label: String) {
-    AUTO("Auto"),
+    AUTO("自动"),
     OPTICAL_FLOW("GPU Optical Flow"),
     ML_RIFE("ML (RIFE)"),
     FRAME_BLEND("帧混合"),
@@ -171,13 +171,13 @@ enum class InterpolationMethod(val label: String) {
 }
 
 enum class StabilizationStrength(val label: String, val cropScale: Float, val smoothTauSec: Float) {
-    OFF("Off", 1.0f, 0f),
+    OFF("关闭", 1.0f, 0f),
     SMOOTH("Smooth", 1.08f, 0.25f),
     STRONG("Strong", 1.16f, 0.45f),
 }
 
 enum class AudioMode(val label: String) {
-    ORIGINAL("Original"),
+    ORIGINAL("原图"),
     MUTE("Mute"),
     MUSIC("添加配乐"),
 }
@@ -196,9 +196,9 @@ enum class PlatformPreset(
     val resolution: OutputResolution = OutputResolution.FHD_1080P,
     val fps: Int = 30,
 ) {
-    REELS_15("Reels / TikTok 15 s", 15.0, AspectPreset.RATIO_9_16),
-    REELS_30("Reels / TikTok 30 s", 30.0, AspectPreset.RATIO_9_16),
-    SHORTS_60("YouTube Shorts 60 s", 60.0, AspectPreset.RATIO_9_16),
+    REELS_15("短视频 / TikTok 15 s", 15.0, AspectPreset.RATIO_9_16),
+    REELS_30("短视频 / TikTok 30 s", 30.0, AspectPreset.RATIO_9_16),
+    SHORTS_60("YouTube 短片 60 s", 60.0, AspectPreset.RATIO_9_16),
     IG_FEED_1_1("Instagram 1:1 · 30 s", 30.0, AspectPreset.RATIO_1_1),
     IG_FEED_4_5("Instagram 4:5 · 30 s", 30.0, AspectPreset.RATIO_4_5),
     STORY_15("Story 15 s", 15.0, AspectPreset.RATIO_9_16),

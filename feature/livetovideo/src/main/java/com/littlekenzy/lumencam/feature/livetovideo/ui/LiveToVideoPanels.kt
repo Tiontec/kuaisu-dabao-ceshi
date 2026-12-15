@@ -443,7 +443,7 @@ internal fun QualityPanel(
 
         // Frame rate (24, 25, 30, 50, 60, Match source)
         val supports60 = caps?.supports60Fps(s.resolution) != false
-        SectionLabel("Frame rate · ${caps?.resolvedInterpolationLabel(s.interpolation) ?: "Auto"}")
+        SectionLabel("Frame rate · ${caps?.resolvedInterpolationLabel(s.interpolation) ?: "自动"}")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(0 to "Match", 24 to "24", 25 to "25", 30 to "30", 50 to "50", 60 to "60").forEach { (fpsVal, label) ->
                 if (fpsVal < 50 || supports60) {
@@ -570,7 +570,7 @@ internal fun QualityPanel(
             OutlinedTextField(
                 value = presetName,
                 onValueChange = { presetName = it },
-                placeholder = { Text("Preset name (e.g. Reels 20s 60fps)", fontSize = 11.sp) },
+                placeholder = { Text("Preset name (e.g. 短视频 20s 60fps)", fontSize = 11.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
@@ -780,7 +780,7 @@ internal fun ExportPanel(
                 fontSize = 12.sp,
             )
             Text(
-                "Interpolation: ${caps?.resolvedInterpolationLabel(s.interpolation) ?: "Auto"} · Fast-start MP4",
+                "Interpolation: ${caps?.resolvedInterpolationLabel(s.interpolation) ?: "自动"} · Fast-start MP4",
                 color = Color.White.copy(alpha = 0.72f),
                 fontSize = 11.sp,
             )
@@ -870,7 +870,7 @@ internal fun ExportPanel(
                         )
                         val altAspect = if (s.aspectPreset == AspectPreset.RATIO_9_16) AspectPreset.RATIO_16_9 else AspectPreset.RATIO_9_16
                         GlassChip(
-                            text = "Export ${altAspect.label}",
+                            text = "导出 ${altAspect.label}",
                             selected = false,
                             onClick = { vm.prepareExportAnotherVersion(altAspect) },
                             overGpuGlass = false,

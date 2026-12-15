@@ -7,7 +7,7 @@ import com.littlekenzy.lumencam.domain.model.ProcessingQuality
 
 /** All 8 tools exposed in the Magic Eraser Liquid Glass toolbar. */
 enum class EraserTool(val label: String) {
-    AUTO("Auto"),
+    AUTO("自动"),
     PEOPLE("People"),
     OBJECTS("Objects"),
     WIRES("Wires"),

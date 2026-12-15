@@ -35,8 +35,8 @@ object BuiltInTemplates {
     val ALL_20: List<LookTemplate> = listOf(
         LookTemplate(
             id = "builtin_clean_daylight",
-            name = "Clean Daylight",
-            category = "Everyday",
+            name = "清爽日光",
+            category = "日常",
             description = "Balanced natural daylight with crisp micro-contrast and highlight headroom.",
             isBuiltIn = true,
             tags = listOf("daylight", "natural", "clean"),
@@ -50,8 +50,8 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_soft_portrait",
-            name = "Soft Portrait",
-            category = "Portrait",
+            name = "柔和人像",
+            category = "人像",
             description = "Flattering warm skin tones, gentle highlight roll-off and soft bloom.",
             isBuiltIn = true,
             tags = listOf("portrait", "skin", "soft"),
@@ -66,8 +66,8 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_street_night",
-            name = "Street Night",
-            category = "Night",
+            name = "街头夜景",
+            category = "夜景",
             description = "Cool midnight shadows with glowing neon highlights and red halation.",
             isBuiltIn = true,
             tags = listOf("night", "street", "neon", "urban"),
@@ -84,8 +84,8 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_cine_24p_teal_orange",
-            name = "Cinematic 24p Teal-Orange",
-            category = "Cinematic",
+            name = "电影感 24p Teal-Orange",
+            category = "电影感",
             description = "24 fps 180° shutter cinema pipeline with 2.39:1 letterbox and teal-orange split.",
             isBuiltIn = true,
             tags = listOf("cinematic", "24p", "teal-orange", "anamorphic"),
@@ -178,8 +178,8 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_high_key",
-            name = "High-Key",
-            category = "Studio",
+            name = "高调",
+            category = "棚拍",
             description = "Bright, luminous editorial exposure with clean lifted shadows and gentle contrast.",
             isBuiltIn = true,
             tags = listOf("high-key", "bright", "editorial", "clean"),
@@ -192,7 +192,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_low_key_moody",
-            name = "Low-Key Moody",
+            name = "低调氛围",
             category = "Moody",
             description = "雕塑感暗部曝光，阴影层次丰富，饱和度克制。",
             isBuiltIn = true,
@@ -250,7 +250,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_log_rec709_preview",
-            name = "Log Recording + Rec709 Preview",
+            name = "Log 录制 + Rec709 Preview",
             category = "专业视频",
             description = "Records flat/log 10-bit HEVC while showing a Rec.709 monitoring LUT live on viewfinder.",
             isBuiltIn = true,
@@ -272,8 +272,8 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_hdr_landscape",
-            name = "HDR Landscape",
-            category = "Landscape",
+            name = "HDR 风景",
+            category = "风景",
             description = "Maximum dynamic range with Ultra HDR gain map, HLG video and crisp sky retention.",
             isBuiltIn = true,
             tags = listOf("hdr", "landscape", "nature", "hlg"),
@@ -310,9 +310,9 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_social_reels",
-            name = "Social Reels 9:16",
-            category = "Social",
-            description = "Full-vertical 9:16 60 fps ready for Reels, TikTok & Shorts with flattering skin tone.",
+            name = "社交 短视频 9:16",
+            category = "社交",
+            description = "Full-vertical 9:16 60 fps ready for 短视频, TikTok & 短片 with flattering skin tone.",
             isBuiltIn = true,
             tags = listOf("reels", "tiktok", "shorts", "vertical"),
             coverSwatchStart = 0xFFFF006E, coverSwatchEnd = 0xFF8338EC,
@@ -343,7 +343,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_vintage_80s",
-            name = "Vintage 80s",
+            name = "复古 80 年代",
             category = "Retro",
             description = "Nostalgic 35mm 1980s print stock: lifted cyan shadows, warm halation, CA & coarse grain.",
             isBuiltIn = true,

@@ -195,7 +195,7 @@ class CleanShotReviewViewModel @Inject constructor(
                     if (keptSubjects.isNotEmpty()) add("KeepSubject")
                 },
                 generatedRegions = res.aiFilledRegions,
-                modelSummary = "On-device Multi-Frame Fusion + Magic Eraser",
+                modelSummary = "设备端 Multi-Frame Fusion + Magic Eraser",
             )
             exportUseCase(
                 bitmap = cleanBmp,

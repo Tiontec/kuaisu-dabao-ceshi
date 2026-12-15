@@ -407,7 +407,7 @@ fun GlassSwitch(
             .size(width = 54.dp, height = 28.dp)
             .semantics {
                 role = Role.Switch
-                stateDescription = if (checked) "On" else "Off"
+                stateDescription = if (checked) "On" else "关闭"
             }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput

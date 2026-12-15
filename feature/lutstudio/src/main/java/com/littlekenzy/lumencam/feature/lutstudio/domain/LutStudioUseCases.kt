@@ -222,7 +222,7 @@ class ExportLutUseCase @Inject constructor(
         val licCat = LicenceClassifier.classify(req.lut.licence)
         if (!licCat.allowsRedistribution && req.lut.sourceUrl.isNotBlank()) {
             return@withContext Result.failure(
-                SecurityException("Export blocked: '${req.lut.title}' has licence '${req.lut.licence}' which does not permit redistribution."),
+                SecurityException("导出 blocked: '${req.lut.title}' has licence '${req.lut.licence}' which does not permit redistribution."),
             )
         }
         val safeBase = req.lut.title.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "LumenCam_Look" }

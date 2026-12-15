@@ -5,10 +5,10 @@
   "repositories": [
     {
       "id": "t3mujinpack/t3mujinpack",
-      "name": "t3mujinpack Film Emulation",
+      "name": "t3mujinpack 胶片模拟",
       "fullName": "t3mujinpack/t3mujinpack",
       "author": "t3mujinpack",
-      "description": "Classic analog film emulation HaldCLUT pack (Kodak, Fuji, Agfa, Ilford colour & B&W stocks).",
+      "description": "经典模拟胶片 HaldCLUT 合集（柯达、富士、爱克发、Ilford 彩色与黑白片）。",
       "htmlUrl": "https://github.com/t3mujinpack/t3mujinpack",
       "defaultBranch": "master",
       "licence": "MIT",
@@ -25,10 +25,10 @@
     },
     {
       "id": "cedeber/hald-clut",
-      "name": "HaldCLUT Master Collection",
+      "name": "HaldCLUT 大全",
       "fullName": "cedeber/hald-clut",
       "author": "cedeber",
-      "description": "Large curated collection of 350+ HaldCLUT film, vintage, cinematic and creative PNG LUTs.",
+      "description": "精选的 350 余个 HaldCLUT 合集，包含胶片、复古、电影感与创意 PNG LUT。",
       "htmlUrl": "https://github.com/cedeber/hald-clut",
       "defaultBranch": "master",
       "licence": "GPL-3.0",
@@ -45,10 +45,10 @@
     },
     {
       "id": "aras-p/smol-cube",
-      "name": "Reference Cinema & ACES Cubes",
+      "name": "参考电影与 ACES Cube",
       "fullName": "aras-p/smol-cube",
       "author": "aras-p",
-      "description": "Reference .cube LUTs including Khronos PBR Neutral, Kodak 2383 D65 print film and ACES LMT.",
+      "description": "参考用 .cube LUT，包括 Khronos PBR Neutral、柯达 2383 D65 印片与 ACES LMT。",
       "htmlUrl": "https://github.com/aras-p/smol-cube",
       "defaultBranch": "main",
       "licence": "unknown",

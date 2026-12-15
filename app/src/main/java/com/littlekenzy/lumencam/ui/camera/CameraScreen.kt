@@ -740,7 +740,7 @@ private fun BottomControls(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Quick Switch · Most Used", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text("Quick Switch · 常用", style = MaterialTheme.typography.labelMedium, color = Color.White)
                         GlassChip("LUT 创意工房", false, { vm.onShowQuickSwitchWheel(false); onOpenLutStudio() })
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

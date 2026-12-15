@@ -166,7 +166,7 @@ object LiveToVideoJsonCodec {
         runCatching { enumValueOf<T>(name) }.getOrDefault(default)
 }
 
-/** Stores user-saved Live to Video presets ("Reels 20 s 1080p60", etc.). */
+/** Stores user-saved Live to Video presets ("短视频 20 s 1080p60", etc.). */
 @Singleton
 class PresetRepository @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -229,12 +229,12 @@ class PresetRepository @Inject constructor(
     private fun defaultStarterPresets(): List<SavedPreset> = listOf(
         SavedPreset(
             id = "builtin_reels_20",
-            name = "Reels 20 s · 1080p60",
+            name = "短视频 20 秒 · 1080p60",
             settings = ExportSettings(targetDurationSec = 20.0, aspectPreset = AspectPreset.RATIO_9_16, fps = 60),
         ),
         SavedPreset(
             id = "builtin_shorts_60",
-            name = "Shorts 60 s · 1080p30",
+            name = "短片 60 秒 · 1080p30",
             settings = ExportSettings(targetDurationSec = 60.0, aspectPreset = AspectPreset.RATIO_9_16, fps = 30),
         ),
     )

@@ -160,7 +160,7 @@ fun MediaViewerScreen(
                             GlassIconButton(Icons.Rounded.MovieCreation, "导出为视频", { showVideoMenu = true }, overGpuGlass = false)
                             DropdownMenu(expanded = showVideoMenu, onDismissRequest = { showVideoMenu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Export as Video (Editor)") },
+                                    text = { Text("导出 as Video (Editor)") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, null) },
                                 )
                                 DropdownMenuItem(

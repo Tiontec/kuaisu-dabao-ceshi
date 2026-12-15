@@ -119,17 +119,17 @@ fun SettingsScreen(
                 )
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassChip("Auto", s.tierOverride == null, { vm.update { it.copy(tierOverride = null) } }, overGpuGlass = false, contentDescription = "画质自动")
+                GlassChip("自动", s.tierOverride == null, { vm.update { it.copy(tierOverride = null) } }, overGpuGlass = false, contentDescription = "画质自动")
                 DeviceTier.entries.forEach { t ->
                     GlassChip(t.name.lowercase().replaceFirstChar { it.uppercase() }, s.tierOverride == t, { vm.update { it.copy(tierOverride = t) } },
                         overGpuGlass = false, contentDescription = "Quality ${t.name.lowercase()}")
                 }
             }
             Text(
-                "Low: 720p preview, no refraction/grain/portrait blur, Live Photo off. Mid: 1080p, refraction. High: heavy shaders (grain, sharpen, double blur).",
+                "低：720p 预览，无折射、颗粒和人像虚化，实况照片关闭。中：1080p，带折射。高：重型着色器（颗粒、锐化、双重模糊）。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ToggleRow("Performance HUD (measured fps)", s.showPerformanceHud) { v -> vm.update { it.copy(showPerformanceHud = v) } }
+            ToggleRow("性能浮层（实测帧率）", s.showPerformanceHud) { v -> vm.update { it.copy(showPerformanceHud = v) } }
         }
 
         Section("照片") {
@@ -147,18 +147,18 @@ fun SettingsScreen(
                 }
             }
             Text(
-                "Captures a rapid handheld burst and fuses natural sub-pixel hand-shake shifts for crisp 2×–3× optical-grade digital zoom.",
+                "手持快速连拍，融合自然的亚像素抖动偏移，实现清晰的 2×–3× 光学级数码变焦。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ToggleRow("Force 100× Zoom", s.force100xZoom) { v -> vm.update { it.copy(force100xZoom = v) } }
+            ToggleRow("强制 100× 变焦", s.force100xZoom) { v -> vm.update { it.copy(force100xZoom = v) } }
             Text(
-                "Unlocks up to 100× hybrid zoom on any phone lens (max hardware lens zoom + live GPU/Super-Res multi-frame crop for photos and video).",
+                "在任何手机镜头上解锁最高 100× 混合变焦（硬件镜头最大变焦 + 实时 GPU/超分辨率多帧裁剪，适用于照片与视频）。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ToggleRow("Save RAW (DNG) + JPEG in Pro mode", s.saveRawWithJpeg) { v -> vm.update { it.copy(saveRawWithJpeg = v) } }
-            ToggleRow("Prefer Camera2 engine in Pro mode", s.preferCamera2) { v -> vm.update { it.copy(preferCamera2 = v) } }
+            ToggleRow("专业模式下同时保存 RAW (DNG) 和 JPEG", s.saveRawWithJpeg) { v -> vm.update { it.copy(saveRawWithJpeg = v) } }
+            ToggleRow("专业模式下优先使用 Camera2 引擎", s.preferCamera2) { v -> vm.update { it.copy(preferCamera2 = v) } }
             ToggleRow("前置照片镜像", s.mirrorFrontPhotos) { v -> vm.update { it.copy(mirrorFrontPhotos = v) } }
             LabeledSlider(
                 "JPEG quality", s.jpegQuality.toFloat(), { v -> vm.update { it.copy(jpegQuality = v.roundToInt()) } },
@@ -171,7 +171,7 @@ fun SettingsScreen(
         }
 
         Section("魔法橡皮擦与干净拍摄") {
-            ToggleRow("Auto-detect distractions on open", s.eraserAutoDetect) { v ->
+            ToggleRow("打开时自动检测干扰物", s.eraserAutoDetect) { v ->
                 vm.update { it.copy(eraserAutoDetect = v) }
             }
             Text("干净拍摄默认时长", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -195,7 +195,7 @@ fun SettingsScreen(
             ToggleRow("镜头脏污提示", s.lensDirtWarning) { v ->
                 vm.update { it.copy(lensDirtWarning = v) }
             }
-            ToggleRow("Cloud enhancement (optional)", s.cloudEnhancementEnabled) { v ->
+            ToggleRow("云端增强（可选）", s.cloudEnhancementEnabled) { v ->
                 if (v && !s.cloudConsentAccepted) {
                     showCloudConsent = true
                 } else {
@@ -203,7 +203,7 @@ fun SettingsScreen(
                 }
             }
             Text(
-                "All Magic Eraser and Clean Shot processing runs on-device by default. Cloud enhancement is strictly opt-in.",
+                "魔法橡皮擦和干净拍摄默认全部在设备上处理。云端增强需你主动开启。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -211,7 +211,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             val usedMb = vm.totalModelBytes() / (1024f * 1024f)
             Text(
-                "On-device AI models (${"%.1f".format(usedMb)} MB stored)",
+                "设备端 AI models (${"%.1f".format(usedMb)} MB stored)",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -242,7 +242,7 @@ fun SettingsScreen(
                         when (st) {
                             is ModelDownloadState.Ready -> GlassChip("删除", false, { vm.deleteModel(spec) }, overGpuGlass = false)
                             is ModelDownloadState.Downloading -> GlassChip("${(st.progress * 100).toInt()}%", true, {}, overGpuGlass = false)
-                            else -> GlassChip("Download", true, { vm.downloadModel(spec) }, overGpuGlass = false)
+                            else -> GlassChip("下载", true, { vm.downloadModel(spec) }, overGpuGlass = false)
                         }
                     }
                     if (st is ModelDownloadState.Downloading) {
@@ -268,12 +268,12 @@ fun SettingsScreen(
             Text("防抖", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StabilizationMode.entries.forEach { m ->
-                    val label = when (m) { StabilizationMode.OFF -> "Off"; StabilizationMode.STANDARD -> "设备电子 / 光学防抖"; StabilizationMode.GYRO_EIS -> "液态陀螺仪电子防抖" }
+                    val label = when (m) { StabilizationMode.OFF -> "关闭"; StabilizationMode.STANDARD -> "设备电子 / 光学防抖"; StabilizationMode.GYRO_EIS -> "液态陀螺仪电子防抖" }
                     GlassChip(label, s.stabilization == m, { vm.update { it.copy(stabilization = m) } }, overGpuGlass = false)
                 }
             }
             Text(
-                "Video is recorded from the GPU pipeline, so filters, curves and gyro EIS are baked in. 4K automatically uses the native Camera2 stream when supported by your device.",
+                "视频经由 GPU 管线录制，因此滤镜、曲线和陀螺仪电子防抖会直接烘焙进画面。设备支持时，4K 会自动使用原生 Camera2 流。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -289,13 +289,13 @@ fun SettingsScreen(
             }
             Text("默认时序策略", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("SMART" to "Smart", "EQUAL" to "Equal", "NATURAL" to "Natural", "KEY_FRAME_FOCUS" to "Key-frame", "MANUAL" to "Manual").forEach { (key, label) ->
+                listOf("SMART" to "智能", "EQUAL" to "均分", "NATURAL" to "自然", "KEY_FRAME_FOCUS" to "关键帧", "MANUAL" to "手动").forEach { (key, label) ->
                     GlassChip(label, s.ltvDefaultStrategy == key, { vm.update { it.copy(ltvDefaultStrategy = key) } }, overGpuGlass = false)
                 }
             }
             Text("默认画质、编码与帧率", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("LOW" to "Low", "MEDIUM" to "Medium", "HIGH" to "High", "MAXIMUM" to "Maximum").forEach { (key, label) ->
+                listOf("LOW" to "低", "MEDIUM" to "中", "HIGH" to "高", "MAXIMUM" to "最高").forEach { (key, label) ->
                     GlassChip(label, s.ltvDefaultQuality == key, { vm.update { it.copy(ltvDefaultQuality = key) } }, overGpuGlass = false)
                 }
                 listOf("H264" to "H.264", "HEVC" to "HEVC").forEach { (key, label) ->
@@ -307,7 +307,7 @@ fun SettingsScreen(
             }
             Text("默认画幅比例", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("原图" to "Original", "RATIO_9_16" to "9:16", "RATIO_16_9" to "16:9", "RATIO_1_1" to "1:1", "RATIO_4_5" to "4:5").forEach { (key, label) ->
+                listOf("原图" to "原图", "RATIO_9_16" to "9:16", "RATIO_16_9" to "16:9", "RATIO_1_1" to "1:1", "RATIO_4_5" to "4:5").forEach { (key, label) ->
                     GlassChip(label, s.ltvDefaultAspect == key, { vm.update { it.copy(ltvDefaultAspect = key) } }, overGpuGlass = false)
                 }
             }
@@ -315,20 +315,20 @@ fun SettingsScreen(
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassChip("慢动作", s.ltvAllowSlowMotion, { vm.update { it.copy(ltvAllowSlowMotion = !it.ltvAllowSlowMotion) } }, overGpuGlass = false)
                 GlassChip("关键帧停留", s.ltvAllowStillHold, { vm.update { it.copy(ltvAllowStillHold = !it.ltvAllowStillHold) } }, overGpuGlass = false)
-                GlassChip("Bounce", s.ltvAllowBounce, { vm.update { it.copy(ltvAllowBounce = !it.ltvAllowBounce) } }, overGpuGlass = false)
-                GlassChip("Loop", s.ltvAllowLoop, { vm.update { it.copy(ltvAllowLoop = !it.ltvAllowLoop) } }, overGpuGlass = false)
+                GlassChip("往返", s.ltvAllowBounce, { vm.update { it.copy(ltvAllowBounce = !it.ltvAllowBounce) } }, overGpuGlass = false)
+                GlassChip("循环", s.ltvAllowLoop, { vm.update { it.copy(ltvAllowLoop = !it.ltvAllowLoop) } }, overGpuGlass = false)
             }
             Text("帧插值", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("AUTO" to "Auto", "OPTICAL_FLOW" to "光流", "ML_RIFE" to "ML (RIFE)", "FRAME_BLEND" to "Blend", "OFF" to "Off").forEach { (key, label) ->
+                listOf("AUTO" to "自动", "OPTICAL_FLOW" to "光流", "ML_RIFE" to "ML (RIFE)", "FRAME_BLEND" to "混合", "OFF" to "关闭").forEach { (key, label) ->
                     GlassChip(label, s.ltvInterpolation == key, { vm.update { it.copy(ltvInterpolation = key) } }, overGpuGlass = false)
                 }
             }
-            ToggleRow("Background export (WorkManager)", s.ltvBackgroundExport) { v -> vm.update { it.copy(ltvBackgroundExport = v) } }
+            ToggleRow("后台导出（WorkManager）", s.ltvBackgroundExport) { v -> vm.update { it.copy(ltvBackgroundExport = v) } }
             ToggleRow("导出时保持屏幕常亮", s.ltvKeepScreenOn) { v -> vm.update { it.copy(ltvKeepScreenOn = v) } }
             ToggleRow("每次导出时保存项目", s.ltvSaveProject) { v -> vm.update { it.copy(ltvSaveProject = v) } }
             if (ltvPresets.isNotEmpty()) {
-                Text("Saved presets (${ltvPresets.size})", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("已保存的预设 (${ltvPresets.size})", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ltvPresets.forEach { preset ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(preset.name, style = MaterialTheme.typography.bodySmall, color = onSurface, modifier = Modifier.weight(1f))
@@ -338,14 +338,14 @@ fun SettingsScreen(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 val kb = ltvCacheBytes / 1024L
-                Text("Clip analysis cache ($kb KB)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("片段分析 cache ($kb KB)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 GlassChip("清除缓存", false, vm::clearLtvAnalysisCache, overGpuGlass = false)
             }
         }
 
         Section("取景与控件") {
-            ToggleRow("Grid", s.showGrid) { v -> vm.update { it.copy(showGrid = v) } }
-            ToggleRow("Level", s.showLevel) { v -> vm.update { it.copy(showLevel = v) } }
+            ToggleRow("网格", s.showGrid) { v -> vm.update { it.copy(showGrid = v) } }
+            ToggleRow("水平仪", s.showLevel) { v -> vm.update { it.copy(showLevel = v) } }
             ToggleRow("快门声", s.shutterSound) { v -> vm.update { it.copy(shutterSound = v) } }
             if (s.shutterSound) {
                 Row(
@@ -395,7 +395,7 @@ fun SettingsScreen(
                 }
                 Text(
                     when (s.shutterSoundStyle) {
-                        ShutterSoundStyle.CLASSIC -> "Balanced mirrorless mechanical click — clear without being harsh."
+                        ShutterSoundStyle.CLASSIC -> "均衡的微单机械快门音，清晰但不刺耳。"
                         ShutterSoundStyle.SOFT -> "Quiet rangefinder leaf click for discrete indoor or street shooting."
                         ShutterSoundStyle.CRISP -> "清脆的单反机械快门声。"
                         ShutterSoundStyle.SYSTEM -> "Uses Android's built-in system camera sound (fixed device volume)."
@@ -404,13 +404,13 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            ToggleRow("Haptics", s.haptics) { v -> vm.update { it.copy(haptics = v) } }
+            ToggleRow("触感反馈", s.haptics) { v -> vm.update { it.copy(haptics = v) } }
             ToggleRow("音量键拍照", s.volumeKeyShutter) { v -> vm.update { it.copy(volumeKeyShutter = v) } }
         }
 
         Section("LUT 创意工房") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Custom 3D LUTs, Look Builder & GitHub Packs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text("自定义 3D LUT、风格构建器与 GitHub 合集", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 GlassChip("打开工坊", true, onOpenLutStudio, overGpuGlass = false)
             }
             LabeledSlider(
@@ -423,13 +423,13 @@ fun SettingsScreen(
             )
             Text("3D LUT interpolation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("AUTO" to "Auto", "TETRAHEDRAL" to "Tetrahedral", "TRILINEAR" to "Trilinear").forEach { (tok, label) ->
+                listOf("AUTO" to "自动", "TETRAHEDRAL" to "四面体", "TRILINEAR" to "三线性").forEach { (tok, label) ->
                     GlassChip(label, s.lutInterpolationMode == tok, { vm.update { it.copy(lutInterpolationMode = tok) } }, overGpuGlass = false)
                 }
             }
             Text("3D LUT precision", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("AUTO" to "Auto", "FLOAT16" to "16-bit float", "UINT8_DITHER" to "8-bit + dither").forEach { (tok, label) ->
+                listOf("AUTO" to "自动", "FLOAT16" to "16-bit float", "UINT8_DITHER" to "8-bit + dither").forEach { (tok, label) ->
                     GlassChip(label, s.lutPrecisionMode == tok, { vm.update { it.copy(lutPrecisionMode = tok) } }, overGpuGlass = false)
                 }
             }
@@ -443,7 +443,7 @@ fun SettingsScreen(
                     GlassChip(label, s.lutHdrMode == tok, { vm.update { it.copy(lutHdrMode = tok) } }, overGpuGlass = false)
                 }
             }
-            ToggleRow("Auto-import watch folder (Pictures/LumenCam/LUTs)", s.lutWatchFolderEnabled) { v ->
+            ToggleRow("自动导入监视文件夹（Pictures/LumenCam/LUTs）", s.lutWatchFolderEnabled) { v ->
                 vm.update { it.copy(lutWatchFolderEnabled = v) }
             }
             ToggleRow("将 LUT 名称写入照片 EXIF", s.lutWriteExifTag) { v ->
@@ -453,7 +453,7 @@ fun SettingsScreen(
                 vm.update { it.copy(lutMostUsedEnabled = v) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Most Used shelf size: ${s.lutMostUsedShelfSize}", style = MaterialTheme.typography.bodySmall, color = onSurface, modifier = Modifier.weight(1f))
+                Text("常用 shelf size: ${s.lutMostUsedShelfSize}", style = MaterialTheme.typography.bodySmall, color = onSurface, modifier = Modifier.weight(1f))
                 listOf(4, 6, 8).forEach { n ->
                     GlassChip("$n", s.lutMostUsedShelfSize == n, { vm.update { it.copy(lutMostUsedShelfSize = n) } }, overGpuGlass = false)
                 }
@@ -461,7 +461,7 @@ fun SettingsScreen(
             ToggleRow("智能场景模板推荐", s.lutSmartSuggestions) { v ->
                 vm.update { it.copy(lutSmartSuggestions = v) }
             }
-            ToggleRow("Community LUTs (GitHub browser)", s.lutCommunityEnabled) { v ->
+            ToggleRow("社区 LUT（GitHub 浏览）", s.lutCommunityEnabled) { v ->
                 vm.update { it.copy(lutCommunityEnabled = v) }
             }
             ToggleRow("社区下载仅限 Wi-Fi", s.lutCommunityWifiOnly) { v ->
@@ -469,7 +469,7 @@ fun SettingsScreen(
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("CUBE" to ".cube", "LUSTRE_3DL" to ".3dl", "HALD_PNG" to "HALD .png", "LUMEN_PACKAGE" to ".lmlut").forEach { (tok, lbl) ->
-                    GlassChip("Export $lbl", s.lutDefaultExportFormat == tok, { vm.update { it.copy(lutDefaultExportFormat = tok) } }, overGpuGlass = false)
+                    GlassChip("导出 $lbl", s.lutDefaultExportFormat == tok, { vm.update { it.copy(lutDefaultExportFormat = tok) } }, overGpuGlass = false)
                 }
                 listOf(17, 33, 65).forEach { sz ->
                     GlassChip("${sz}³", s.lutDefaultExportCubeSize == sz, { vm.update { it.copy(lutDefaultExportCubeSize = sz) } }, overGpuGlass = false)
@@ -489,7 +489,7 @@ fun SettingsScreen(
                     overGpuGlass = false,
                 )
                 GlassChip(
-                    text = "Clear LUT Cache (${"%.1f".format(lutCacheBytes / (1024f * 1024f))} MB)",
+                    text = "清除 LUT 缓存 (${"%.1f".format(lutCacheBytes / (1024f * 1024f))} MB)",
                     selected = false,
                     onClick = vm::clearLutStudioCache,
                     overGpuGlass = false,
@@ -512,7 +512,7 @@ fun SettingsScreen(
                 onReset = { vm.update { it.copy(glassReflectivity = 0.45f) } },
             )
             Text(
-                "Controls Liquid Glass optical refraction, rim shine, and lens depth (powered by bilalgursen/liquid-glass v3.2 optics).",
+                "控制液态玻璃的光学折射、边缘高光与镜片深度（基于 bilalgursen/liquid-glass v3.2 光学实现）。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -529,7 +529,7 @@ fun SettingsScreen(
                 )
                 p.capabilities.values.forEach { c -> CapabilityCard(c) }
                 Text(
-                    "Renderer: OpenGL ES 3.0 · Vulkan hardware ${if (VulkanPreviewRenderer.isSupported(context)) "present (renderer stub, not active)" else "not available"}",
+                    "渲染器: OpenGL ES 3.0 · Vulkan hardware ${if (VulkanPreviewRenderer.isSupported(context)) "present (renderer stub, not active)" else "not available"}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -541,7 +541,7 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Lumen Cam v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyLarge, color = onSurface)
+                    Text("液态相机 v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyLarge, color = onSurface)
                     Text("自动检查 GitHub 发布版本", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 GlassChip(
@@ -553,7 +553,7 @@ fun SettingsScreen(
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text("Lumen Cam v${BuildConfig.VERSION_NAME} · GPL-free, MIT licensed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("液态相机 v${BuildConfig.VERSION_NAME} · GPL-free, MIT licensed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     if (showCloudConsent) {
@@ -562,7 +562,7 @@ fun SettingsScreen(
             title = { Text("启用可选的云端增强？") },
             text = {
                 Text(
-                    "When enabled and configured, only the photo you explicitly tap 'Erase' on is sent over HTTPS to your chosen endpoint for high-resolution inpainting, then deleted immediately after processing. On-device processing stays the default when offline.",
+                    "When enabled and configured, only the photo you explicitly tap 'Erase' on is sent over HTTPS to your chosen endpoint for high-resolution inpainting, then deleted immediately after processing. 设备端 processing stays the default when offline.",
                 )
             },
             confirmButton = {

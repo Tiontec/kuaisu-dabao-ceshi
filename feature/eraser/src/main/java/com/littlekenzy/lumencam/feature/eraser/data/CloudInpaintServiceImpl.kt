@@ -19,6 +19,6 @@ class PlaceholderCloudInpaintService : CloudInpaintService {
         maskH: Int,
         variationSeed: Int,
     ): Result<Bitmap> = Result.failure(
-        IllegalStateException("Cloud enhancement backend is not configured; continuing offline on-device."),
+        IllegalStateException("云端增强 backend is not configured; continuing offline on-device."),
     )
 }

@@ -212,7 +212,7 @@ fun LutExporterContent(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Export & Bake 3D LUT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("导出 & Bake 3D LUT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("来源", style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     GlassChip(
@@ -233,7 +233,7 @@ fun LutExporterContent(
 
                 if (redistributionBlocked) {
                     Text(
-                        "Export blocked: '${selectedLut!!.title}' has licence '${selectedLut.licence}', which does not allow redistribution.",
+                        "导出 blocked: '${selectedLut!!.title}' has licence '${selectedLut.licence}', which does not allow redistribution.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -241,7 +241,7 @@ fun LutExporterContent(
 
                 if (state.exportSourceLutId == null) {
                     Text(
-                        "Not included in baked 3D LUT (spatial effects): ${LutEvaluator.NON_BAKEABLE_EFFECTS.joinToString(", ")}. Export as .lmlut to preserve all Look Builder settings.",
+                        "Not included in baked 3D LUT (spatial effects): ${LutEvaluator.NON_BAKEABLE_EFFECTS.joinToString(", ")}. 导出 as .lmlut to preserve all Look Builder settings.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFFFFB703),
                     )
@@ -360,7 +360,7 @@ fun CommunityBrowserContent(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassChip(
-                            text = "Download Full Pack (.zip)",
+                            text = "下载 Full Pack (.zip)",
                             selected = true,
                             onClick = { vm.requestDownloadFullRepoPack(opened) },
                             overGpuGlass = false,
@@ -431,9 +431,9 @@ fun CommunityBrowserContent(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Community LUTs (GitHub)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("社区 LUT（GitHub）", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Curated public GitHub repositories & live search. No personal data is sent; only public GitHub API requests are made (disable anytime in Settings → LUT Studio).",
+                        "精选的公开 GitHub 仓库与实时搜索。不会发送任何个人数据，仅发起公开的 GitHub API 请求（可随时在 设置 → LUT 创意工房 中关闭）。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -446,7 +446,7 @@ fun CommunityBrowserContent(
                             onValueChange = vm::setCommunitySearchQuery,
                             modifier = Modifier.weight(1f),
                             singleLine = true,
-                            placeholder = { Text("Search GitHub LUTs (e.g. film, fuji, kodak)…") },
+                            placeholder = { Text("搜索 GitHub 上的 LUT（如 film、fuji、kodak）…") },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             shape = RoundedCornerShape(14.dp),
                         )
@@ -458,7 +458,7 @@ fun CommunityBrowserContent(
                             onValueChange = vm::setCommunityPasteUrl,
                             modifier = Modifier.weight(1f),
                             singleLine = true,
-                            placeholder = { Text("Paste any GitHub repo or .cube URL…") },
+                            placeholder = { Text("粘贴任意 GitHub 仓库或 .cube 链接…") },
                             shape = RoundedCornerShape(14.dp),
                         )
                         GlassChip(text = "打开", selected = false, onClick = { vm.importFromUrl(state.communityPasteUrl) }, overGpuGlass = false)
@@ -529,7 +529,7 @@ fun CommunityBrowserContent(
                 )
             },
             confirmButton = {
-                TextButton(onClick = vm::confirmPendingLicenceDownload) { Text("I Understand — Download") }
+                TextButton(onClick = vm::confirmPendingLicenceDownload) { Text("I Understand — 下载") }
             },
             dismissButton = {
                 TextButton(onClick = vm::dismissLicenceDialog) { Text("取消") }

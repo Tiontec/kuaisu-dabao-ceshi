@@ -155,7 +155,7 @@ class EditorViewModel @Inject constructor(
             }.onSuccess {
                 _done.tryEmit("Saved ${it.displayName}")
             }.onFailure { t ->
-                _state.update { it.copy(error = "Export failed: ${t.message}") }
+                _state.update { it.copy(error = "导出 failed: ${t.message}") }
             }
             _state.update { it.copy(exporting = false) }
         }

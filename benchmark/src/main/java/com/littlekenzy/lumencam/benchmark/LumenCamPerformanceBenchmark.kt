@@ -95,6 +95,6 @@ class LumenCamPerformanceBenchmark {
         device.findObject(By.text("HDR"))?.click()
         device.findObject(By.text("电影感"))?.click()
         device.findObject(By.text("社区"))?.click()
-        device.wait(Until.hasObject(By.text("Community LUTs (GitHub)")), 3_000)
+        device.wait(Until.hasObject(By.text("社区 LUT（GitHub）")), 3_000)
     }
 }

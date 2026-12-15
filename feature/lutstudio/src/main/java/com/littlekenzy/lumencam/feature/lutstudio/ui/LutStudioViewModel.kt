@@ -60,16 +60,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 enum class StudioDestination(val label: String) {
-    LIBRARY("Library"),
+    LIBRARY("库"),
     BUILDER("风格构建器"),
     IMPORTER("导入"),
     EXPORTER("导出"),
-    COMMUNITY("Community"),
+    COMMUNITY("社区"),
 }
 
 enum class LibrarySort(val label: String) {
     MOST_USED("常用"),
-    RECENT("Recent"),
+    RECENT("最近"),
     NAME("名称"),
     SIZE("Size"),
 }
@@ -286,7 +286,7 @@ class LutStudioViewModel @Inject constructor(
 
     fun toggleTemplatePin(tpl: LookTemplate) = viewModelScope.launch {
         repo.toggleTemplatePin(tpl.id, !tpl.isPinned)
-        showToast(if (!tpl.isPinned) "Pinned '${tpl.name}' to Most Used" else "Unpinned '${tpl.name}'")
+        showToast(if (!tpl.isPinned) "Pinned '${tpl.name}' to 常用" else "Unpinned '${tpl.name}'")
     }
 
     fun toggleTemplateFavourite(tpl: LookTemplate) = viewModelScope.launch {

@@ -137,7 +137,7 @@ fun CameraPermissionGate(content: @Composable () -> Unit) {
         body = if (!cameraGranted) {
             "The camera is used only to show the viewfinder and take the photos and videos you ask for. Nothing leaves your device."
         } else {
-            "On this Android version, saving to your DCIM/Lumen Cam album needs storage access."
+            "On this Android version, saving to your DCIM/液态相机 album needs storage access."
         },
         primaryLabel = if (permanentlyDenied) "打开设置" else "允许访问",
         onPrimary = {

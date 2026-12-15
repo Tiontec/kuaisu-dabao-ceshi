@@ -23,9 +23,9 @@ enum class LutFormat(val extension: String, val displayName: String) {
 
 enum class LicenceCategory(val badge: String, val requiresConfirm: Boolean, val allowsRedistribution: Boolean) {
     FREE_TO_USE("免费使用", requiresConfirm = false, allowsRedistribution = true),
-    SHARE_ALIKE("Share-alike / conditions", requiresConfirm = false, allowsRedistribution = true),
+    SHARE_ALIKE("相同方式共享 / conditions", requiresConfirm = false, allowsRedistribution = true),
     NON_COMMERCIAL("Non-commercial", requiresConfirm = true, allowsRedistribution = false),
-    UNKNOWN("Unknown — check author", requiresConfirm = true, allowsRedistribution = false);
+    UNKNOWN("未知 — check author", requiresConfirm = true, allowsRedistribution = false);
 }
 
 /**
@@ -145,10 +145,10 @@ enum class TemplateApplyScope(val label: String) {
     }
 }
 
-enum class FilmGrainSize(val label: String) { FINE("Fine"), MEDIUM("Medium"), COARSE("Coarse") }
+enum class FilmGrainSize(val label: String) { FINE("细"), MEDIUM("中"), COARSE("粗") }
 
 enum class LetterboxPreset(val label: String, val ratio: Float) {
-    OFF("Off", 0f),
+    OFF("关闭", 0f),
     CINEMASCOPE_239("2.39:1", 2.39f),
     ANAMORPHIC_235("2.35:1", 2.35f),
     WIDESCREEN_185("1.85:1", 1.85f);
@@ -172,11 +172,11 @@ enum class LookBuilderTab(val label: String) {
     COLOUR("Colour"),
     QUALITY("Quality"),
     HDR("HDR"),
-    CINEMATIC("Cinematic"),
+    CINEMATIC("电影感"),
 }
 
 enum class ScopeMode(val label: String) {
-    NONE("Off"),
+    NONE("关闭"),
     HISTOGRAM("Histogram"),
     WAVEFORM("Waveform"),
     VECTORSCOPE("Vectorscope"),
@@ -186,10 +186,10 @@ enum class ScopeMode(val label: String) {
 enum class SceneHint(val label: String) {
     DAYLIGHT("Daylight"),
     LOW_LIGHT("低光"),
-    PORTRAIT("Portrait"),
+    PORTRAIT("人像"),
     HIGH_DR("高动态范围 / 逆光"),
     ACTION("动作 / 运动"),
-    LANDSCAPE("Landscape"),
+    LANDSCAPE("风景"),
 }
 
 /**

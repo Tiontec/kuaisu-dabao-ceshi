@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 if (manualStatus is ManualCheckResult.UpToDate) {
                     Toast.makeText(
                         this@MainActivity,
-                        "Lumen Cam sudah versi terbaru (v${BuildConfig.VERSION_NAME})",
+                        "液态相机 sudah versi terbaru (v${BuildConfig.VERSION_NAME})",
                         Toast.LENGTH_SHORT,
                     ).show()
                     updateVm.consumeManualStatus()

@@ -317,7 +317,7 @@ fun CurvesPanel(curve: ToneCurve, onCurve: (ToneCurve) -> Unit, modifier: Modifi
 
 /**
  * Pro (manual) controls. Each control is shown only if the active camera supports it;
- * "Auto" chips return a parameter to automatic.
+ * "自动" chips return a parameter to automatic.
  */
 @Composable
 fun ProPanel(
@@ -360,7 +360,7 @@ fun ProPanel(
                     LabeledSlider(
                         "ISO", t,
                         { v -> onManual(manual.copy(iso = (isoRange.lower * (isoRange.upper.toFloat() / isoRange.lower).pow(v)).roundToInt())) },
-                        if (manual.iso == null) "Auto" else isoValue.toString(), range = 0f..1f,
+                        if (manual.iso == null) "自动" else isoValue.toString(), range = 0f..1f,
                     )
                 }
                 val stops = ManualSettings.SHUTTER_STOPS_NS.filter { it in caps.exposureTimeRangeNs!!.lower..caps.exposureTimeRangeNs!!.upper }
@@ -371,7 +371,7 @@ fun ProPanel(
                         LabeledSlider(
                             "Shutter", idx.toFloat(),
                             { v -> onManual(manual.copy(exposureTimeNs = stops[v.roundToInt().coerceIn(0, stops.lastIndex)])) },
-                            if (manual.exposureTimeNs == null) "Auto" else ManualSettings.formatShutter(stops[idx]),
+                            if (manual.exposureTimeNs == null) "自动" else ManualSettings.formatShutter(stops[idx]),
                             range = 0f..stops.lastIndex.toFloat(), steps = (stops.size - 2).coerceAtLeast(0),
                         )
                     }

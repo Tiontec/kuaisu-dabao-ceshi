@@ -338,7 +338,7 @@ private fun LibraryHomeContent(
                     onValueChange = vm::setSearchQuery,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("Search templates, LUTs, tags, authors…", color = Color.White.copy(alpha = 0.6f)) },
+                    placeholder = { Text("搜索模板、LUT、标签、作者…", color = Color.White.copy(alpha = 0.6f)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = Color.White.copy(alpha = 0.8f)) },
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -353,7 +353,7 @@ private fun LibraryHomeContent(
                     Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    GlassChip(text = "★ Favourites", selected = state.favouritesOnly, onClick = vm::toggleFavouritesOnly, overGpuGlass = false)
+                    GlassChip(text = "★ 收藏", selected = state.favouritesOnly, onClick = vm::toggleFavouritesOnly, overGpuGlass = false)
                     LibrarySort.entries.forEach { sort ->
                         GlassChip(text = sort.label, selected = state.sortMode == sort, onClick = { vm.setSortMode(sort) }, overGpuGlass = false)
                     }
@@ -413,7 +413,7 @@ private fun LibraryHomeContent(
         // Imported LUTs Section
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Imported LUTs (${filteredLuts.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("已导入的 LUT (${filteredLuts.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = onPickFiles) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -443,7 +443,7 @@ private fun LibraryHomeContent(
                 ) {
                     Text("还没有导入的 LUT", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Import .cube, .3dl, HALD .png, strip .png, .look, .csp, .lmlut or .zip packs — or browse Community packs from GitHub.",
+                        "支持导入 .cube、.3dl、HALD .png、strip .png、.look、.csp、.lmlut 或 .zip 合集，也可以浏览 GitHub 上的社区合集。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -522,7 +522,7 @@ private fun LibraryHomeContent(
         item {
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Templates (${filteredTemplates.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("模板（${filteredTemplates.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = { vm.setDestination(StudioDestination.BUILDER) }) {
                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))

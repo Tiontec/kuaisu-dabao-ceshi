@@ -171,7 +171,7 @@ class MagicEraserViewModel @Inject constructor(
                     workingBitmap = historyStore.loadBitmap(undoStack.last()) ?: loaded.copy(Bitmap.Config.ARGB_8888, true)
                 } else {
                     workingBitmap = loaded.copy(Bitmap.Config.ARGB_8888, true)
-                    val initial = historyStore.saveStep(uriString, 0, EraserTool.AUTO, "Original", workingBitmap)
+                    val initial = historyStore.saveStep(uriString, 0, EraserTool.AUTO, "原图", workingBitmap)
                     undoStack += initial
                     historyIndex = 0
                     nextStepId = 1

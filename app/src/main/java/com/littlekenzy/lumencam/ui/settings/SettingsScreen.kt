@@ -405,7 +405,7 @@ fun SettingsScreen(
                     title = "LUT 创意工坊",
                     subtitle = "导入 .cube 调色文件、管理预设与导出",
                     leading = Icons.Rounded.Palette,
-                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     onClick = onOpenLutStudio,
                 )
                 SettingsRow(
@@ -598,7 +598,7 @@ fun SettingsScreen(
                         " · ${"%.1f".format(sp.totalRamMb / 1024f)} GB 内存 · ${sp.cpuCores} 核"
                     }.orEmpty(),
                     leading = Icons.Rounded.Memory,
-                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     onClick = { showDevicePage = true },
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -616,21 +616,21 @@ fun SettingsScreen(
                     title = "故障报错日志",
                     subtitle = "查看与清空应用内记录的错误信息",
                     leading = Icons.Rounded.Info,
-                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     onClick = { showLogPage = true },
                 )
                 SettingsRow(
                     title = "版本更新",
                     subtitle = "当前版本 v1.7.2",
                     leading = Icons.Rounded.Download,
-                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     onClick = { showUpdatePage = true },
                 )
                 SettingsRow(
                     title = "关于澄影",
                     subtitle = "液态相机 · 基于 AOSP 相机理念改造",
                     leading = Icons.Rounded.Info,
-                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     onClick = { showAboutPage = true },
                 )
             }

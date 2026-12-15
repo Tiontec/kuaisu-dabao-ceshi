@@ -18,6 +18,9 @@ fun CameraSurface(renderer: CameraRenderer, modifier: Modifier = Modifier) {
         modifier = modifier,
         factory = { ctx ->
             SurfaceView(ctx).apply {
+                // 需求2：取景框外的"黑边"要半透明 → Surface 用 translucent 格式让 GL alpha 与窗口合成
+                setZOrderOnTop(true)
+                holder.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
                 holder.addCallback(object : SurfaceHolder.Callback {
                     override fun surfaceCreated(holder: SurfaceHolder) = Unit
 

@@ -19,6 +19,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -121,7 +122,6 @@ import com.littlekenzy.lumencam.designsystem.glass.liquidTouchStretch
 import com.littlekenzy.lumencam.designsystem.glass.rememberReduceMotion
 import com.littlekenzy.lumencam.ui.camera.SpecPill
 import com.littlekenzy.lumencam.ui.camera.RoundGlassButton
-import com.littlekenzy.lumencam.ui.camera.ZoomTicksBar
 import com.littlekenzy.lumencam.ui.camera.QuickPanel
 import com.littlekenzy.lumencam.ui.camera.ModeHint
 import com.littlekenzy.lumencam.ui.camera.TopBar
@@ -701,17 +701,34 @@ private fun BottomControls(
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
             .heightIn(max = maxPanelHeight)
+        // 需求1③：面板打开时，点面板以外的任意区域 → 面板向下缩回。
+        // 这层在取景框手势层之上、面板之下；面板本身会消费自己的点击。
+        if (state.panel != CameraPanel.NONE) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(state.panel) {
+                        detectTapGestures { vm.onTogglePanel(CameraPanel.NONE) }
+                    }
+                    .semantics { contentDescription = "关闭面板" },
+            )
+        }
+
+        // 需求1①③：面板从主界面下方以非线性曲线（缓出 cubic-bezier(0.22,1,0.36,1) 同款弹簧）
+        // 自下而上滑出；关闭时按相同运动方案缩回下方。点面板外任意处缩回（见上方点击层）。
         AnimatedVisibility(
             visible = state.panel != CameraPanel.NONE,
             enter = if (reduceMotion) {
                 fadeIn(tween(150))
             } else {
-                slideInVertically(liquidJellySpring()) { it / 3 } + scaleIn(liquidJellySpring(), initialScale = 0.92f) + fadeIn(tween(180))
+                // 完整位移（it = 面板高度）+ 先过冲后回落的弹簧 → 视觉上的非线性曲线
+                slideInVertically(liquidJellySpring()) { it } + fadeIn(tween(180))
             },
             exit = if (reduceMotion) {
                 fadeOut(tween(120))
             } else {
-                slideOutVertically { it / 3 } + scaleOut(targetScale = 0.94f) + fadeOut(tween(150))
+                // 与出现相同的运动方案缩回下方
+                slideOutVertically(liquidJellySpring()) { it } + fadeOut(tween(150))
             },
         ) {
             when (state.panel) {
@@ -772,7 +789,12 @@ private fun BottomControls(
         }
 
         // Quick-switch Liquid Glass wheel for Most Used templates (triggered by long-pressing Filters button)
-        if (state.showQuickSwitchWheel && state.mostUsedTemplates.isNotEmpty()) {
+        // 需求1④：与其他弹出卡片统一——同一套「下方非线性滑入 / 缩回」动画与排版
+        AnimatedVisibility(
+            visible = state.showQuickSwitchWheel && state.mostUsedTemplates.isNotEmpty(),
+            enter = if (reduceMotion) fadeIn(tween(150)) else slideInVertically(liquidJellySpring()) { it } + fadeIn(tween(180)),
+            exit = if (reduceMotion) fadeOut(tween(120)) else slideOutVertically(liquidJellySpring()) { it } + fadeOut(tween(150)),
+        ) {
             GlassPanel(
                 modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth(),
                 glassKey = "quickwheel",
@@ -796,133 +818,7 @@ private fun BottomControls(
             }
         }
 
-        // Look toolbar (long-press Filters opens Quick-Switch Wheel)
-        Row(
-            Modifier
-                .glassRegion("toolbar", 24.dp, order = 4)
-                .liquidTouchStretch(maxTranslateDp = 4.dp, maxScaleDelta = 0.03f)
-                .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.2.dp)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(if (state.panel == CameraPanel.FILTERS || state.showQuickSwitchWheel) LumenColors.Gold.copy(alpha = 0.28f) else Color.Transparent)
-                    .combinedClickable(
-                        onClick = {
-                            if (state.showQuickSwitchWheel) vm.onShowQuickSwitchWheel(false)
-                            else vm.onTogglePanel(CameraPanel.FILTERS)
-                        },
-                        onLongClick = { vm.onShowQuickSwitchWheel(!state.showQuickSwitchWheel) },
-                    )
-                    .semantics { contentDescription = "滤镜。长按可快速切换常用。" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = if (state.panel == CameraPanel.FILTERS || state.activeCustomLutName != null) LumenColors.Gold else Color.White,
-                    modifier = Modifier.size(20.dp).rotate(iconRotation),
-                )
-            }
-            GlassIconButton(Icons.Rounded.Tune, "Adjustments", { vm.onTogglePanel(CameraPanel.ADJUST) }, size = 38.dp,
-                active = state.panel == CameraPanel.ADJUST, iconRotation = iconRotation)
-            GlassIconButton(Icons.AutoMirrored.Rounded.ShowChart, "色调曲线", { vm.onTogglePanel(CameraPanel.CURVES) }, size = 38.dp,
-                active = state.panel == CameraPanel.CURVES, iconRotation = iconRotation)
-            GlassChip("LUT", state.activeCustomLutName != null, onOpenLutStudio, contentDescription = "打开 LUT 创意工房")
-            if (state.mode == CaptureMode.PRO) {
-                GlassChip("PRO", state.panel == CameraPanel.PRO, { vm.onTogglePanel(CameraPanel.PRO) }, contentDescription = "专业控件")
-            }
-        }
-
-        // Expandable Liquid Glass 100× Logarithmic Zoom Slider (opens when tapping active zoom chip).
-        val minZoom = state.minZoom
-        val maxZoom = state.maxZoom
-        AnimatedVisibility(
-            visible = state.showZoomSlider && maxZoom > minZoom + 0.05f,
-            enter = if (reduceMotion) fadeIn(tween(120)) else slideInVertically(liquidJellySpring()) { it / 2 } + fadeIn(tween(150)),
-            exit = if (reduceMotion) fadeOut(tween(100)) else slideOutVertically { it / 2 } + fadeOut(tween(120)),
-        ) {
-            GlassPanel(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth(),
-                cornerRadius = 22.dp,
-                overGpuGlass = true,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = if (state.extraDigitalZoom > 1.05f) {
-                                "Force Zoom · ${vm.formatZoom(state.zoom)} (HW ${vm.formatZoom(state.hardwareZoom)})"
-                            } else {
-                                "Zoom · ${vm.formatZoom(state.zoom)}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
-                        )
-                        GlassChip(
-                            text = "完成",
-                            selected = false,
-                            onClick = { vm.onToggleZoomSlider(false) },
-                            overGpuGlass = false,
-                            minWidth = 36.dp,
-                        )
-                    }
-                    GlassSlider(
-                        value = ZoomMath.zoomToLogFraction(state.zoom, minZoom, maxZoom),
-                        onValueChange = vm::onZoomLogFraction,
-                        valueRange = 0f..1f,
-                        activeTrackColor = LumenColors.Gold,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.24f),
-                        modifier = Modifier.semantics { contentDescription = "Zoom slider up to ${vm.formatZoom(maxZoom)}" },
-                    )
-                    val quickStops = remember(minZoom, maxZoom) {
-                        buildList {
-                            if (minZoom < 0.85f) add(minZoom)
-                            listOf(1f, 2f, 5f, 10f, 30f, 50f, 100f).forEach { stop ->
-                                if (stop in minZoom..maxZoom) add(stop)
-                            }
-                            if (lastOrNull()?.let { abs(it - maxZoom) > 0.5f } == true) add(maxZoom)
-                        }
-                    }
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        quickStops.forEach { stop ->
-                            val isNear = abs(state.zoom - stop) / stop.coerceAtLeast(1f) < 0.08f
-                            GlassChip(
-                                text = vm.formatZoom(stop),
-                                selected = isNear,
-                                onClick = { vm.onZoomTo(stop) },
-                                overGpuGlass = false,
-                                minWidth = 36.dp,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 图1：变焦刻度条（.5 1 2 3 5 10 15 20 25 30 50 80 100，当前档黄字深色圆底）
-        if (maxZoom > 1.05f) {
-            ZoomTicksBar(
-                zoom = state.zoom,
-                minZoom = minZoom,
-                maxZoom = maxZoom,
-                formatZoom = vm::formatZoom,
-                onZoomTo = vm::onZoomTo,
-            )
-        }
+        // 需求1②：变焦滑动条已隐藏（含其上方功能键条）；变焦走双指手势与镜头切换
 
         // 图1 模式条：视频/照片（选中黄字+胶囊）；右侧镜像(黄=开)与闪光灯圆钮
         if (!state.isRecording) {

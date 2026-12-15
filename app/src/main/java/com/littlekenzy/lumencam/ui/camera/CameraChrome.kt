@@ -64,13 +64,16 @@ fun SpecPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** 右上圆形玻璃按钮（直径 40dp），active 时黄色图标。 */
+/** 右上圆形玻璃按钮（直径 40dp），active 时黄色图标。
+ *  需求3：与快门/模式条等原有按钮完全同一绘制路径（GlassIconButton → liquidGlass + glassRegion），
+ *  并注册 GPU 玻璃区域（glassKey）让折射管线把它当真玻璃渲染，而非全透明平面。 */
 @Composable
 fun RoundGlassButton(
     icon: ImageVector,
     description: String,
     active: Boolean = false,
     size: Dp = 40.dp,
+    glassKey: Any? = null,
     onClick: () -> Unit,
 ) {
     GlassIconButton(
@@ -79,6 +82,8 @@ fun RoundGlassButton(
         onClick = onClick,
         size = size,
         active = active,
+        glassKey = glassKey ?: "topbtn_$description",
+        overGpuGlass = true,
     )
 }
 

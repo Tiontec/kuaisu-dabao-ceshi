@@ -790,6 +790,10 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
         GLES30.glUniform1f(u["uReflectivity"], glassReflectivity)
         GLES30.glUniform1f(u["uDensity"], displayDensity)
         GLES30.glUniform1f(u["uAmbientDim"], 0.42f)
+        // 需求2：取景框外背景半透明（清晰区分取景框内外）；取景框内强制不透明
+        GLES30.glUniform1f(u["uBgAlpha"], 1.0f)
+        GLES30.glEnable(GLES30.GL_BLEND)
+        GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
         GLES30.glUniform1f(u["uPeaking"], if (peaking && q.focusPeaking) 1f else 0f)
         GLES30.glUniform1f(u["uZebra"], if (zebra) 1f else 0f)
         GLES30.glUniform2f(u["uSceneTexel"], 1f / sceneW, 1f / sceneH)

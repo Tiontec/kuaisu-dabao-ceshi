@@ -1,6 +1,11 @@
 package com.littlekenzy.lumencam.ui.settings
 
 import android.content.Intent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.littlekenzy.lumencam.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -184,41 +189,100 @@ fun UpdatePage(
 @Composable
 fun AboutPage(onBack: () -> Unit) {
     val context = LocalContext.current
-    SubPageScaffold(title = "关于澄影", onBack = onBack) {
-        SettingsGroupCard {
-            Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .background(ChengyingUi.Accent.copy(alpha = 0.16f), RoundedCornerShape(28.dp))
-                        .padding(24.dp),
-                ) {
-                    Text("澄", style = MaterialTheme.typography.displayMedium, color = ChengyingUi.Accent)
-                }
-                Text("液态相机", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 12.dp))
-                Text(
-                    "v1.7.2 · Android",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    // 需求5：照参考图 1026 重做——图标 + 应用名居中，正文小节（黄色粗标题 + 灰色段落）直接铺黑底，无卡片
+    SubPageScaffold(title = "关于澄影相机", onBack = onBack) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // 应用图标（用户提供的素材图）
+            Image(
+                painter = painterResource(id = R.drawable.about_logo),
+                contentDescription = "澄影相机图标",
+                modifier = Modifier.size(94.dp),
+            )
+            Text(
+                "澄影相机",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 14.dp),
+            )
+            Text(
+                "LUCIDA · 版本 1.7.2",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        // 正文小节：黄色标题 + 灰色正文
+        Column(
+            Modifier.padding(horizontal = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            AboutSection("澄影是什么") {
+                "澄影相机是一款液态玻璃质感的安卓相机。取景、拍摄、调色、相册一体：" +
+                    "它把多帧合成、手动控制与 AI 处理装进一部手机，同时保持克制清爽的拍摄体验。"
+            }
+            AboutSection("拍摄") {
+                "照片与视频双模式；4:3 / 16:9 / 1:1 / 全屏画幅随心切换；实况照片在快门" +
+                    "前后各录制约 1.5 秒，让画面动起来。倒计时拍摄、取景网格线、水平仪、" +
+                    "闪光灯补光、前置镜像一应俱全；最高 100× 混合变焦在镜头硬件之上叠加" +
+                    "超分辨率多帧合成，看得更远、也更清晰。"
+            }
+            AboutSection("调色与风格") {
+                "内置专业风格与胶片影调，2D 调色盘按色调与色彩自由微调；LUT 创意工坊" +
+                    "支持导入 .cube 调色文件、管理常用预设、浏览社区 LUT，并可导出分享。"
+            }
+            AboutSection("相册与编辑") {
+                "5 列网格相册一目了然，实况、视频、RAW 各有角标；支持多选导入、分享、" +
+                    "一键生成视频。魔法橡皮擦用 AI 去除路人杂物，干净拍摄隔着人群与玻璃" +
+                    "也能拍到干净画面，实况转视频把素材拼成流畅短片。"
             }
         }
-        SettingsGroupCard {
-            SettingsRow(title = "应用介绍", subtitle = "液态玻璃质感的相机应用：实况照片、干净拍摄、魔法橡皮擦、LUT 工坊、实况转视频、超分辨率变焦。")
-            SettingsRow(
-                title = "分享应用",
-                subtitle = "把液态相机分享给朋友",
-                trailing = {
-                    GlassChip("分享", false, {
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, "液态相机 - 液态玻璃质感相机")
-                        }
-                        context.startActivity(Intent.createChooser(send, "分享液态相机"))
-                    }, overGpuGlass = false)
-                },
+        // 底部：分享 + 开源致谢
+        Column(
+            Modifier.padding(horizontal = 22.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("分享澄影", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                GlassChip("分享", false, {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "澄影相机 - 液态玻璃质感相机")
+                    }
+                    context.startActivity(Intent.createChooser(send, "分享澄影相机"))
+                }, overGpuGlass = false)
+            }
+            Text(
+                "开源致谢：Liquid Glass shader — ektogamat · Compose · CameraX · MediaPipe",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            SettingsRow(title = "开源致谢", subtitle = "Liquid Glass shader — ektogamat · Compose · CameraX · MediaPipe")
         }
+    }
+}
+
+/** 需求5：关于页小节（黄色粗标题 + 灰色正文），照参考图 1026。 */
+@Composable
+private fun AboutSection(title: String, body: () -> String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = ChengyingUi.Accent,
+        )
+        Text(
+            body(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

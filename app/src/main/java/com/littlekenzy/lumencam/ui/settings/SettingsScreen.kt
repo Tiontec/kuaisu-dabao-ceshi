@@ -551,8 +551,7 @@ fun SettingsScreen(
                 )
             }
         }
-    }
-    
+
     // Dialogs inside composable
     if (showCloudConsent) {
         CloudConsentDialog(

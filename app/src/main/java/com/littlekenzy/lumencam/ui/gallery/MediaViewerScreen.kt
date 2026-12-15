@@ -160,19 +160,19 @@ fun MediaViewerScreen(
                             GlassIconButton(Icons.Rounded.MovieCreation, "导出为视频", { showVideoMenu = true }, overGpuGlass = false)
                             DropdownMenu(expanded = showVideoMenu, onDismissRequest = { showVideoMenu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Export as Video (Editor)") },
+                                    text = { Text("导出为视频（编辑器）") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, null) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Quick 3 s loop") },
+                                    text = { Text("快速循环 3 秒") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 3.0) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Quick 5 s loop") },
+                                    text = { Text("快速循环 5 秒") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 5.0) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Quick 10 s loop") },
+                                    text = { Text("快速循环 10 秒") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 10.0) },
                                 )
                             }
@@ -201,10 +201,10 @@ fun MediaViewerScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(DateFormat.getDateTimeInstance().format(Date(current.dateTakenMs)))
                     if (current.width > 0) Text("${current.width} × ${current.height}")
-                    Text("%.1f MB · %s".format(current.sizeBytes / 1_048_576f, current.mimeType))
-                    if (current.type == MediaType.VIDEO) Text("Duration ${formatDuration(current.durationMs)}")
-                    if (current.rawCompanionUri != null) Text("RAW (DNG) companion saved")
-                    if (current.isLive) Text("Motion Photo (embedded video)")
+                    Text("%.1f MB · %s".format(current.sizeBytes / 1_048_576f, current.mimeType))  // MIME 类型标识保留
+                    if (current.type == MediaType.VIDEO) Text("时长 ${formatDuration(current.durationMs)}")
+                    if (current.rawCompanionUri != null) Text("已保存 RAW（DNG）配套文件")
+                    if (current.isLive) Text("动态照片（内嵌视频）")
                 }
             },
             confirmButton = { TextButton(onClick = { showInfo = false }) { Text("OK") } },
@@ -331,7 +331,7 @@ private fun ZoomablePhoto(
         }
         if (item.mimeType.contains("dng")) {
             Text(
-                "RAW preview (embedded rendering may vary by device)",
+                "RAW 预览（内嵌渲染因设备而异）",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),

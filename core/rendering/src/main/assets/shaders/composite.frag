@@ -33,6 +33,8 @@ uniform float uTime;
 
 in vec2 vUv;
 out vec4 fragColor;
+// 需求2：取景框外背景为半透明（uBgAlpha < 1 时），Surface 需为 TRANSLUCENT 合成
+uniform float uBgAlpha;
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
@@ -128,7 +130,19 @@ void main() {
             col = mix(col, col * 0.35, over * stripe);
         }
     } else {
-        col = texture(uBlur, clamp(ambientUv(px), 0.0, 1.0)).rgb * uAmbientDim;
+        // 需求2：取景框外的"黑边"改为半透明高模糊——
+        // 用更重度模糊的环境采样（两次交叉采样拉开模糊半径），并压低不透明度让背景 UI 透出，
+        // 用户能明确分辨取景框内外，同时保留 frosted 质感。
+        vec2 aUv = clamp(ambientUv(px), 0.0, 1.0);
+        vec2 texel = vec2(3.5) / uResolution;                       // 加大采样步长 = 更高的模糊程度
+        vec3 amb = texture(uBlur, aUv).rgb;
+        amb += texture(uBlur, clamp(aUv + vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
+        amb += texture(uBlur, clamp(aUv - vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
+        amb += texture(uBlur, clamp(aUv + vec2(0.0, texel.y), 0.0, 1.0)).rgb;
+        amb += texture(uBlur, clamp(aUv - vec2(0.0, texel.y), 0.0, 1.0)).rgb;
+        amb /= 5.0;
+        float alpha = 0.55;                                         // 55% 透明度：模糊层为主体，背景微微透出
+        col = mix(vec3(0.0), amb * uAmbientDim, alpha);
     }
 
     if (uRectCount > 0) {
@@ -295,5 +309,5 @@ void main() {
     }
 
     col = mix(col, vec3(0.0), uFlash);
-    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    fragColor = vec4(clamp(col, 0.0, 1.0), uBgAlpha);
 }

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.compose.runtime.Composable
@@ -42,7 +43,7 @@ fun SplashWaveOverlay(
     AndroidView(
         factory = { ctx ->
             val root = FrameLayout(ctx)
-            val splash = FrameLayout(ctx).apply { setBackgroundColor(0xFF0B0E1C) }
+            val splash = FrameLayout(ctx).apply { setBackgroundColor(0xFF0B0E1C.toInt()) }
             val logo = ImageView(ctx).apply {
                 setImageResource(R.drawable.launch_brand)
                 scaleType = ImageView.ScaleType.FIT_CENTER
@@ -58,24 +59,30 @@ fun SplashWaveOverlay(
                 val h = root.height.coerceAtLeast(1)
                 val dens = ctx.resources.displayMetrics.density
                 // 截图折射：先抓拍摄界面一帧（调用方提供 PixelCopy），抓不到回落实时版
-                val camBm = if (mode == "refract") refractCapture?.invoke()
+                val camBm: Bitmap? = if (mode == "refract") refractCapture?.invoke() else null
                 if (camBm != null) {
                     val splashBm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     splash.draw(Canvas(splashBm))
                     splash.visibility = View.GONE
+                    val onDone = Runnable {
+                        onFinish()
+                        (root as? ViewGroup)?.removeAllViews()
+                    }
                     val wave = WaveTransitionView(
-                        ctx, splashBm, camBm, w / dens, true,
-                        { root.removeView(it as View); onFinish() },
+                        ctx, splashBm, camBm, w / dens, true, onDone, null,
                     )
                     root.addView(wave, FrameLayout.LayoutParams(-1, -1))
                 } else {
                     // 快速冷启动（实时版）
                     val launchBm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     splash.draw(Canvas(launchBm))
+                    val onDone = Runnable {
+                        onFinish()
+                        (root as? ViewGroup)?.removeAllViews()
+                    }
+                    val onFirstFrame = Runnable { splash.visibility = View.GONE }
                     val wave = WaveTransitionView(
-                        ctx, launchBm, null, w / dens, true,
-                        { root.removeView(it as View); onFinish() },
-                        { splash.visibility = View.GONE },
+                        ctx, launchBm, null, w / dens, true, onDone, onFirstFrame,
                     )
                     root.addView(wave, FrameLayout.LayoutParams(-1, -1))
                 }

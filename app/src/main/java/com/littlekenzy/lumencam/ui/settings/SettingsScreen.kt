@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Contrast
@@ -187,7 +187,7 @@ fun SettingsScreen(
                 )
                 androidx.compose.material3.Slider(
                     value = s.glassReflectivity,
-                    onValueChange = { vm.update { it.copy(glassReflectivity = it.coerceIn(0.15f, 0.85f)) } },
+                    onValueChange = { v -> vm.update { it.copy(glassReflectivity = v.coerceIn(0.15f, 0.85f)) } },
                     valueRange = 0.15f..0.85f,
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
@@ -405,7 +405,7 @@ fun SettingsScreen(
                     title = "LUT 创意工坊",
                     subtitle = "导入 .cube 调色文件、管理预设与导出",
                     leading = Icons.Rounded.Palette,
-                    trailing = Icon(Icons.AutoMirrored.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
                     onClick = onOpenLutStudio,
                 )
                 SettingsRow(
@@ -415,7 +415,7 @@ fun SettingsScreen(
                 )
                 androidx.compose.material3.Slider(
                     value = s.filterIntensity,
-                    onValueChange = { vm.update { it.copy(filterIntensity = it.coerceIn(0f, 1f)) } },
+                    onValueChange = { v -> vm.update { it.copy(filterIntensity = v.coerceIn(0f, 1f)) } },
                     valueRange = 0f..1f,
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
@@ -583,7 +583,7 @@ fun SettingsScreen(
                 SettingsRow(
                     title = "已存预设",
                     subtitle = "${ltvPresets.size} 个 · 清理分析缓存可释放 ${"%.1f".format(ltvCacheBytes / 1_048_576f)} MB",
-                    trailing = GlassChip("清缓存", false, { vm.clearLtvAnalysisCache() }, overGpuGlass = false),
+                    trailing = { GlassChip("清缓存", false, { vm.clearLtvAnalysisCache() }, overGpuGlass = false) },
                     onClick = { vm.clearLtvAnalysisCache() },
                 )
             }
@@ -598,7 +598,7 @@ fun SettingsScreen(
                         " · ${"%.1f".format(sp.totalRamMb / 1024f)} GB 内存 · ${sp.cpuCores} 核"
                     }.orEmpty(),
                     leading = Icons.Rounded.Memory,
-                    trailing = Icon(Icons.AutoMirrored.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
                     onClick = { showDevicePage = true },
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -616,21 +616,21 @@ fun SettingsScreen(
                     title = "故障报错日志",
                     subtitle = "查看与清空应用内记录的错误信息",
                     leading = Icons.Rounded.Info,
-                    trailing = Icon(Icons.AutoMirrored.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
                     onClick = { showLogPage = true },
                 )
                 SettingsRow(
                     title = "版本更新",
                     subtitle = "当前版本 v1.7.2",
                     leading = Icons.Rounded.Download,
-                    trailing = Icon(Icons.AutoMirrored.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
                     onClick = { showUpdatePage = true },
                 )
                 SettingsRow(
                     title = "关于澄影",
                     subtitle = "液态相机 · 基于 AOSP 相机理念改造",
                     leading = Icons.Rounded.Info,
-                    trailing = Icon(Icons.AutoMirrored.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
+                    trailing = Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant),
                     onClick = { showAboutPage = true },
                 )
             }

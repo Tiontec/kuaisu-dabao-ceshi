@@ -163,7 +163,7 @@ fun UpdatePage(
             SettingsRow(
                 title = "检查更新",
                 subtitle = if (checkingUpdate) "正在检查更新…" else "手动检查是否有新版本",
-                trailing = GlassChip("检查", false, { onCheckUpdate() }, overGpuGlass = false),
+                trailing = { GlassChip("检查", false, { onCheckUpdate() }, overGpuGlass = false) },
                 onClick = { if (!checkingUpdate) onCheckUpdate() },
             )
         }
@@ -171,7 +171,7 @@ fun UpdatePage(
             SettingsRow(
                 title = "GitHub 访问令牌",
                 subtitle = if (hasGitHubToken) "已配置 · 提升 LUT 社区下载限额" else "可选 · 仅提高社区 LUT 拉取速率限制",
-                trailing = GlassChip("管理", false, onManageToken, overGpuGlass = false),
+                trailing = { GlassChip("管理", false, onManageToken, overGpuGlass = false) },
                 onClick = onManageToken,
             )
         }
@@ -207,13 +207,15 @@ fun AboutPage(onBack: () -> Unit) {
             SettingsRow(
                 title = "分享应用",
                 subtitle = "把液态相机分享给朋友",
-                trailing = GlassChip("分享", false, {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "液态相机 - 液态玻璃质感相机")
-                    }
-                    context.startActivity(Intent.createChooser(send, "分享液态相机"))
-                }, overGpuGlass = false),
+                trailing = {
+                    GlassChip("分享", false, {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "液态相机 - 液态玻璃质感相机")
+                        }
+                        context.startActivity(Intent.createChooser(send, "分享液态相机"))
+                    }, overGpuGlass = false)
+                },
             )
             SettingsRow(title = "开源致谢", subtitle = "Liquid Glass shader — ektogamat · Compose · CameraX · MediaPipe")
         }

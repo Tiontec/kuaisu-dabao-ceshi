@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.littlekenzy.lumencam.designsystem.components.GlassChip
@@ -102,7 +103,7 @@ fun QuickPanel(
 ) {
     val ordered = remember(state.settings.panelOrder) { QuickAction.fromOrderString(state.settings.panelOrder) }
     var editing by remember { mutableStateOf(false) }
-    var dragFrom by remember { mutableIntStateOf(-1) }
+    var dragFrom by remember { mutableStateOf(-1) }
 
     GlassPanel(
         modifier = modifier.padding(horizontal = 12.dp).fillMaxWidth(),

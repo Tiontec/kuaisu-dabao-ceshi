@@ -355,6 +355,7 @@ private fun CameraScreen(
                 onTimer = vm::onCycleTimer,
                 onAspect = vm::onCycleAspect,
                 onSettings = onOpenSettings,
+                onToggleGridQuick = vm::onToggleGrid,
                 onStopRecording = vm::onShutter,
                 onTogglePauseRecording = vm::onPauseResumeRecording,
                 modifier = Modifier
@@ -591,6 +592,7 @@ private fun TopBar(
     onTimer: () -> Unit,
     onAspect: () -> Unit,
     onSettings: () -> Unit,
+    onToggleGridQuick: () -> Unit = {},
     onStopRecording: () -> Unit,
     onTogglePauseRecording: () -> Unit,
     modifier: Modifier = Modifier,
@@ -647,7 +649,7 @@ private fun TopBar(
                 Icons.Rounded.Grid3x3,
                 if (state.settings.showGrid) "网格线已开启" else "网格线已关闭",
                 active = state.settings.showGrid,
-                onClick = vm::onToggleGrid,
+                onClick = onToggleGridQuick,
             )
             RoundGlassButton(Icons.Rounded.Settings, "设置", onClick = onSettings)
         }
@@ -661,12 +663,6 @@ private fun specPillText(state: CameraUiState): String {
         parts.add(state.settings.videoResolution.label)
         parts.add("${state.settings.videoFps}")
     } else {
-        parts.add(when (state.settings.exportQuality) {
-            com.littlekenzy.lumencam.domain.model.ExportQuality.MAXIMUM -> "MAX"
-            com.littlekenzy.lumencam.domain.model.ExportQuality.HIGH -> "高"
-            com.littlekenzy.lumencam.domain.model.ExportQuality.BALANCED -> "均衡"
-            com.littlekenzy.lumencam.domain.model.ExportQuality.SMALL -> "小"
-        })
         if (state.settings.saveRawWithJpeg) parts.add("RAW+JPEG") else parts.add("JPEG")
     }
     parts.add(state.aspect.label)

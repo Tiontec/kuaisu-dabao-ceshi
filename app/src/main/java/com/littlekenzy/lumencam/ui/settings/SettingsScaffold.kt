@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.littlekenzy.lumencam.designsystem.components.GlassSwitch
+import com.littlekenzy.lumencam.designsystem.glass.GlassSwitch
 import com.littlekenzy.lumencam.designsystem.glass.liquidGlass
 import com.littlekenzy.lumencam.designsystem.theme.ChengyingUi
 

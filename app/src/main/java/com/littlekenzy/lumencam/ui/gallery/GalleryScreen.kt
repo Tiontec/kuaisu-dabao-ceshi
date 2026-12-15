@@ -168,7 +168,7 @@ fun GalleryScreen(
                         Text("选择", color = Color.White)
                     }
                 }
-                TextButton(onClick = { importLauncher.launch("image/* video/*") }) {
+                TextButton(onClick = { importLauncher.launch(arrayOf("image/*", "video/*")) }) {
                     Text("导入", color = ChengyingUi.Accent, fontWeight = FontWeight.SemiBold)
                 }
             }

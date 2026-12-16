@@ -243,14 +243,27 @@ void main() {
                     );
                     vec3 soft = sampleBlurred(magnifiedPx + bendPx);
                     // Crystal-clear center (0.09 softness) smoothly transitioning to frosted rim (0.28).
-                    float blurMix = mix(0.09, 0.28, pow(max(edge, 1e-5), 1.3));
+                    // 透明度联动：高档 → 中心更清（下限压到 0.02），低档 → 更磨砂（上限抬到 0.45）
+                    float opacityK3 = clamp(uGlassOpacity, 0.0, 1.0);
+                    float blurLo = mix(0.22, 0.02, opacityK3);
+                    float blurHi = mix(0.45, 0.20, opacityK3);
+                    float blurMix = mix(blurLo, blurHi, pow(max(edge, 1e-5), 1.3));
                     glass = mix(sharpRgb, soft, blurMix);
 
                     // Subtle vibrancy lift (inspired by GlassCard's saturation = 1.5, calibrated for live camera).
                     float luma = luminance(glass);
                     glass = max(mix(vec3(luma), glass, 1.26), 0.0);
                 } else {
-                    glass = sampleBlurred(px);
+                    // 低档位（无折射）分支：玻璃 = 模糊背景 + tint。
+                    // 透明度设置同样生效：高透明度 → 降低模糊采样权重、减轻 tint，玻璃更清透。
+                    float opacityK2 = clamp(uGlassOpacity, 0.0, 1.0);
+                    vec3 sharpC = sampleSharp(px);
+                    vec3 softC = sampleBlurred(px);
+                    // blurMix：不透明度越低（越高透），越偏向清晰采样
+                    float blurMix2 = mix(1.0, 0.35, opacityK2);
+                    vec3 g2 = mix(sharpC, softC, blurMix2);
+                    float tintAmt2 = uGlassTint.a * mix(1.55, 0.30, opacityK2);
+                    glass = mix(g2, uGlassTint.rgb, tintAmt2);
                 }
 
                 // Top reflection (engine.ts lines 1443-1446): gentle upper-surface depth dimming.

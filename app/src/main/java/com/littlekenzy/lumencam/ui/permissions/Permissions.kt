@@ -133,7 +133,7 @@ fun CameraPermissionGate(content: @Composable () -> Unit) {
         !ActivityCompat.shouldShowRequestPermissionRationale(activity, Permissions.CAMERA) && !cameraGranted
 
     RationaleScreen(
-        title = if (!cameraGranted) "液态相机需要使用相机" else "允许保存照片",
+        title = if (!cameraGranted) "澄影相机需要使用相机" else "允许保存照片",
         body = if (!cameraGranted) {
             "The camera is used only to show the viewfinder and take the photos and videos you ask for. Nothing leaves your device."
         } else {

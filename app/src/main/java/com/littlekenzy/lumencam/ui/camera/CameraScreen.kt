@@ -161,8 +161,9 @@ fun CameraRoute(
     onOpenLiveToVideo: () -> Unit = {},
     viewModel: CameraViewModel = hiltViewModel(),
 ) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     CameraPermissionGate {
-        CameraGlassTheme {
+        CameraGlassTheme(glassOpacity = settings.glassOpacity) {
             CameraScreen(viewModel, onOpenGallery, onOpenSettings, onOpenMagicEraser, onOpenCleanShotReview, onOpenLutStudio, onOpenLiveToVideo)
         }
     }
@@ -457,6 +458,19 @@ private fun CameraScreen(
                 modifier = bottomModifier,
             )
 
+            // 融合 3.11.1：卡片层（调色盘/滤镜/曲线/专业/功能面板）从底部非线性弹出，点外收回；
+            // 展开时接管重置/翻转/快门/模式选择（在 BottomControls 之上，组合树中后者居上）
+            CameraCardLayer(
+                vm = vm,
+                state = state,
+                iconRotation = iconRotation,
+                maxBodyHeight = maxHeight * 0.42f,
+                bottomInset = bottomInset,
+                onOpenLutStudio = onOpenLutStudio,
+                onOpenLiveToVideo = onOpenLiveToVideo,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
+            )
+
             val session = state.session
             if (rendererError != null || (session is CameraSessionState.Error && !session.recoverable) ||
                 (state.profile != null && state.profile?.lenses.isNullOrEmpty())
@@ -627,11 +641,13 @@ private fun TopBar(
             if (state.mode == CaptureMode.VIDEO) onVideoFps() else onAspect()
         })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (state.mode == CaptureMode.PHOTO && state.quality.livePhoto) {
+            if (state.mode == CaptureMode.PHOTO) {
+                // 实况钮常驻照片模式（参考图三颗钮都在）；自绘点阵环图标
                 RoundGlassButton(
                     if (state.settings.livePhoto) Icons.Rounded.MotionPhotosOn else Icons.Rounded.MotionPhotosOff,
                     if (state.settings.livePhoto) "实况照片已开启" else "实况照片已关闭",
                     active = state.liveArmed || state.settings.livePhoto,
+                    glassKey = "tb-live",
                     onClick = onLive,
                 )
             } else if (state.caps?.hasFlash == true) {
@@ -648,6 +664,7 @@ private fun TopBar(
                         FlashMode.TORCH -> "手电筒开"
                     },
                     active = state.flash != FlashMode.OFF,
+                    glassKey = "tb-flash",
                     onClick = onFlash,
                 )
             }
@@ -655,9 +672,10 @@ private fun TopBar(
                 Icons.Rounded.Grid3x3,
                 if (state.settings.showGrid) "网格线已开启" else "网格线已关闭",
                 active = state.settings.showGrid,
+                glassKey = "tb-grid",
                 onClick = onToggleGridQuick,
             )
-            RoundGlassButton(Icons.Rounded.Settings, "设置", onClick = onSettings)
+            RoundGlassButton(Icons.Rounded.Settings, "设置", glassKey = "tb-set", onClick = onSettings)
         }
     }
 }
@@ -696,98 +714,10 @@ private fun BottomControls(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Panels (filters / adjust / curves / pro)
+        // 融合 3.11.1：卡片层（调色盘 / 滤镜 / 曲线 / 专业 / 功能面板）从底部以非线性曲线弹出，
+        // 点卡片外收回；卡片展开时主底栏收起，由 CameraCardLayer 接管重置/翻转/快门/模式选择。
+        // （原 AnimatedVisibility 面板分支已整体迁入 CameraCard.kt —— CardPanelBody）
         val reduceMotion = rememberReduceMotion()
-        val panelModifier = Modifier
-            .padding(horizontal = 12.dp)
-            .fillMaxWidth()
-            .heightIn(max = maxPanelHeight)
-        // 需求1③：面板打开时，点面板以外的任意区域 → 面板向下缩回。
-        // 这层在取景框手势层之上、面板之下；面板本身会消费自己的点击。
-        if (state.panel != CameraPanel.NONE) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .pointerInput(state.panel) {
-                        detectTapGestures { vm.onTogglePanel(CameraPanel.NONE) }
-                    }
-                    .semantics { contentDescription = "关闭面板" },
-            )
-        }
-
-        // 需求1①③：面板从主界面下方以非线性曲线（缓出 cubic-bezier(0.22,1,0.36,1) 同款弹簧）
-        // 自下而上滑出；关闭时按相同运动方案缩回下方。点面板外任意处缩回（见上方点击层）。
-        AnimatedVisibility(
-            visible = state.panel != CameraPanel.NONE,
-            enter = if (reduceMotion) {
-                fadeIn(tween(150))
-            } else {
-                // 完整位移（it = 面板高度）+ 先过冲后回落的弹簧 → 视觉上的非线性曲线
-                slideInVertically(liquidJellySpring()) { it } + fadeIn(tween(180))
-            },
-            exit = if (reduceMotion) {
-                fadeOut(tween(120))
-            } else {
-                // 与出现相同的运动方案缩回下方
-                slideOutVertically(liquidJellySpring()) { it } + fadeOut(tween(150))
-            },
-        ) {
-            when (state.panel) {
-                CameraPanel.FILTERS -> FilterPanel(
-                    look = state.look,
-                    onFilter = vm::onFilterSelected,
-                    onIntensity = vm::onFilterIntensity,
-                    onStylePad = { tone, color ->
-                        vm.onAdjustments(state.look.adjustments.copy(styleTone = tone, styleColor = color))
-                    },
-                    mostUsedTemplates = state.mostUsedTemplates,
-                    studioTemplates = state.studioTemplates,
-                    importedLuts = state.importedLuts,
-                    smartSuggestions = state.smartSuggestions,
-                    activeCustomLutName = state.activeCustomLutName,
-                    onApplyTemplate = vm::onApplyStudioTemplate,
-                    onApplyLut = vm::onApplyImportedLut,
-                    onOpenLutStudio = onOpenLutStudio,
-                    modifier = panelModifier,
-                )
-                CameraPanel.ADJUST -> AdjustPanel(
-                    state.look, state.quality.heavyShaders, vm::onAdjustments, vm::onResetLook,
-                    portraitStrength = if (state.effectiveLook().portrait.enabled) state.look.portrait.strength else null,
-                    onPortraitStrength = vm::onPortraitStrength,
-                    modifier = panelModifier,
-                )
-                CameraPanel.CURVES -> CurvesPanel(state.look.curve, vm::onCurve, panelModifier)
-                CameraPanel.PRO -> {
-                    val histogram by vm.histogram.collectAsStateWithLifecycle()
-                    val exposure by vm.exposure.collectAsStateWithLifecycle()
-                    ProPanel(
-                        caps = state.caps,
-                        manual = state.manual,
-                        exposure = exposure,
-                        histogram = histogram,
-                        peaking = state.peaking,
-                        zebra = state.zebra,
-                        histogramOn = state.histogram,
-                        rawEnabled = state.settings.saveRawWithJpeg,
-                        rawAvailable = state.caps?.supportsRaw == true,
-                        backendLabel = if (state.backend == CameraBackend.CAMERA2) "Camera2 engine" else "CameraX engine",
-                        onManual = vm::onManualSettings,
-                        onAssist = { p, z, h -> vm.onToggleAssist(p, z, h) },
-                        onToggleRaw = vm::onToggleRaw,
-                        modifier = panelModifier,
-                    )
-                }
-                CameraPanel.QUICK -> QuickPanel(
-                    vm = vm,
-                    state = state,
-                    onOpenLutStudio = onOpenLutStudio,
-                    onOpenCleanShot = { vm.onModeSelected(CaptureMode.CLEAN_SHOT) },
-                    onOpenLiveToVideo = onOpenLiveToVideo,
-                    modifier = panelModifier,
-                )
-                else -> Spacer(Modifier.height(1.dp))
-            }
-        }
 
         // Quick-switch Liquid Glass wheel for Most Used templates (triggered by long-pressing Filters button)
         // 需求1④：与其他弹出卡片统一——同一套「下方非线性滑入 / 缩回」动画与排版
@@ -964,7 +894,8 @@ private fun BottomControls(
         }
 
         // 图1 底部：相册缩略图 / 快门 / 面板入口 + 切换镜头
-        Row(
+        // 融合 3.11.1：卡片展开时主底栏收起（快门/翻转/模式选择由 CameraCardLayer 接管）
+        if (state.panel == CameraPanel.NONE) Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp),

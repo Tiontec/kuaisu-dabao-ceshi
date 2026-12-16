@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ fun SplashWaveOverlay(
         return
     }
     AndroidView(
+        modifier = Modifier.fillMaxSize(),
         factory = { ctx ->
             val root = FrameLayout(ctx)
             val splash = FrameLayout(ctx).apply { setBackgroundColor(0xFF0B0E1C.toInt()) }

@@ -170,4 +170,6 @@ data class AppSettings(
     val splashWave: Boolean = true,
     /** 需求4：波浪模式 "live"=快速冷启动（默认）/ "refract"=截图折射 / "none"=无。 */
     val waveMode: String = "live",
+    /** 液态玻璃透明度 0..1（1=完全透明感更强，0=更实的深色玻璃）；默认 0.62 与 DarkGlass fill 一致。 */
+    val glassOpacity: Float = 0.62f,
 )

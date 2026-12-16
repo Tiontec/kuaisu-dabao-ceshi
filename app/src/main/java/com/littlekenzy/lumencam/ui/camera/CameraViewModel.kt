@@ -68,6 +68,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import com.littlekenzy.lumencam.domain.model.AppSettings
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -107,6 +110,10 @@ class CameraViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val profileRepo: DeviceProfileRepository,
     private val settingsRepo: SettingsRepository,
+
+    /** 设置流（公开给 UI：玻璃透明度等在主题层读取）。 */
+    val settings: StateFlow<AppSettings> = settingsRepo.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings()),
     private val controllerFactory: CameraControllerFactory,
     pipelineFactory: CameraPipelineFactory,
     private val flags: FeatureFlags,
@@ -229,6 +236,7 @@ class CameraViewModel @Inject constructor(
                 val after = _state.value
                 renderer.setQuality(after.quality)
                 renderer.setGlassReflectivity(s.glassReflectivity)
+                renderer.setGlassOpacity(s.glassOpacity)
                 if (before.settings.force100xZoom != s.force100xZoom && !s.force100xZoom) {
                     val split = ZoomMath.split(after.zoom, after.caps?.zoomRange, force100x = false)
                     if (split.displayZoom != after.zoom) {

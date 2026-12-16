@@ -402,7 +402,11 @@ fun Modifier.liquidGlass(
         .clip(shape)
         .drawBehind {
             val outline = shape.createOutline(size, layoutDirection, this)
-            if (!overGpuGlass) drawOutline(outline, style.fill)
+            if (!overGpuGlass) {
+                // 液态玻璃透明度（设置项）：按系数调淡 fill，不改 DarkGlass 本体
+                val fill = style.fill.copy(alpha = style.fill.alpha * glassOpacity)
+                drawOutline(outline, fill)
+            }
             if (sheen != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 sheen.update(size.width, size.height, densityVal, if (overGpuGlass) 0.38f else 1f)
                 drawOutline(outline, sheen.brush)

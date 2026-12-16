@@ -201,8 +201,19 @@ fun SettingsScreen(
                     SegChip("深色", s.themeMode == ThemeMode.DARK, onClick = { vm.update { it.copy(themeMode = ThemeMode.DARK) }; Unit })
                 }
                 SettingsRow(
-                    title = "玻璃质感",
-                    subtitle = "液态玻璃的折射强度",
+                    title = "液态玻璃透明度",
+                    subtitle = "玻璃面板的通透程度：越透明越能透出背后的画面",
+                    leading = Icons.Rounded.Extension,
+                )
+                androidx.compose.material3.Slider(
+                    value = s.glassOpacity,
+                    onValueChange = { v -> vm.update { it.copy(glassOpacity = v.coerceIn(0f, 1f)) } },
+                    valueRange = 0f..1f,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+                SettingsRow(
+                    title = "玻璃质感（折射强度）",
+                    subtitle = "液态玻璃的折射与高光强度",
                     leading = Icons.Rounded.Extension,
                 )
                 androidx.compose.material3.Slider(

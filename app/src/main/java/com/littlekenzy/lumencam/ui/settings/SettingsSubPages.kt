@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import com.littlekenzy.lumencam.BuildConfig
 import com.littlekenzy.lumencam.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -163,7 +164,7 @@ fun UpdatePage(
         SettingsGroupCard {
             SettingsRow(
                 title = "当前版本",
-                subtitle = "液态相机 v1.7.2 (36)",
+                subtitle = "澄影相机 v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
             )
             SettingsRow(
                 title = "检查更新",
@@ -209,7 +210,7 @@ fun AboutPage(onBack: () -> Unit) {
                 modifier = Modifier.padding(top = 14.dp),
             )
             Text(
-                "LUCIDA · 版本 1.7.2",
+                "LUCIDA · 版本 ${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),

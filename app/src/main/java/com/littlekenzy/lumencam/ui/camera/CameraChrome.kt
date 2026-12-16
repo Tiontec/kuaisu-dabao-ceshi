@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.littlekenzy.lumencam.designsystem.components.GlassIconButton
+import com.littlekenzy.lumencam.designsystem.glass.glassRegion
 import com.littlekenzy.lumencam.designsystem.glass.liquidGlass
 import com.littlekenzy.lumencam.designsystem.theme.ChengyingUi
 import com.littlekenzy.lumencam.domain.model.FlashMode
@@ -49,7 +50,8 @@ import com.littlekenzy.lumencam.domain.model.FlashMode
 fun SpecPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .liquidGlass(RoundedCornerShape(18.dp), rimWidth = 1.1.dp)
+            .glassRegion("tb-spec", 18.dp, order = 6)
+            .liquidGlass(RoundedCornerShape(18.dp), overGpuGlass = true, rimWidth = 1.1.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics { contentDescription = "拍摄参数摘要，点按展开" },

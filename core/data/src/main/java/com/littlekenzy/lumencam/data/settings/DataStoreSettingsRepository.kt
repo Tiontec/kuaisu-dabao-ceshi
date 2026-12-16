@@ -127,6 +127,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val panelOrder = stringPreferencesKey("panel_order")
         val splashWave = booleanPreferencesKey("splash_wave")
         val waveMode = stringPreferencesKey("wave_mode")
+        val glassOpacity = floatPreferencesKey("glass_opacity")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -233,6 +234,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             panelOrder = p[Keys.panelOrder] ?: d.panelOrder,
             splashWave = p[Keys.splashWave] ?: d.splashWave,
             waveMode = p[Keys.waveMode] ?: d.waveMode,
+            glassOpacity = (p[Keys.glassOpacity] ?: d.glassOpacity).coerceIn(0f, 1f),
         )
     }
 
@@ -327,6 +329,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         p[Keys.panelOrder] = n.panelOrder
         p[Keys.splashWave] = n.splashWave
         p[Keys.waveMode] = n.waveMode
+        p[Keys.glassOpacity] = n.glassOpacity
     }
 
     private fun readMirrorBackup(): AppSettings? {

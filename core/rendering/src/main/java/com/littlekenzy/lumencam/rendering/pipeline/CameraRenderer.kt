@@ -161,6 +161,8 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     @Volatile private var glassRegions: List<GlassRegion> = emptyList()
     @Volatile private var glassTint = GlassTint.DARK
     @Volatile private var glassReflectivity = 0.45f
+    /** 液态玻璃透明度（0..1）：作用在 GPU 玻璃 tint 的 amount（越高越通透）。 */
+    @Volatile private var glassOpacity = 0.62f
     @Volatile private var peaking = false
     @Volatile private var zebra = false
     @Volatile private var histogramEnabled = false
@@ -318,6 +320,12 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     fun setGlassReflectivity(reflectivity: Float) {
         glassReflectivity = reflectivity.coerceIn(0.15f, 0.85f)
         requestRender()
+    }
+
+    /** 设置液态玻璃透明度（0..1）。 */
+    fun setGlassOpacity(opacity: Float) = handler.post {
+        glassOpacity = opacity.coerceIn(0f, 1f)
+        drawFrame()
     }
 
     fun setAssists(focusPeaking: Boolean, zebraStripes: Boolean, histogram: Boolean) {
@@ -786,12 +794,12 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
         // COHESION.reachMax = 6 CSS px (bilalgursen/liquid-glass v3.2): crisp liquid bridge when controls touch.
         GLES30.glUniform1f(u["uMerge"], 6f * displayDensity)
         val tint = glassTint
-        GLES30.glUniform4f(u["uGlassTint"], tint.r, tint.g, tint.b, tint.amount)
+        GLES30.glUniform4f(u["uGlassTint"], tint.r, tint.g, tint.b, tint.amount * (1f - glassOpacity) + 0.10f)
         GLES30.glUniform1f(u["uReflectivity"], glassReflectivity)
         GLES30.glUniform1f(u["uDensity"], displayDensity)
         GLES30.glUniform1f(u["uAmbientDim"], 0.42f)
-        // 需求2：取景框外背景半透明（清晰区分取景框内外）；取景框内强制不透明
-        GLES30.glUniform1f(u["uBgAlpha"], 1.0f)
+        // 需求2：取景框外"黑边"半透明（仅框外生效，框内由 shader 强制 alpha=1）
+        GLES30.glUniform1f(u["uBgAlpha"], 0.55f)
         GLES30.glEnable(GLES30.GL_BLEND)
         GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
         GLES30.glUniform1f(u["uPeaking"], if (peaking && q.focusPeaking) 1f else 0f)

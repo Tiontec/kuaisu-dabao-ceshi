@@ -83,6 +83,23 @@ vec2 ambientUv(vec2 px) {
     return vec2(local.x, 1.0 - local.y);
 }
 
+// 融合 3.11.1：取景框外的黑边改为透明感——对取景背景做更大半径的 5×5 高斯多点模糊，
+// 比玻璃用的背景更糊，用户仍能看清取景框内外的边界。只在取景框外像素调用。
+vec3 ambientBlur(vec2 px) {
+    vec2 uv = clamp(ambientUv(px), 0.0, 1.0);
+    vec2 texel = 1.0 / vec2(textureSize(uBlur, 0));
+    vec3 acc = vec3(0.0);
+    float wsum = 0.0;
+    for (int i = -2; i <= 2; i++) {
+        for (int j = -2; j <= 2; j++) {
+            float w = exp(-float(i * i + j * j) / 3.0);
+            acc += texture(uBlur, clamp(uv + vec2(float(i), float(j)) * texel * 4.0, 0.0, 1.0)).rgb * w;
+            wsum += w;
+        }
+    }
+    return acc / wsum;
+}
+
 vec3 sampleSharp(vec2 px) {
     vec3 p = previewUv(px);
     if (p.z > 0.5) {
@@ -130,19 +147,9 @@ void main() {
             col = mix(col, col * 0.35, over * stripe);
         }
     } else {
-        // 需求2：取景框外的"黑边"改为半透明高模糊——
-        // 用更重度模糊的环境采样（两次交叉采样拉开模糊半径），并压低不透明度让背景 UI 透出，
-        // 用户能明确分辨取景框内外，同时保留 frosted 质感。
-        vec2 aUv = clamp(ambientUv(px), 0.0, 1.0);
-        vec2 texel = vec2(3.5) / uResolution;                       // 加大采样步长 = 更高的模糊程度
-        vec3 amb = texture(uBlur, aUv).rgb;
-        amb += texture(uBlur, clamp(aUv + vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
-        amb += texture(uBlur, clamp(aUv - vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
-        amb += texture(uBlur, clamp(aUv + vec2(0.0, texel.y), 0.0, 1.0)).rgb;
-        amb += texture(uBlur, clamp(aUv - vec2(0.0, texel.y), 0.0, 1.0)).rgb;
-        amb /= 5.0;
-        float alpha = 0.55;                                         // 55% 透明度：模糊层为主体，背景微微透出
-        col = mix(vec3(0.0), amb * uAmbientDim, alpha);
+        // 需求2+融合：取景框外 = 5×5 高斯重度模糊 + 半透明（uBgAlpha 由 Renderer 传入）
+        float alpha = 0.55;
+        col = mix(vec3(0.0), ambientBlur(px) * uAmbientDim, alpha);
     }
 
     if (uRectCount > 0) {
@@ -309,5 +316,9 @@ void main() {
     }
 
     col = mix(col, vec3(0.0), uFlash);
-    fragColor = vec4(clamp(col, 0.0, 1.0), uBgAlpha);
+    // 需求2：取景框内必须完全不透明（alpha=1），只有框外的"黑边"用 uBgAlpha 半透明；
+    // premultiplied 合成（GL_ONE, GL_ONE_MINUS_SRC_ALPHA）要求 RGB 预乘 alpha。
+    float outAlpha = mix(1.0, uBgAlpha, 1.0 - p.z);
+    vec3 outCol = col * outAlpha;
+    fragColor = vec4(clamp(outCol, 0.0, 1.0), outAlpha);
 }

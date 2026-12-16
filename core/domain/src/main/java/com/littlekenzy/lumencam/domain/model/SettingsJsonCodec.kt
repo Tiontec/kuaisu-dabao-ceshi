@@ -94,6 +94,7 @@ object SettingsJsonCodec {
             "panelOrder" to quote(s.panelOrder),
             "splashWave" to s.splashWave.toString(),
             "waveMode" to quote(s.waveMode),
+            "glassOpacity" to fmt(s.glassOpacity),
         )
         return pairs.entries.joinToString(prefix = "{", postfix = "}") { (k, v) -> "\"$k\":$v" }
     }
@@ -181,6 +182,7 @@ object SettingsJsonCodec {
             panelOrder = map["panelOrder"] ?: d.panelOrder,
             splashWave = map["splashWave"]?.toBooleanStrictOrNull() ?: d.splashWave,
             waveMode = map["waveMode"] ?: d.waveMode,
+            glassOpacity = map["glassOpacity"]?.toFloatOrNull()?.coerceIn(0f, 1f) ?: d.glassOpacity,
         )
     }
 

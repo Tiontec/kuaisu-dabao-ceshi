@@ -357,7 +357,7 @@ private fun EmptyGallery(showPermissionHint: Boolean, onGrant: () -> Unit, modif
         Icon(Icons.Rounded.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
         Text("还没有照片", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Text(
-            "你用液态相机拍的照片都会显示在这里。",
+            "你用澄影相机拍的照片都会显示在这里。",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (showPermissionHint) {

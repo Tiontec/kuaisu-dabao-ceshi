@@ -92,13 +92,6 @@ class MainActivity : ComponentActivity() {
             LumenTheme(darkTheme = dark) {
                 // 需求4：开屏波浪（快速冷启动 / 截图折射 / 无，照 lucida-wave-skill 实时版移植）
                 var splashDone by remember { mutableStateOf(false) }
-                if (!splashDone) {
-                    SplashWaveOverlay(
-                        onFinish = { splashDone = true },
-                        enabled = settings.splashWave,
-                        waveMode = settings.waveMode,
-                    )
-                }
                 LumenNavHost(
                     checkingUpdate = manualStatus is ManualCheckResult.Checking,
                     onCheckUpdate = { updateVm.checkManually() },
@@ -118,6 +111,14 @@ class MainActivity : ComponentActivity() {
                         onCancelDownload = { updateVm.cancelDownload() },
                         onRemindTomorrow = { updateVm.remindInOneDay() },
                         onDismiss = { updateVm.dismissForSession() },
+                    )
+                }
+                // 波浪层放组合树最后 = 最上层，盖住导航内容；结束后整体移除
+                if (!splashDone) {
+                    SplashWaveOverlay(
+                        onFinish = { splashDone = true },
+                        enabled = settings.splashWave,
+                        waveMode = settings.waveMode,
                     )
                 }
             }

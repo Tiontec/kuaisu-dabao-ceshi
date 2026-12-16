@@ -614,7 +614,7 @@ object LutParsers {
                 for (i in 0 until expectedFloats) {
                     val v = toks[i].toFloatOrNull()
                     if (v == null || !v.isFinite()) {
-                        if (!repair) return LutParseResult.Malformed(fileName, "风格数据中的浮点数无效。", canRepair = true)
+                        if (!repair) return LutParseResult.Malformed(fileName, "Invalid float in .look data.", canRepair = true)
                         floats[i] = 0f
                     } else floats[i] = v
                 }
@@ -684,7 +684,7 @@ object LutParsers {
         for (ch in 0..2) {
             if (idx + 2 >= lines.size) return LutParseResult.Malformed(fileName, "Truncated 1D pre-LUT in .csp.")
             val n = lines[idx++].toIntOrNull()
-                ?: return LutParseResult.Malformed(fileName, ".csp 中的预 LUT 长度无效。", idx)
+                ?: return LutParseResult.Malformed(fileName, "Invalid pre-LUT length in .csp.", idx)
             val ins = lines[idx++].split(Regex("\\s+")).mapNotNull { it.toFloatOrNull() }
             val outs = lines[idx++].split(Regex("\\s+")).mapNotNull { it.toFloatOrNull() }
             if (ins.size < n || outs.size < n) return LutParseResult.Malformed(fileName, "Incomplete pre-LUT channel $ch in .csp.")
@@ -716,7 +716,7 @@ object LutParsers {
         var written = 0
         while (idx < lines.size && written < expected) {
             val toks = splitThreeTokens(lines[idx++])
-                ?: return LutParseResult.Malformed(fileName, ".csp 中的 RGB 行格式错误。", idx)
+                ?: return LutParseResult.Malformed(fileName, "Malformed RGB row in .csp.", idx)
             val r = toks[0].toFloatOrNull(); val g = toks[1].toFloatOrNull(); val b = toks[2].toFloatOrNull()
             if (r == null || g == null || b == null || !r.isFinite() || !g.isFinite() || !b.isFinite()) {
                 if (!repair) return LutParseResult.Malformed(fileName, "NaN/Inf value in .csp.", idx, canRepair = true)
@@ -759,12 +759,12 @@ object LutParsers {
             while (true) {
                 val entry = zis.nextEntry ?: break
                 entries++
-                if (entries > 64) return LutParseResult.Malformed(fileName, ".lmlut 包中条目过多。")
+                if (entries > 64) return LutParseResult.Malformed(fileName, "Too many entries in .lmlut package.")
                 val name = sanitizeZipPath(entry.name)
                     ?: return LutParseResult.Malformed(fileName, "Rejected unsafe path '${entry.name}' in .lmlut.")
                 if (entry.isDirectory) continue
                 val payload = readZipEntryBounded(zis, MAX_SINGLE_LUT_BYTES - totalUncompressed)
-                    ?: return LutParseResult.Malformed(fileName, "解压后的 .lmlut 超出安全大小限制。")
+                    ?: return LutParseResult.Malformed(fileName, "Uncompressed .lmlut exceeds size safety limit.")
                 totalUncompressed += payload.size
                 when (name.lowercase(Locale.US)) {
                     "lut.cube" -> cubeBytes = payload
@@ -773,7 +773,7 @@ object LutParsers {
                 }
             }
         }
-        val cube = cubeBytes ?: return LutParseResult.Malformed(fileName, ".lmlut 包中缺少 lut.cube。")
+        val cube = cubeBytes ?: return LutParseResult.Malformed(fileName, "Missing lut.cube inside .lmlut package.")
         val parsed = parseCube(fileName.substringBeforeLast('.') + ".cube", ByteArrayInputStream(cube), repair, sourceUrl, categoryHint)
         if (parsed !is LutParseResult.Success) return parsed
 

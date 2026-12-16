@@ -13,9 +13,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.littlekenzy.lumencam.wave.SplashWaveOverlay
 import androidx.compose.runtime.mutableStateOf
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,8 +87,6 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
             }
             LumenTheme(darkTheme = dark) {
-                // 需求4：开屏波浪（快速冷启动 / 截图折射 / 无，照 lucida-wave-skill 实时版移植）
-                var splashDone by remember { mutableStateOf(false) }
                 LumenNavHost(
                     checkingUpdate = manualStatus is ManualCheckResult.Checking,
                     onCheckUpdate = { updateVm.checkManually() },
@@ -111,14 +106,6 @@ class MainActivity : ComponentActivity() {
                         onCancelDownload = { updateVm.cancelDownload() },
                         onRemindTomorrow = { updateVm.remindInOneDay() },
                         onDismiss = { updateVm.dismissForSession() },
-                    )
-                }
-                // 波浪层放组合树最后 = 最上层，盖住导航内容；结束后整体移除
-                if (!splashDone) {
-                    SplashWaveOverlay(
-                        onFinish = { splashDone = true },
-                        enabled = settings.splashWave,
-                        waveMode = settings.waveMode,
                     )
                 }
             }
@@ -145,7 +132,7 @@ class MainActivity : ComponentActivity() {
                     liveToVideoBridge.stage(
                         LiveToVideoSessionBridge.LaunchPayload(
                             uris = uris.map { it.toString() },
-                            titleHint = "分享的实况视频",
+                            titleHint = "Shared Live Video",
                         ),
                     )
                     incomingLiveToVideoTrigger.value++
@@ -179,7 +166,7 @@ class MainActivity : ComponentActivity() {
                         liveToVideoBridge.stage(
                             LiveToVideoSessionBridge.LaunchPayload(
                                 uris = listOf(uri.toString()),
-                                titleHint = "分享的视频",
+                                titleHint = "Shared Video",
                             ),
                         )
                         incomingLiveToVideoTrigger.value++

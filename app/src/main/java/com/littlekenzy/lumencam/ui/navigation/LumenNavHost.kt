@@ -55,7 +55,7 @@ fun LumenNavHost(
     val nav = rememberNavController()
     val context = LocalContext.current
 
-    // Entry point: Android Share Sheet ("在液态相机中编辑") opens Magic Eraser directly.
+    // Entry point: Android Share Sheet ("Edit in LumenCam") opens Magic Eraser directly.
     LaunchedEffect(incomingEditUri) {
         if (!incomingEditUri.isNullOrBlank()) {
             nav.navigate(Routes.magicEraser(incomingEditUri))
@@ -63,7 +63,7 @@ fun LumenNavHost(
         }
     }
 
-    // Entry point: Android Share Sheet ("用液态相机生成视频") opens Live to Video.
+    // Entry point: Android Share Sheet ("Make video with LumenCam") opens Live to Video.
     LaunchedEffect(incomingLiveToVideoTrigger) {
         if (incomingLiveToVideoTrigger > 0) {
             nav.navigate(Routes.LIVE_TO_VIDEO)
@@ -71,7 +71,7 @@ fun LumenNavHost(
         }
     }
 
-    // Entry point: Android Share Sheet ("添加到液态相机 LUT") opens LUT Studio Importer.
+    // Entry point: Android Share Sheet ("Add to LumenCam LUTs") opens LUT Studio Importer.
     LaunchedEffect(incomingLutStudioTrigger) {
         if (incomingLutStudioTrigger > 0) {
             nav.navigate(Routes.LUT_STUDIO)
@@ -94,7 +94,6 @@ fun LumenNavHost(
                 onOpenMagicEraser = { uri -> nav.navigate(Routes.magicEraser(uri)) },
                 onOpenCleanShotReview = { nav.navigate(Routes.CLEAN_SHOT_REVIEW) },
                 onOpenLutStudio = { nav.navigate(Routes.LUT_STUDIO) },
-                onOpenLiveToVideo = { nav.navigate(Routes.LIVE_TO_VIDEO) },
             )
         }
         composable(Routes.GALLERY) {
@@ -173,13 +172,13 @@ fun LumenNavHost(
                         LiveToVideoSessionBridge.LaunchPayload(
                             uris = burstUris,
                             initialDurationSec = 5.0,
-                            titleHint = "干净拍摄瞬间",
+                            titleHint = "Clean Shot Moment",
                         ),
                     )
                     nav.navigate(Routes.LIVE_TO_VIDEO)
                 },
                 onSaved = {
-                    Toast.makeText(context, "已保存干净拍摄", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Saved Clean Shot", Toast.LENGTH_SHORT).show()
                     nav.popBackStack()
                 },
             )

@@ -70,7 +70,7 @@ class UpdateViewModel @Inject constructor(
         val target = info ?: return
         val apkUrl = target.apkDownloadUrl
         if (apkUrl.isNullOrBlank()) {
-            _downloadState.value = DownloadState.Error("本次发布中没有 APK 文件")
+            _downloadState.value = DownloadState.Error("File APK tidak tersedia di rilis ini")
             return
         }
         downloadJob?.cancel()
@@ -88,7 +88,7 @@ class UpdateViewModel @Inject constructor(
             } catch (_: CancellationException) {
                 _downloadState.value = DownloadState.Idle
             } catch (t: Throwable) {
-                _downloadState.value = DownloadState.Error(t.message ?: "下载更新失败")
+                _downloadState.value = DownloadState.Error(t.message ?: "Gagal mengunduh update")
             }
         }
     }

@@ -440,7 +440,7 @@ class VideoExportEngine @Inject constructor(
                     onProgress(ExportJobState(jobId, ExportPhase.PAUSED, frameIdx.toFloat() / totalFrames, null, 0, plan.segments.size))
                     delay(120)
                 }
-                if (isCancelled()) throw CancellationException("用户已取消导出")
+                if (isCancelled()) throw CancellationException("Export cancelled by user")
 
                 val ptsNs = (frameIdx.toLong() * 1_000_000_000L) / fps.toLong()
                 val ptsUs = ptsNs / 1000L

@@ -21,7 +21,7 @@ import kotlin.math.sqrt
  *  2. **Per-Cluster Context Square Crops (`2.8×` object size):** Finds connected object clusters
  *     and extracts a generous square window around each cluster so 65–85% of MI-GAN's `512×512`
  *     receptive field sees surrounding walls, floor, sky, and perspective geometry.
- *  3. **True Neural Variations ("重试"):** Jitters context framing & optional horizontal flip
+ *  3. **True Neural Variations ("Try again"):** Jitters context framing & optional horizontal flip
  *     so MI-GAN generates genuine new AI reconstructions on every variation tap.
  *  4. **Seamless Tone + Sensor Micro-Grain Matching:** Matches boundary ring colour bias and local
  *     high-frequency luminance grain so upscaled neural fills blend invisibly into crisp 12 MP photos,
@@ -110,7 +110,7 @@ class InpaintUseCase(
                     usedMlModel = true,
                     usedCloud = true,
                     elapsedMs = System.currentTimeMillis() - t0,
-                    engineLabel = "云端 AI",
+                    engineLabel = "Cloud AI",
                 )
             }
         }
@@ -133,7 +133,7 @@ class InpaintUseCase(
             val merged = TileEngine.mergeTiles(basePixels, w, h, compositeMask, processed, overlapPx = 64)
             val outBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { setPixels(merged, 0, w, 0, 0, w, h) }
             val quality = MaskEngine.evaluateFillQuality(basePixels, merged, compositeMask, w, h)
-            return@withContext InpaintResult(outBmp, quality, usedMlModel = false, usedCloud = false, elapsedMs = System.currentTimeMillis() - t0, engineLabel = "电线渐变填充")
+            return@withContext InpaintResult(outBmp, quality, usedMlModel = false, usedCloud = false, elapsedMs = System.currentTimeMillis() - t0, engineLabel = "Wire Gradient Fill")
         }
 
         // 3. Connected-component object clustering so each removed object gets a full rich context window!
@@ -231,7 +231,7 @@ class InpaintUseCase(
         val cropW = min(imgW, desiredSide)
         val cropH = min(imgH, desiredSide)
 
-        // Slight jitter on "重试" so MI-GAN sees a fresh spatial alignment
+        // Slight jitter on "Try again" so MI-GAN sees a fresh spatial alignment
         val jitterFrac = when ((variationSeed - 1) % 4) {
             1 -> 0.05f
             2 -> -0.05f

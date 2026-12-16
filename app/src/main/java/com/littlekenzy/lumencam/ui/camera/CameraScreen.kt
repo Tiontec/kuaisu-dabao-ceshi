@@ -19,7 +19,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -52,11 +51,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Cameraswitch
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.FlashAuto
 import androidx.compose.material.icons.rounded.FlashOff
-import androidx.compose.material.icons.rounded.Flip
-import androidx.compose.material.icons.rounded.Grid3x3
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.MotionPhotosOff
@@ -114,21 +110,13 @@ import com.littlekenzy.lumencam.designsystem.components.ShutterButton
 import com.littlekenzy.lumencam.designsystem.components.ShutterVisual
 import com.littlekenzy.lumencam.designsystem.glass.GlassRegistry
 import com.littlekenzy.lumencam.designsystem.glass.GlassSlider
+import com.littlekenzy.lumencam.designsystem.glass.LiquidPicker
 import com.littlekenzy.lumencam.designsystem.glass.LocalGlassRegistry
 import com.littlekenzy.lumencam.designsystem.glass.glassRegion
 import com.littlekenzy.lumencam.designsystem.glass.liquidGlass
 import com.littlekenzy.lumencam.designsystem.glass.liquidJellySpring
 import com.littlekenzy.lumencam.designsystem.glass.liquidTouchStretch
 import com.littlekenzy.lumencam.designsystem.glass.rememberReduceMotion
-import com.littlekenzy.lumencam.ui.camera.SpecPill
-import com.littlekenzy.lumencam.ui.camera.RoundGlassButton
-import com.littlekenzy.lumencam.ui.camera.QuickPanel
-import com.littlekenzy.lumencam.ui.camera.ZoomTicksBar
-import com.littlekenzy.lumencam.ui.camera.ModeHint
-import com.littlekenzy.lumencam.ui.camera.TopBar
-import com.littlekenzy.lumencam.ui.camera.BottomControls
-import com.littlekenzy.lumencam.ui.camera.FatalState
-import com.littlekenzy.lumencam.designsystem.glass.LiquidPicker
 import com.littlekenzy.lumencam.designsystem.theme.CameraGlassTheme
 import com.littlekenzy.lumencam.designsystem.theme.LumenColors
 import com.littlekenzy.lumencam.domain.camera.CameraSessionState
@@ -158,13 +146,11 @@ fun CameraRoute(
     onOpenMagicEraser: (String) -> Unit = {},
     onOpenCleanShotReview: () -> Unit = {},
     onOpenLutStudio: () -> Unit = {},
-    onOpenLiveToVideo: () -> Unit = {},
     viewModel: CameraViewModel = hiltViewModel(),
 ) {
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     CameraPermissionGate {
-        CameraGlassTheme(glassOpacity = settings.glassOpacity) {
-            CameraScreen(viewModel, onOpenGallery, onOpenSettings, onOpenMagicEraser, onOpenCleanShotReview, onOpenLutStudio, onOpenLiveToVideo)
+        CameraGlassTheme {
+            CameraScreen(viewModel, onOpenGallery, onOpenSettings, onOpenMagicEraser, onOpenCleanShotReview, onOpenLutStudio)
         }
     }
 }
@@ -177,7 +163,6 @@ private fun CameraScreen(
     onOpenMagicEraser: (String) -> Unit,
     onOpenCleanShotReview: () -> Unit,
     onOpenLutStudio: () -> Unit,
-    onOpenLiveToVideo: () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val rendererError by vm.rendererError.collectAsStateWithLifecycle()
@@ -186,14 +171,6 @@ private fun CameraScreen(
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val lifecycleOwner = LocalLifecycleOwner.current
-
-    // 功能面板里暂未加入的功能 → 轻提示
-    androidx.compose.runtime.LaunchedEffect(state.toast) {
-        state.toast?.let {
-            android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
-            vm.onClearToast()
-        }
-    }
 
     // ---- lifecycle: camera open only while the screen is STARTED -------------------------
     DisposableEffect(lifecycleOwner) {
@@ -258,9 +235,7 @@ private fun CameraScreen(
     LaunchedEffect(registry) {
         vm.renderer.setGlassTint(GlassTint.DARK)
         snapshotFlow {
-            // 融合后主界面玻璃区域增多（顶栏4+胶囊+模式条+底栏3+卡片若干），上限扩到 16
-            //（shader uRects[16]、Renderer rectData/radiiData 已同步扩容）
-            registry.regions.values.sortedBy { it.order }.take(16).map {
+            registry.regions.values.sortedBy { it.order }.take(10).map {
                 GlassRegion(it.bounds.left, it.bounds.top, it.bounds.width, it.bounds.height, it.cornerRadiusPx)
             }
         }.collect { vm.onGlassRegions(it) }
@@ -306,7 +281,7 @@ private fun CameraScreen(
                             state.modes.getOrNull(idx + dir)?.let(vm::onModeSelected)
                         },
                     )
-                    .semantics { contentDescription = "取景框。点按对焦，长按锁定曝光，双指变焦，横滑切换模式。" },
+                    .semantics { contentDescription = "Viewfinder. Tap to focus, press and hold to lock exposure, pinch to zoom, swipe to change mode." },
             ) {
                 if (state.settings.showGrid) GridOverlay(Modifier.fillMaxSize())
                 if (state.settings.showLevel) LevelIndicator(Modifier.fillMaxSize())
@@ -351,7 +326,6 @@ private fun CameraScreen(
                 )
             }
 
-            // 澄影风格顶部栏：左上参数胶囊、右上三圆钮
             TopBar(
                 state = state,
                 iconRotation = iconRotation,
@@ -363,7 +337,6 @@ private fun CameraScreen(
                 onTimer = vm::onCycleTimer,
                 onAspect = vm::onCycleAspect,
                 onSettings = onOpenSettings,
-                onToggleGridQuick = vm::onToggleGrid,
                 onStopRecording = vm::onShutter,
                 onTogglePauseRecording = vm::onPauseResumeRecording,
                 modifier = Modifier
@@ -427,7 +400,7 @@ private fun CameraScreen(
             state.quickEraseUri?.let { recentUri ->
                 if (!state.isRecording && !state.cleanShotProgress.active) {
                     GlassChip(
-                        text = "✨ 擦除",
+                        text = "✨ Erase",
                         selected = true,
                         onClick = {
                             vm.dismissQuickErase()
@@ -441,7 +414,6 @@ private fun CameraScreen(
                 }
             }
 
-            // 底部控制栏：左相册缩略图、中快门、右功能面板入口+切换镜头
             val bottomModifier = Modifier
                 .align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter)
                 .padding(
@@ -456,21 +428,7 @@ private fun CameraScreen(
                 maxPanelHeight = maxHeight * 0.42f,
                 onOpenGallery = onOpenGallery,
                 onOpenLutStudio = onOpenLutStudio,
-                onOpenLiveToVideo = onOpenLiveToVideo,
                 modifier = bottomModifier,
-            )
-
-            // 融合 3.11.1：卡片层（调色盘/滤镜/曲线/专业/功能面板）从底部非线性弹出，点外收回；
-            // 展开时接管重置/翻转/快门/模式选择（在 BottomControls 之上，组合树中后者居上）
-            CameraCardLayer(
-                vm = vm,
-                state = state,
-                iconRotation = iconRotation,
-                maxBodyHeight = maxHeight * 0.42f,
-                bottomInset = bottomInset,
-                onOpenLutStudio = onOpenLutStudio,
-                onOpenLiveToVideo = onOpenLiveToVideo,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
             )
 
             val session = state.session
@@ -478,7 +436,7 @@ private fun CameraScreen(
                 (state.profile != null && state.profile?.lenses.isNullOrEmpty())
             ) {
                 FatalState(
-                    message = rendererError ?: (session as? CameraSessionState.Error)?.message ?: "没有可用的相机",
+                    message = rendererError ?: (session as? CameraSessionState.Error)?.message ?: "No camera available",
                     onRetry = { vm.onStop(); vm.onStart() },
                     modifier = Modifier.align(Alignment.Center),
                 )
@@ -569,7 +527,7 @@ private fun Modifier.viewfinderGestures(
         if (!multi && !consumedByChild && !longPressFired) {
             if (abs(dx) > swipeThreshold && abs(dx) > abs(dy) * 1.5f) {
                 onSwipe(if (dx < 0) 1 else -1)
-            } else {
+            } else if (abs(dx) < tapSlop && abs(dy) < tapSlop) {
                 onTap(downPos.x / size.width, downPos.y / size.height)
             }
         }
@@ -588,15 +546,15 @@ private fun ModeHint(state: CameraUiState, modifier: Modifier = Modifier) {
                 "Super-Res Zoom · $zoomLabel"
             else -> null
         }
-        CaptureMode.NIGHT -> if (state.activeExtension == "NIGHT") "夜景 · 设备处理" else "夜景 · 请保持稳定"
-        CaptureMode.CLEAN_SHOT -> "请保持稳定，移动的人物会被移除。"
+        CaptureMode.NIGHT -> if (state.activeExtension == "NIGHT") "Night · device processing" else "Night · hold steady"
+        CaptureMode.CLEAN_SHOT -> "Hold steady. Moving people will be removed."
         CaptureMode.PORTRAIT -> when {
-            state.activeExtension == "BOKEH" -> "人像 · 设备虚化"
-            state.quality.portraitBlur -> "人像 · 点按主体"
-            else -> "当前画质档位已关闭人像虚化"
+            state.activeExtension == "BOKEH" -> "Portrait · device bokeh"
+            state.quality.portraitBlur -> "Portrait · tap your subject"
+            else -> "Portrait blur off on this quality tier"
         }
-        CaptureMode.SLOW_MOTION -> "慢动作"
-        CaptureMode.TIME_LAPSE -> "延时摄影 15×"
+        CaptureMode.SLOW_MOTION -> "Slow motion"
+        CaptureMode.TIME_LAPSE -> "Time-lapse 15×"
         else -> null
     } ?: return
     Badge(text, modifier, color = Color.Black.copy(alpha = 0.45f))
@@ -614,7 +572,6 @@ private fun TopBar(
     onTimer: () -> Unit,
     onAspect: () -> Unit,
     onSettings: () -> Unit,
-    onToggleGridQuick: () -> Unit = {},
     onStopRecording: () -> Unit,
     onTogglePauseRecording: () -> Unit,
     modifier: Modifier = Modifier,
@@ -630,72 +587,63 @@ private fun TopBar(
         )
         return
     }
-    // 图1：左上参数胶囊 + 右上三颗圆形玻璃按钮（实况 / 网格 / 设置）
     Row(
         modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .glassRegion("topbar", 26.dp, order = 0)
+            .liquidTouchStretch(maxTranslateDp = 4.dp, maxScaleDelta = 0.03f)
+            .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.25.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SpecPill(specPillText(state), onClick = {
-            // 点参数胶囊：视频模式切帧率，照片模式切画幅
-            if (state.mode == CaptureMode.VIDEO) onVideoFps() else onAspect()
-        })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (state.mode == CaptureMode.PHOTO) {
-                // 实况钮常驻照片模式（参考图三颗钮都在）；自绘点阵环图标
-                RoundGlassButton(
-                    if (state.settings.livePhoto) Icons.Rounded.MotionPhotosOn else Icons.Rounded.MotionPhotosOff,
-                    if (state.settings.livePhoto) "实况照片已开启" else "实况照片已关闭",
-                    active = state.liveArmed || state.settings.livePhoto,
-                    glassKey = "tb-live",
-                    onClick = onLive,
-                )
-            } else if (state.caps?.hasFlash == true) {
-                RoundGlassButton(
-                    when (state.flash) {
-                        FlashMode.OFF -> Icons.Rounded.FlashOff
-                        FlashMode.AUTO -> Icons.Rounded.FlashAuto
-                        FlashMode.ON, FlashMode.TORCH -> Icons.Rounded.FlashOn
-                    },
-                    when (state.flash) {
-                        FlashMode.OFF -> "闪光灯关"
-                        FlashMode.AUTO -> "闪光灯自动"
-                        FlashMode.ON -> "闪光灯开"
-                        FlashMode.TORCH -> "手电筒开"
-                    },
-                    active = state.flash != FlashMode.OFF,
-                    glassKey = "tb-flash",
-                    onClick = onFlash,
+        if (state.caps?.hasFlash == true) {
+            val (icon, label) = when (state.flash) {
+                FlashMode.OFF -> Icons.Rounded.FlashOff to "Flash off"
+                FlashMode.AUTO -> Icons.Rounded.FlashAuto to "Flash auto"
+                FlashMode.ON -> Icons.Rounded.FlashOn to "Flash on"
+                FlashMode.TORCH -> Icons.Rounded.FlashlightOn to "Torch on"
+            }
+            GlassIconButton(icon, label, onFlash, size = 40.dp, iconRotation = iconRotation, active = state.flash != FlashMode.OFF)
+        }
+        if (state.mode == CaptureMode.PHOTO && state.caps?.supportsHdrExtension == true) {
+            GlassChip("HDR", state.hdr, onHdr, contentDescription = if (state.hdr) "HDR on" else "HDR off", textRotation = iconRotation)
+        }
+        if (state.mode == CaptureMode.PHOTO && state.quality.livePhoto) {
+            GlassIconButton(
+                if (state.settings.livePhoto) Icons.Rounded.MotionPhotosOn else Icons.Rounded.MotionPhotosOff,
+                if (state.settings.livePhoto) "Live Photo on" else "Live Photo off",
+                onLive, size = 40.dp, iconRotation = iconRotation, active = state.liveArmed,
+            )
+        }
+        if (state.mode == CaptureMode.VIDEO) {
+            val fps = if (state.settings.videoFps >= 60) 60 else 30
+            GlassChip(
+                text = "$fps fps",
+                selected = fps >= 60,
+                onClick = onVideoFps,
+                contentDescription = "Video frame rate $fps fps",
+                textRotation = iconRotation,
+            )
+            if (state.activeCustomLutName != null || !state.settings.lutBakeIntoVideo) {
+                GlassChip(
+                    text = if (state.settings.lutBakeIntoVideo) "LUT Baked" else "Preview Only",
+                    selected = !state.settings.lutBakeIntoVideo,
+                    onClick = onToggleBakeLut,
+                    contentDescription = if (state.settings.lutBakeIntoVideo) "LUT baked in" else "Preview only keep flat log",
+                    textRotation = iconRotation,
                 )
             }
-            RoundGlassButton(
-                Icons.Rounded.Grid3x3,
-                if (state.settings.showGrid) "网格线已开启" else "网格线已关闭",
-                active = state.settings.showGrid,
-                glassKey = "tb-grid",
-                onClick = onToggleGridQuick,
-            )
-            RoundGlassButton(Icons.Rounded.Settings, "设置", glassKey = "tb-set", onClick = onSettings)
         }
+        if (!state.mode.isVideo) {
+            GlassIconButton(
+                when (state.timer) { TimerMode.OFF -> Icons.Rounded.Timer; TimerMode.THREE -> Icons.Rounded.Timer3; TimerMode.TEN -> Icons.Rounded.Timer10 },
+                "Timer ${if (state.timer == TimerMode.OFF) "off" else "${state.timer.seconds} seconds"}",
+                onTimer, size = 40.dp, iconRotation = iconRotation, active = state.timer != TimerMode.OFF,
+            )
+        }
+        GlassChip(state.aspect.label, false, onAspect, contentDescription = "Aspect ratio ${state.aspect.label}", textRotation = iconRotation)
+        GlassIconButton(Icons.Rounded.Settings, "Settings", onSettings, size = 40.dp, iconRotation = iconRotation)
     }
-}
-
-/** 参数胶囊文案：画质 · 帧率 · 格式 · 画幅（图1 左上）。 */
-private fun specPillText(state: CameraUiState): String {
-    val parts = mutableListOf<String>()
-    if (state.mode.isVideo) {
-        parts.add(state.settings.videoResolution.label)
-        parts.add("${state.settings.videoFps}")
-    } else {
-        if (state.settings.saveRawWithJpeg) parts.add("RAW+JPEG") else parts.add("JPEG")
-    }
-    parts.add(state.aspect.label)
-    if (state.settings.livePhoto && !state.mode.isVideo) parts.add("实况")
-    if (state.timer != TimerMode.OFF) parts.add("${state.timer.seconds}s")
-    if (state.hdr && state.mode == CaptureMode.PHOTO) parts.add("HDR")
-    return parts.joinToString(" · ")
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -708,7 +656,6 @@ private fun BottomControls(
     maxPanelHeight: Dp,
     onOpenGallery: () -> Unit,
     onOpenLutStudio: () -> Unit,
-    onOpenLiveToVideo: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -716,18 +663,76 @@ private fun BottomControls(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // 融合 3.11.1：卡片层（调色盘 / 滤镜 / 曲线 / 专业 / 功能面板）从底部以非线性曲线弹出，
-        // 点卡片外收回；卡片展开时主底栏收起，由 CameraCardLayer 接管重置/翻转/快门/模式选择。
-        // （原 AnimatedVisibility 面板分支已整体迁入 CameraCard.kt —— CardPanelBody）
+        // Panels (filters / adjust / curves / pro)
         val reduceMotion = rememberReduceMotion()
+        val panelModifier = Modifier
+            .padding(horizontal = 12.dp)
+            .fillMaxWidth()
+            .heightIn(max = maxPanelHeight)
+        AnimatedVisibility(
+            visible = state.panel != CameraPanel.NONE,
+            enter = if (reduceMotion) {
+                fadeIn(tween(150))
+            } else {
+                slideInVertically(liquidJellySpring()) { it / 3 } + scaleIn(liquidJellySpring(), initialScale = 0.92f) + fadeIn(tween(180))
+            },
+            exit = if (reduceMotion) {
+                fadeOut(tween(120))
+            } else {
+                slideOutVertically { it / 3 } + scaleOut(targetScale = 0.94f) + fadeOut(tween(150))
+            },
+        ) {
+            when (state.panel) {
+                CameraPanel.FILTERS -> FilterPanel(
+                    look = state.look,
+                    onFilter = vm::onFilterSelected,
+                    onIntensity = vm::onFilterIntensity,
+                    onStylePad = { tone, color ->
+                        vm.onAdjustments(state.look.adjustments.copy(styleTone = tone, styleColor = color))
+                    },
+                    mostUsedTemplates = state.mostUsedTemplates,
+                    studioTemplates = state.studioTemplates,
+                    importedLuts = state.importedLuts,
+                    smartSuggestions = state.smartSuggestions,
+                    activeCustomLutName = state.activeCustomLutName,
+                    onApplyTemplate = vm::onApplyStudioTemplate,
+                    onApplyLut = vm::onApplyImportedLut,
+                    onOpenLutStudio = onOpenLutStudio,
+                    modifier = panelModifier,
+                )
+                CameraPanel.ADJUST -> AdjustPanel(
+                    state.look, state.quality.heavyShaders, vm::onAdjustments, vm::onResetLook,
+                    portraitStrength = if (state.effectiveLook().portrait.enabled) state.look.portrait.strength else null,
+                    onPortraitStrength = vm::onPortraitStrength,
+                    modifier = panelModifier,
+                )
+                CameraPanel.CURVES -> CurvesPanel(state.look.curve, vm::onCurve, panelModifier)
+                CameraPanel.PRO -> {
+                    val histogram by vm.histogram.collectAsStateWithLifecycle()
+                    val exposure by vm.exposure.collectAsStateWithLifecycle()
+                    ProPanel(
+                        caps = state.caps,
+                        manual = state.manual,
+                        exposure = exposure,
+                        histogram = histogram,
+                        peaking = state.peaking,
+                        zebra = state.zebra,
+                        histogramOn = state.histogram,
+                        rawEnabled = state.settings.saveRawWithJpeg,
+                        rawAvailable = state.caps?.supportsRaw == true,
+                        backendLabel = if (state.backend == CameraBackend.CAMERA2) "Camera2 engine" else "CameraX engine",
+                        onManual = vm::onManualSettings,
+                        onAssist = { p, z, h -> vm.onToggleAssist(p, z, h) },
+                        onToggleRaw = vm::onToggleRaw,
+                        modifier = panelModifier,
+                    )
+                }
+                else -> Spacer(Modifier.height(1.dp))
+            }
+        }
 
         // Quick-switch Liquid Glass wheel for Most Used templates (triggered by long-pressing Filters button)
-        // 需求1④：与其他弹出卡片统一——同一套「下方非线性滑入 / 缩回」动画与排版
-        AnimatedVisibility(
-            visible = state.showQuickSwitchWheel && state.mostUsedTemplates.isNotEmpty(),
-            enter = if (reduceMotion) fadeIn(tween(150)) else slideInVertically(liquidJellySpring()) { it } + fadeIn(tween(180)),
-            exit = if (reduceMotion) fadeOut(tween(120)) else slideOutVertically(liquidJellySpring()) { it } + fadeOut(tween(150)),
-        ) {
+        if (state.showQuickSwitchWheel && state.mostUsedTemplates.isNotEmpty()) {
             GlassPanel(
                 modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth(),
                 glassKey = "quickwheel",
@@ -735,8 +740,8 @@ private fun BottomControls(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("快速切换 · 常用预设", style = MaterialTheme.typography.labelMedium, color = Color.White)
-                        GlassChip("LUT 创意工房", false, { vm.onShowQuickSwitchWheel(false); onOpenLutStudio() })
+                        Text("Quick Switch · Most Used", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        GlassChip("LUT Studio", false, { vm.onShowQuickSwitchWheel(false); onOpenLutStudio() })
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         state.mostUsedTemplates.forEach { tpl ->
@@ -751,7 +756,47 @@ private fun BottomControls(
             }
         }
 
-        // 变焦滑动条（用户要求保留：双指变焦 + 点档位展开的 100× 对数滑条）
+        // Look toolbar (long-press Filters opens Quick-Switch Wheel)
+        Row(
+            Modifier
+                .glassRegion("toolbar", 24.dp, order = 4)
+                .liquidTouchStretch(maxTranslateDp = 4.dp, maxScaleDelta = 0.03f)
+                .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.2.dp)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(if (state.panel == CameraPanel.FILTERS || state.showQuickSwitchWheel) LumenColors.Gold.copy(alpha = 0.28f) else Color.Transparent)
+                    .combinedClickable(
+                        onClick = {
+                            if (state.showQuickSwitchWheel) vm.onShowQuickSwitchWheel(false)
+                            else vm.onTogglePanel(CameraPanel.FILTERS)
+                        },
+                        onLongClick = { vm.onShowQuickSwitchWheel(!state.showQuickSwitchWheel) },
+                    )
+                    .semantics { contentDescription = "Filters. Long press for Most Used quick switch." },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = if (state.panel == CameraPanel.FILTERS || state.activeCustomLutName != null) LumenColors.Gold else Color.White,
+                    modifier = Modifier.size(20.dp).rotate(iconRotation),
+                )
+            }
+            GlassIconButton(Icons.Rounded.Tune, "Adjustments", { vm.onTogglePanel(CameraPanel.ADJUST) }, size = 38.dp,
+                active = state.panel == CameraPanel.ADJUST, iconRotation = iconRotation)
+            GlassIconButton(Icons.AutoMirrored.Rounded.ShowChart, "Tone curve", { vm.onTogglePanel(CameraPanel.CURVES) }, size = 38.dp,
+                active = state.panel == CameraPanel.CURVES, iconRotation = iconRotation)
+            GlassChip("LUT", state.activeCustomLutName != null, onOpenLutStudio, contentDescription = "Open LUT Studio")
+            if (state.mode == CaptureMode.PRO) {
+                GlassChip("PRO", state.panel == CameraPanel.PRO, { vm.onTogglePanel(CameraPanel.PRO) }, contentDescription = "Pro controls")
+            }
+        }
 
         // Expandable Liquid Glass 100× Logarithmic Zoom Slider (opens when tapping active zoom chip).
         val minZoom = state.minZoom
@@ -785,7 +830,7 @@ private fun BottomControls(
                             color = Color.White,
                         )
                         GlassChip(
-                            text = "完成",
+                            text = "Done",
                             selected = false,
                             onClick = { vm.onToggleZoomSlider(false) },
                             overGpuGlass = false,
@@ -828,93 +873,145 @@ private fun BottomControls(
             }
         }
 
-        // 图1：变焦刻度条（.5 1 2 3 5 10 15 20 25 30 50 80 100，当前档黄字深色圆底）
-        if (maxZoom > 1.05f) {
-            ZoomTicksBar(
-                zoom = state.zoom,
-                minZoom = minZoom,
-                maxZoom = maxZoom,
-                formatZoom = vm::formatZoom,
-                onZoomTo = vm::onZoomTo,
-            )
-        }
-
-        // 图1 模式条：视频/照片（选中黄字+胶囊）；右侧镜像(黄=开)与闪光灯圆钮
-        if (!state.isRecording) {
+        // Dynamic lens switcher: physical lenses + 100× Force Zoom presets + SR toggle.
+        val lenses = state.lensesForFacing
+        if (lenses.size > 1 || maxZoom > 1.05f) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.Center,
+                Modifier
+                    .glassRegion("lenses", 22.dp, order = 3)
+                    .liquidTouchStretch(maxTranslateDp = 4.dp, maxScaleDelta = 0.03f)
+                    .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.2.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(
-                        modifier = Modifier
-                            .height(44.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier
-                                .matchParentSize()
-                                .glassRegion("modes", 22.dp, order = 2)
-                                .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.25.dp),
+                val activeLens = state.lens
+                val force100x = state.settings.force100xZoom && maxZoom >= 10f
+                if (lenses.size > 1) {
+                    val onForcePreset = force100x && state.zoom >= 9.5f
+                    lenses.forEach { lens ->
+                        val selected = !onForcePreset && lens.key == activeLens?.key
+                        val label = if (selected && lens.cameraId == activeLens.cameraId && abs(state.zoom - lens.zoomRatio) > 0.05f) {
+                            vm.formatZoom(state.zoom)
+                        } else if (lens.kind == com.littlekenzy.lumencam.domain.model.LensKind.FRONT) "1×" else "${lens.label}×"
+                        GlassChip(
+                            text = label,
+                            selected = selected,
+                            onClick = {
+                                if (selected) vm.onToggleZoomSlider()
+                                else vm.onLensSelected(lens)
+                            },
+                            contentDescription = "${lens.kind.name.lowercase().replace('_', ' ')} lens",
+                            textRotation = iconRotation,
                         )
-                        LiquidPicker(
-                            items = state.modes.map { it.label },
-                            selectedIndex = state.modes.indexOf(state.mode).coerceAtLeast(0),
-                            onSelect = { index -> vm.onModeSelected(state.modes[index]) },
-                            modifier = Modifier.padding(horizontal = 4.dp),
+                    }
+                    if (force100x) {
+                        val highStops = listOf(10f, 30f, 100f).filter { it <= maxZoom + 0.1f }
+                        val activeHighIdx = if (onForcePreset) {
+                            highStops.indices.minByOrNull { abs(highStops[it] - state.zoom) }
+                        } else null
+                        highStops.forEachIndexed { idx, stop ->
+                            val selected = idx == activeHighIdx
+                            val label = if (selected && abs(state.zoom - stop) > 0.5f) vm.formatZoom(state.zoom) else vm.formatZoom(stop)
+                            GlassChip(
+                                text = label,
+                                selected = selected,
+                                onClick = {
+                                    if (selected) vm.onToggleZoomSlider()
+                                    else vm.onZoomTo(stop)
+                                },
+                                contentDescription = "Force zoom ${vm.formatZoom(stop)}",
+                                textRotation = iconRotation,
+                            )
+                        }
+                    }
+                } else {
+                    val presets = buildList {
+                        add(1f)
+                        if (maxZoom >= 1.9f) add(2f) else if (maxZoom >= 1.2f) add(((maxZoom * 10f).toInt() / 10f))
+                        if (force100x) {
+                            add(5f)
+                            add(10f)
+                            add(30f)
+                            add(100f)
+                        } else {
+                            if (maxZoom >= 3.9f) add(4f)
+                            if (maxZoom >= 7.9f) add(8f)
+                        }
+                    }
+                    val closestIdx = presets.indices.minByOrNull { abs(presets[it] - state.zoom) } ?: 0
+                    presets.forEachIndexed { idx, preset ->
+                        val selected = idx == closestIdx
+                        val label = if (selected && abs(state.zoom - preset) > 0.08f) vm.formatZoom(state.zoom) else vm.formatZoom(preset)
+                        GlassChip(
+                            text = label,
+                            selected = selected,
+                            onClick = {
+                                if (selected && abs(state.zoom - preset) <= 0.15f) vm.onToggleZoomSlider()
+                                else vm.onZoomTo(preset)
+                            },
+                            contentDescription = "Zoom ${vm.formatZoom(preset)}",
+                            textRotation = iconRotation,
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassIconButton(
-                        Icons.Rounded.Flip,
-                        if (state.settings.mirrorFrontPhotos) "前置镜像已开启" else "前置镜像已关闭",
-                        { vm.onToggleMirrorFront() },
-                        size = 40.dp,
-                        active = state.settings.mirrorFrontPhotos && !state.mode.isVideo,
-                        enabled = !state.mode.isVideo,
+                if ((state.mode == CaptureMode.PHOTO || state.mode == CaptureMode.PRO) &&
+                    (state.effectiveDigitalZoom >= 1.5f || state.settings.superResZoomMode == SuperResZoomMode.ALWAYS)
+                ) {
+                    val srOn = state.settings.superResZoomMode != SuperResZoomMode.OFF
+                    GlassChip(
+                        text = "SR",
+                        selected = srOn,
+                        onClick = vm::onToggleSuperResZoom,
+                        contentDescription = if (srOn) "Super-Resolution Zoom on" else "Super-Resolution Zoom off",
+                        textRotation = iconRotation,
                     )
-                    if (state.caps?.hasFlash == true) {
-                        GlassIconButton(
-                            when (state.flash) {
-                                FlashMode.OFF -> Icons.Rounded.FlashOff
-                                FlashMode.AUTO -> Icons.Rounded.FlashAuto
-                                FlashMode.ON, FlashMode.TORCH -> Icons.Rounded.FlashOn
-                            },
-                            when (state.flash) {
-                                FlashMode.OFF -> "闪光灯关"
-                                FlashMode.AUTO -> "闪光灯自动"
-                                FlashMode.ON -> "闪光灯开"
-                                FlashMode.TORCH -> "手电筒开"
-                            },
-                            vm::onCycleFlash, size = 40.dp, active = state.flash != FlashMode.OFF,
-                        )
-                    }
                 }
             }
         }
 
-        // 图1 底部：相册缩略图 / 快门 / 面板入口 + 切换镜头
-        // 融合 3.11.1：卡片展开时主底栏收起（快门/翻转/模式选择由 CameraCardLayer 接管）
-        if (state.panel == CameraPanel.NONE) Row(
+        // Mode switcher (metaball liquid picker with floating magnifying zoom-glass lens)
+        // Background track is a sibling so its CircleShape clip never cuts off the inflated zoom lens.
+        if (!state.isRecording) {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .height(44.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .glassRegion("modes", 22.dp, order = 2)
+                        .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.25.dp),
+                )
+                LiquidPicker(
+                    items = state.modes.map { it.label },
+                    selectedIndex = state.modes.indexOf(state.mode).coerceAtLeast(0),
+                    onSelect = { vm.onModeSelected(state.modes[it]) },
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+        }
+
+        // Gallery · shutter · flip
+        Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(Modifier.width(112.dp), contentAlignment = Alignment.CenterStart) {
-                if (state.isRecording) {
-                    val paused = (state.recording as? RecordingState.Recording)?.paused == true
-                    GlassIconButton(
-                        if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                        if (paused) "继续录制" else "暂停录制",
-                        vm::onPauseResumeRecording, size = 52.dp, glassKey = "gallery",
-                    )
-                } else {
-                    GalleryThumb(state.lastMedia?.uri, iconRotation, onOpenGallery)
-                }
+            if (state.isRecording) {
+                val paused = (state.recording as? RecordingState.Recording)?.paused == true
+                GlassIconButton(
+                    if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                    if (paused) "Resume recording" else "Pause recording",
+                    vm::onPauseResumeRecording, size = 52.dp, glassKey = "gallery",
+                )
+            } else {
+                GalleryThumb(state.lastMedia?.uri, iconRotation, onOpenGallery)
             }
             ShutterButton(
                 visual = when {
@@ -928,26 +1025,15 @@ private fun BottomControls(
                 onLongPressStart = if (state.mode.isVideo) null else vm::onBurstStart,
                 onLongPressEnd = if (state.mode.isVideo) null else vm::onBurstEnd,
                 contentDescription = when {
-                    state.isRecording -> "停止录制"
-                    state.mode.isVideo -> "开始录制"
-                    else -> "拍照，长按连拍。"
+                    state.isRecording -> "Stop recording"
+                    state.mode.isVideo -> "Start recording"
+                    else -> "Take photo. Hold for burst."
                 },
             )
-            Row(
-                Modifier.width(112.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                GlassIconButton(
-                    Icons.Rounded.Apps, "功能面板", { vm.onTogglePanel(CameraPanel.QUICK) },
-                    size = 46.dp, iconRotation = iconRotation, glassKey = "flip",
-                    active = state.panel == CameraPanel.QUICK, enabled = !state.isRecording,
-                )
-                GlassIconButton(
-                    Icons.Rounded.Cameraswitch, "切换镜头", vm::onFlip, size = 46.dp,
-                    iconRotation = iconRotation, glassKey = "flip", enabled = state.canFlip && !state.isRecording,
-                )
-            }
+            GlassIconButton(
+                Icons.Rounded.Cameraswitch, "Switch camera", vm::onFlip, size = 52.dp,
+                iconRotation = iconRotation, glassKey = "flip", enabled = state.canFlip && !state.isRecording,
+            )
         }
     }
 }
@@ -956,13 +1042,13 @@ private fun BottomControls(
 private fun GalleryThumb(uri: String?, rotation: Float, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(54.dp)
-            .glassRegion("gallery", 14.dp, order = 5)
+            .size(52.dp)
+            .glassRegion("gallery", 26.dp, order = 5)
             .liquidTouchStretch(maxTranslateDp = 4.5.dp, maxScaleDelta = 0.055f)
-            .liquidGlass(RoundedCornerShape(14.dp), overGpuGlass = true, rimWidth = 1.25.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClickLabel = "打开相册", onClick = onClick)
-            .semantics { contentDescription = "相册" },
+            .liquidGlass(CircleShape, overGpuGlass = true, rimWidth = 1.25.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = "Open gallery", onClick = onClick)
+            .semantics { contentDescription = "Gallery" },
         contentAlignment = Alignment.Center,
     ) {
         if (uri != null) {
@@ -971,8 +1057,8 @@ private fun GalleryThumb(uri: String?, rotation: Float, onClick: () -> Unit) {
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .size(46.dp)
+                    .clip(CircleShape)
                     .rotate(rotation),
             )
         } else {
@@ -985,9 +1071,9 @@ private fun GalleryThumb(uri: String?, rotation: Float, onClick: () -> Unit) {
 private fun FatalState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     GlassPanel(modifier = modifier.padding(24.dp), overGpuGlass = false) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("相机不可用", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text("Camera unavailable", style = MaterialTheme.typography.titleLarge, color = Color.White)
             Text(message, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
-            Button(onClick = onRetry) { Text("重试") }
+            Button(onClick = onRetry) { Text("Try again") }
         }
     }
 }

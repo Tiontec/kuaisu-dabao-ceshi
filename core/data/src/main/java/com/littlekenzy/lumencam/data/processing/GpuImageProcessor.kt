@@ -224,7 +224,7 @@ class GpuImageProcessor(
     }
 
     private fun writeCommonTags(exif: ExifInterface, location: GeoLocation?) {
-        exif.setAttribute(ExifInterface.TAG_SOFTWARE, "液态相机")
+        exif.setAttribute(ExifInterface.TAG_SOFTWARE, "Lumen Cam")
         com.littlekenzy.lumencam.domain.model.ActiveLut3DRegistry.current?.takeIf { it.isValid && it.intensity > 0.001f }?.let { activeLut ->
             exif.setAttribute(
                 ExifInterface.TAG_USER_COMMENT,

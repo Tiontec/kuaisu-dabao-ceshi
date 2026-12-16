@@ -68,7 +68,7 @@ class GetAvailableModesUseCase {
  *  1. trigger the shutter on the active backend,
  *  2. (in parallel) finish the Live Photo motion clip,
  *  3. GPU-process the JPEG when a look / night boost / mirroring is required,
- *  4. stamp EXIF (geotag optional), save JPEG (+DNG, +MP4) to the "液态相机" album.
+ *  4. stamp EXIF (geotag optional), save JPEG (+DNG, +MP4) to the "Lumen Cam" album.
  */
 class CapturePhotoUseCase(
     private val processor: ImageProcessor,

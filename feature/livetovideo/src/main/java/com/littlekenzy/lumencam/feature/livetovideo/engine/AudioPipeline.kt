@@ -36,7 +36,7 @@ import kotlin.math.sqrt
  *    cleanly outside range with an export note)
  *  - Equal-power crossfades at segment cuts
  *  - Music trim, fade-in/fade-out, volume & automatic ducking of original audio under music
- *  - Energy-flux music beat detector powering "对齐节拍"
+ *  - Energy-flux music beat detector powering "Snap to beat"
  *  - Integrated loudness normalization to -16 LUFS with -1 dBTP true-peak soft limiter
  *  - Hardware/platform AAC-LC 48 kHz stereo encoder (128..320 kbps)
  */
@@ -144,7 +144,7 @@ class AudioPipeline @Inject constructor(
 
         /**
          * Detects musical beat onset timestamps (in seconds) using spectral/energy-flux peak picking.
-         * Used by "对齐节拍" in the timeline planner.
+         * Used by "Snap to beat" in the timeline planner.
          */
         fun detectBeatsSec(pcm: FloatArray, sampleRate: Int = SAMPLE_RATE): List<Double> {
             val frames = pcm.size / CHANNELS

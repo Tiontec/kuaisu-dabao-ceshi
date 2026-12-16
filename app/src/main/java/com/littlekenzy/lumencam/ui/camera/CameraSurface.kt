@@ -18,10 +18,6 @@ fun CameraSurface(renderer: CameraRenderer, modifier: Modifier = Modifier) {
         modifier = modifier,
         factory = { ctx ->
             SurfaceView(ctx).apply {
-                // 预览 Surface 回归默认层级（不 setZOrderOnTop）：
-                // 之前为"框外半透明"开了 onTop+TRANSLUCENT，实机上预览 GL 层与 UI 层
-                // 竞争窗口层级，导致整个拍摄界面只剩顶部文字、功能全部不可点（用户实测）。
-                // 框外视觉改为不透明深色（原版行为），由 composite shader 内的 ambientBlur 呈现。
                 holder.addCallback(object : SurfaceHolder.Callback {
                     override fun surfaceCreated(holder: SurfaceHolder) = Unit
 

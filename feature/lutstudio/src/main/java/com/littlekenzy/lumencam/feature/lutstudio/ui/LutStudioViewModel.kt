@@ -61,16 +61,16 @@ import javax.inject.Inject
 
 enum class StudioDestination(val label: String) {
     LIBRARY("Library"),
-    BUILDER("风格构建器"),
-    IMPORTER("导入"),
-    EXPORTER("导出"),
+    BUILDER("Look Builder"),
+    IMPORTER("Import"),
+    EXPORTER("Export"),
     COMMUNITY("Community"),
 }
 
 enum class LibrarySort(val label: String) {
-    MOST_USED("常用"),
+    MOST_USED("Most Used"),
     RECENT("Recent"),
-    NAME("名称"),
+    NAME("Name"),
     SIZE("Size"),
 }
 
@@ -351,7 +351,7 @@ class LutStudioViewModel @Inject constructor(
     fun clearCommunityCache() = viewModelScope.launch(Dispatchers.IO) {
         repo.storage.clearCommunityCache(0L)
         refreshStorageStats()
-        showToast("已清除 LUT 工坊缓存")
+        showToast("Cleared LUT Studio cache")
     }
 
     fun deleteUnused90Days() = viewModelScope.launch {
@@ -388,7 +388,7 @@ class LutStudioViewModel @Inject constructor(
         _state.update { it.copy(importingBusy = true) }
         val target = repo.githubClient.parsePastedUrl(url).getOrElse { err ->
             _state.update { it.copy(importingBusy = false) }
-            showToast(err.message ?: "无效的网址")
+            showToast(err.message ?: "Invalid URL")
             return@launch
         }
         when (target) {
@@ -402,7 +402,7 @@ class LutStudioViewModel @Inject constructor(
                     },
                     onFailure = { err ->
                         _state.update { it.copy(importingBusy = false) }
-                        showToast(err.message ?: "下载失败")
+                        showToast(err.message ?: "Download failed")
                     },
                 )
             }
@@ -416,7 +416,7 @@ class LutStudioViewModel @Inject constructor(
     fun scanWatchFolder(silent: Boolean = false) = viewModelScope.launch {
         val files = withContext(Dispatchers.IO) { repo.storage.scanWatchFolder() }
         if (files.isEmpty()) {
-            if (!silent) showToast("在 Pictures/LumenCam/LUTs/ 中未找到 LUT 文件")
+            if (!silent) showToast("No LUT files found in Pictures/LumenCam/LUTs/")
             return@launch
         }
         val staged = mutableListOf<StagedImportCandidate>()
@@ -512,9 +512,9 @@ class LutStudioViewModel @Inject constructor(
         }.getOrNull()
         if (matched != null) {
             updateBuilderTemplate { it.copy(adjustments = matched) }
-            showToast("已从参考图匹配色彩")
+            showToast("Matched colours from reference image")
         } else {
-            showToast("无法解码参考图")
+            showToast("Could not decode reference image")
         }
     }
 
@@ -529,7 +529,7 @@ class LutStudioViewModel @Inject constructor(
         val saved = repo.saveTemplate(
             cur.copy(
                 id = if (cur.isBuiltIn) "" else cur.id,
-                name = name.trim().ifBlank { "我的自定义风格" },
+                name = name.trim().ifBlank { "My Custom Look" },
                 category = category.trim().ifBlank { "Custom" },
                 tags = tagsCsv.split(',').map { it.trim() }.filter { it.isNotEmpty() },
                 isBuiltIn = false,
@@ -575,7 +575,7 @@ class LutStudioViewModel @Inject constructor(
         val lut: LutData = if (st.exportSourceLutId != null) {
             repo.loadLutData(st.exportSourceLutId) ?: run {
                 _state.update { it.copy(exportingBusy = false) }
-                showToast("未找到源 LUT 文件")
+                showToast("Source LUT file not found")
                 return@launch
             }
         } else {
@@ -615,7 +615,7 @@ class LutStudioViewModel @Inject constructor(
                     showToast("Exported '${lut.title}' (${st.exportFormat.displayName})")
                 }
             },
-            onFailure = { err -> showToast(err.message ?: "导出失败") },
+            onFailure = { err -> showToast(err.message ?: "Export failed") },
         )
     }
 
@@ -740,7 +740,7 @@ class LutStudioViewModel @Inject constructor(
                     }
                     showToast("Ready to import ${file.name}")
                 },
-                onFailure = { err -> showToast(err.message ?: "下载失败") },
+                onFailure = { err -> showToast(err.message ?: "Download failed") },
             )
         }
     }
@@ -769,7 +769,7 @@ class LutStudioViewModel @Inject constructor(
                     }
                     showToast("Unpacked ${enriched.size} LUT(s) from ${cRepo.name}")
                 },
-                onFailure = { err -> showToast(err.message ?: "合集下载失败") },
+                onFailure = { err -> showToast(err.message ?: "Pack download failed") },
             )
         }
     }

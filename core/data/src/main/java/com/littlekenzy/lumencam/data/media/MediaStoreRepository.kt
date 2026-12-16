@@ -18,7 +18,6 @@ import com.littlekenzy.lumencam.domain.model.MediaItem
 import com.littlekenzy.lumencam.domain.model.MediaType
 import com.littlekenzy.lumencam.domain.model.SavedMedia
 import com.littlekenzy.lumencam.domain.repository.MediaRepository
-import com.littlekenzy.lumencam.domain.usecase.MediaNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -215,36 +214,6 @@ class MediaStoreRepository(private val context: Context) : MediaRepository {
         out
     }
 
-    override suspend fun importFromUri(uri: String): SavedMedia? = withContext(Dispatchers.IO) {
-        runCatching {
-            val src = Uri.parse(uri)
-            val type = resolver.getType(src)
-            val isVideo = type?.startsWith("video/") == true
-            resolver.openInputStream(src)?.use { input ->
-                val ext = when {
-                    type == null -> "jpg"
-                    type.contains("png") -> "png"
-                    type.contains("gif") -> "gif"
-                    type.contains("heic") || type.contains("heif") -> "heic"
-                    type.contains("webp") -> "webp"
-                    type.contains("quicktime") || type.contains("mp4") || isVideo -> "mp4"
-                    else -> "jpg"
-                }
-                val mime = type ?: if (isVideo) "video/mp4" else "image/jpeg"
-                val name = "${MediaNames.base(System.currentTimeMillis(), prefix = "IMPORT_")}.$ext"
-                val tmp = File(context.cacheDir, "import_$name")
-                tmp.outputStream().use { input.copyTo(it) }
-                try {
-                    val saved = if (isVideo) saveVideo(tmp, name, System.currentTimeMillis())
-                    else saveImage(tmp, name, mime, System.currentTimeMillis())
-                    saved
-                } finally {
-                    tmp.delete()
-                }
-            } ?: null
-        }.getOrNull()
-    }
-
     private fun imageCollection(): Uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
     } else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -254,7 +223,7 @@ class MediaStoreRepository(private val context: Context) : MediaRepository {
     } else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
 
     companion object {
-        const val ALBUM = "液态相机"
+        const val ALBUM = "Lumen Cam"
         val RELATIVE_PATH = "${Environment.DIRECTORY_DCIM}/$ALBUM/"
         const val MOTION_SUFFIX = "_MP"
         const val LIVE_SUFFIX = "_LIVE"

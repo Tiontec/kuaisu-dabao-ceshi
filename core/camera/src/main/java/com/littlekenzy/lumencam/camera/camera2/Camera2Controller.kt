@@ -142,7 +142,7 @@ class Camera2Controller(
             handler = h
 
             val map = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                ?: throw CameraOperationException("相机没有可用的流配置")
+                ?: throw CameraOperationException("Camera has no stream configuration")
             val aspect = if ((config.mode.isVideo && config.videoResolution == VideoResolution.UHD) ||
                 config.aspect == AspectRatioMode.RATIO_16_9 || config.aspect == AspectRatioMode.FULL
             ) 16f / 9f else 4f / 3f
@@ -291,15 +291,15 @@ class Camera2Controller(
 
                 override fun onDisconnected(camera: CameraDevice) {
                     camera.close()
-                    if (cont.isActive) cont.resumeWithException(CameraOperationException("相机已断开连接。"))
-                    else _state.value = CameraSessionState.Error("相机正被其他应用使用。")
+                    if (cont.isActive) cont.resumeWithException(CameraOperationException("The camera was disconnected."))
+                    else _state.value = CameraSessionState.Error("The camera is in use by another app.")
                 }
 
                 override fun onError(camera: CameraDevice, error: Int) {
                     camera.close()
                     val msg = when (error) {
-                        ERROR_CAMERA_IN_USE, ERROR_MAX_CAMERAS_IN_USE -> "相机正被其他应用使用。"
-                        ERROR_CAMERA_DISABLED -> "相机已被设备策略禁用。"
+                        ERROR_CAMERA_IN_USE, ERROR_MAX_CAMERAS_IN_USE -> "The camera is in use by another app."
+                        ERROR_CAMERA_DISABLED -> "The camera is disabled by a device policy."
                         else -> "The camera stopped unexpectedly (code $error)."
                     }
                     if (cont.isActive) cont.resumeWithException(CameraOperationException(msg))
@@ -309,7 +309,7 @@ class Camera2Controller(
         } catch (e: CameraAccessException) {
             cont.resumeWithException(CameraOperationException(CameraMath.friendlyError(e), e))
         } catch (e: SecurityException) {
-            cont.resumeWithException(CameraOperationException("需要相机权限。", e))
+            cont.resumeWithException(CameraOperationException("Camera permission is required.", e))
         }
     }
 
@@ -319,7 +319,7 @@ class Camera2Controller(
             dev.createCaptureSession(surfaces, object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(session: CameraCaptureSession) = cont.resume(session)
                 override fun onConfigureFailed(session: CameraCaptureSession) {
-                    cont.resumeWithException(CameraOperationException("不支持此相机配置。"))
+                    cont.resumeWithException(CameraOperationException("This camera configuration isn't supported."))
                 }
             }, h)
         }
@@ -620,10 +620,10 @@ class Camera2Controller(
     }
 
     override suspend fun capturePhoto(request: PhotoRequest): CapturedPhoto = mutex.withLock {
-        val dev = device ?: throw CameraOperationException("相机未就绪")
-        val sess = session ?: throw CameraOperationException("相机未就绪")
-        val jpeg = jpegReader ?: throw CameraOperationException("拍照不可用")
-        val h = handler ?: throw CameraOperationException("相机未就绪")
+        val dev = device ?: throw CameraOperationException("Camera not ready")
+        val sess = session ?: throw CameraOperationException("Camera not ready")
+        val jpeg = jpegReader ?: throw CameraOperationException("Photo capture isn't available")
+        val h = handler ?: throw CameraOperationException("Camera not ready")
         val ch = chars!!
         val cfg = config!!
 
@@ -679,8 +679,8 @@ class Camera2Controller(
 
             override fun onCaptureFailed(session: CameraCaptureSession, request2: CaptureRequest, failure: CaptureFailure) {
                 result.completeExceptionally(CameraOperationException("The capture failed (reason ${failure.reason})."))
-                jpegImage.completeExceptionally(CameraOperationException("拍摄失败。"))
-                rawImage.completeExceptionally(CameraOperationException("拍摄失败。"))
+                jpegImage.completeExceptionally(CameraOperationException("The capture failed."))
+                rawImage.completeExceptionally(CameraOperationException("The capture failed."))
             }
         }, h)
 

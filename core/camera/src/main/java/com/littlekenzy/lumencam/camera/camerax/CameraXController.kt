@@ -140,7 +140,7 @@ class CameraXController(
             val p = provider ?: ProcessCameraProvider.getInstance(context).await().also { provider = it }
             val caps = capabilitiesProvider(config.lens.cameraId)
             val baseSelector = selectorFor(config.lens.cameraId)
-            if (!p.hasCamera(baseSelector)) throw CameraOperationException("此镜头不可用")
+            if (!p.hasCamera(baseSelector)) throw CameraOperationException("This lens is not available")
 
             val extensionMode = extensionModeFor(config)
             var ext: String? = null
@@ -369,7 +369,7 @@ class CameraXController(
                 target.acquireInput(res.width, res.height)
             } catch (t: Throwable) {
                 request.willNotProvideSurface()
-                _state.value = CameraSessionState.Error(t.message ?: "预览画面不可用", recoverable = false)
+                _state.value = CameraSessionState.Error(t.message ?: "Preview surface unavailable", recoverable = false)
                 return@launch
             }
             request.setTransformationInfoListener(mainExecutor) { info ->
@@ -417,12 +417,12 @@ class CameraXController(
     }
 
     private fun messageFor(code: Int): String = when (code) {
-        CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE -> "相机正被其他应用使用。"
-        CameraState.ERROR_CAMERA_DISABLED -> "相机已被设备策略禁用。"
-        CameraState.ERROR_DO_NOT_DISTURB_MODE_ENABLED -> "请关闭勿扰模式后再使用相机。"
-        CameraState.ERROR_STREAM_CONFIG -> "不支持此相机配置，请尝试其他模式。"
-        CameraState.ERROR_CAMERA_FATAL_ERROR -> "相机意外停止，请重新打开应用。"
-        else -> "相机暂时不可用。"
+        CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE -> "The camera is in use by another app."
+        CameraState.ERROR_CAMERA_DISABLED -> "The camera is disabled by a device policy."
+        CameraState.ERROR_DO_NOT_DISTURB_MODE_ENABLED -> "Turn off Do Not Disturb to use the camera."
+        CameraState.ERROR_STREAM_CONFIG -> "This camera configuration isn't supported. Try another mode."
+        CameraState.ERROR_CAMERA_FATAL_ERROR -> "The camera stopped unexpectedly. Reopen the app."
+        else -> "The camera is temporarily unavailable."
     }
 
     override suspend fun stop() = withContext(Dispatchers.Main.immediate) {
@@ -443,8 +443,8 @@ class CameraXController(
     }
 
     override suspend fun capturePhoto(request: PhotoRequest): CapturedPhoto = withContext(Dispatchers.Main.immediate) {
-        val ic = imageCapture ?: throw CameraOperationException("此模式下无法拍照")
-        val cfg = config ?: throw CameraOperationException("相机未就绪")
+        val ic = imageCapture ?: throw CameraOperationException("Photo capture isn't available in this mode")
+        val cfg = config ?: throw CameraOperationException("Camera not ready")
         val cam = camera
         ic.targetRotation = CameraMath.surfaceRotationForOrientation(request.deviceOrientationDegrees)
 
@@ -545,8 +545,8 @@ class CameraXController(
 
     private fun captureMessage(e: ImageCaptureException) = when (e.imageCaptureError) {
         ImageCapture.ERROR_FILE_IO -> "Couldn't write the photo – is storage full?"
-        ImageCapture.ERROR_CAMERA_CLOSED -> "拍照前相机已关闭。"
-        ImageCapture.ERROR_CAPTURE_FAILED -> "拍摄失败，请重试。"
+        ImageCapture.ERROR_CAMERA_CLOSED -> "The camera closed before the photo was taken."
+        ImageCapture.ERROR_CAPTURE_FAILED -> "The capture failed. Try again."
         else -> "Photo capture failed (${e.message})"
     }
 

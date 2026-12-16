@@ -66,7 +66,7 @@ class CleanShotReviewViewModel @Inject constructor(
                 result = cached,
                 displayCleanBitmap = cached?.cleanBitmap,
                 statusBanner = if (cached != null && cached.aiFilledRegions.isNotEmpty()) {
-                    "部分区域由 AI 填充"
+                    "Some areas were filled with AI"
                 } else null,
             )
         }
@@ -188,7 +188,7 @@ class CleanShotReviewViewModel @Inject constructor(
             _state.update { it.copy(busy = true, statusBanner = if (saveOriginalAlso) "Saving clean + original…" else "Saving Clean Shot…") }
             val settings = settingsRepo.settings.first()
             val provenance = EditProvenance(
-                feature = "干净拍摄",
+                feature = "Clean Shot",
                 toolsUsed = buildList {
                     add("CleanShot")
                     if (res.aiFilledRegions.isNotEmpty()) add("MagicEraserGapFill")
@@ -211,10 +211,10 @@ class CleanShotReviewViewModel @Inject constructor(
                     bitmap = res.referenceBitmap,
                     originalFile = null,
                     provenance = EditProvenance(
-                        feature = "干净拍摄",
+                        feature = "Clean Shot",
                         toolsUsed = listOf("CleanShotOriginal"),
                         generatedRegions = emptyList(),
-                        modelSummary = "原始参考照",
+                        modelSummary = "Original reference capture",
                     ),
                     format = EraserExportFormat.JPEG,
                     jpegQuality = 95,
@@ -225,7 +225,7 @@ class CleanShotReviewViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     busy = false,
-                    savedNotice = if (saveOriginalAlso) "已保存干净照片与原图" else "已保存干净拍摄",
+                    savedNotice = if (saveOriginalAlso) "Saved clean & original photos" else "Saved Clean Shot",
                 )
             }
             onDone()

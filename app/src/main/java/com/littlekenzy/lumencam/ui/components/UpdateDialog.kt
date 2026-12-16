@@ -204,7 +204,7 @@ fun UpdateDialog(
                             shape = RoundedCornerShape(14.dp),
                         ) {
                             Text(
-                                text = "取消",
+                                text = "Batal",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color(0xFFF5F4F0),
                                 modifier = Modifier.padding(vertical = 4.dp),
@@ -224,7 +224,7 @@ fun UpdateDialog(
                             ),
                         ) {
                             Text(
-                                text = "立即安装",
+                                text = "Install Sekarang",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(vertical = 4.dp),
@@ -236,7 +236,7 @@ fun UpdateDialog(
                             shape = RoundedCornerShape(14.dp),
                         ) {
                             Text(
-                                text = "关闭",
+                                text = "Tutup",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color(0xFFF5F4F0),
                                 modifier = Modifier.padding(vertical = 4.dp),
@@ -260,7 +260,7 @@ fun UpdateDialog(
                             ),
                         ) {
                             Text(
-                                text = "重新下载",
+                                text = "Coba Download Lagi",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(vertical = 4.dp),
@@ -292,7 +292,7 @@ fun UpdateDialog(
                             ),
                         ) {
                             Text(
-                                text = "立即更新",
+                                text = "Update Sekarang",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(vertical = 4.dp),

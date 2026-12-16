@@ -55,7 +55,7 @@ class GlVideoRecorder(
     )
 
     override suspend fun start(spec: RecordingSpec) = withContext(Dispatchers.IO) {
-        check(session == null) { "已在录制中" }
+        check(session == null) { "Already recording" }
         val canAudio = spec.recordAudio && spec.speed == 1f &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val clock = RecordingClock()
@@ -73,7 +73,7 @@ class GlVideoRecorder(
                 spec = spec,
                 fps = outputFps,
                 onFormat = { fmt ->
-                    val m = checkNotNull(muxer) { "格式回调前合成器未初始化" }
+                    val m = checkNotNull(muxer) { "Muxer not initialized before format callback" }
                     videoTrack = m.addTrack(fmt)
                 },
                 onSample = { buf, info -> muxer?.write(videoTrack, buf, info) },
@@ -284,7 +284,7 @@ class GlVideoRecorder(
                 last = t
             }
         }
-        throw IllegalStateException("无法配置视频编码器", last)
+        throw IllegalStateException("No video encoder could be configured", last)
     }
 
     override suspend fun stop(): File? = withContext(Dispatchers.IO) {

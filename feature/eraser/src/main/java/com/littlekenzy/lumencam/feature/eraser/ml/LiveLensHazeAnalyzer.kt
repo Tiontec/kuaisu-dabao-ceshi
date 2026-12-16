@@ -6,7 +6,7 @@ package com.littlekenzy.lumencam.feature.eraser.ml
  * Inspects the 64-bin live luminance histogram (already computed off the main thread by
  * `CameraRenderer` with zero extra GPU readbacks!) and tracks whether lifted blacks + narrow
  * contrast (the signature of fingerprint oil / fog haze) persist for > 2 seconds.
- * Triggers `"镜头看起来有脏污，擦拭后画面更清晰。"` at most once per session.
+ * Triggers `"Lens looks dirty. Wipe it for a sharper photo."` at most once per session.
  */
 class LiveLensHazeAnalyzer {
 

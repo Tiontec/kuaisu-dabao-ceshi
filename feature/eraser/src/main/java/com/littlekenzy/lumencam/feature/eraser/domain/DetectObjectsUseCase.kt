@@ -13,7 +13,7 @@ import kotlin.math.min
 /**
  * Automatic scene analyser run when opening a photo in Magic Eraser (Sections 5.1–5.5):
  *  - Detects people & marks the largest/sharpest/centred person as MAIN_SUBJECT (never selected by default)
- *  - Marks remaining people as BACKGROUND_PERSON (eligible for 1-tap "移除所有背景人物")
+ *  - Marks remaining people as BACKGROUND_PERSON (eligible for 1-tap "Remove all background people")
  *  - Detects sky power lines / wires (thin dark linear structures in upper sky regions)
  *  - Detects small distractions & sensor dust spots
  *  - Evaluates lens haze score & window reflection presence
@@ -78,8 +78,8 @@ class DetectObjectsUseCase(
             if (c === mainSubject) {
                 regions += DetectedRegion(
                     id = "main_subject",
-                    label = "主体",
-                    accessibilityLabel = "主体（已保护）",
+                    label = "Main subject",
+                    accessibilityLabel = "Main subject, protected",
                     category = DetectionCategory.MAIN_SUBJECT,
                     confidence = c.confidence,
                     left = c.left,
@@ -128,8 +128,8 @@ class DetectObjectsUseCase(
                 if (area > 0.03f) {
                     regions += DetectedRegion(
                         id = "main_subject",
-                        label = "主体",
-                        accessibilityLabel = "主体（已保护）",
+                        label = "Main subject",
+                        accessibilityLabel = "Main subject, protected",
                         category = DetectionCategory.MAIN_SUBJECT,
                         confidence = 0.85f,
                         left = bbox[0],

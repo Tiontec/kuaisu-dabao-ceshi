@@ -95,7 +95,7 @@ class SpecializedToolsUseCase(
         filled
     }
 
-    /** Fills any transparent / alpha<250 pixels already present in [source] (one-tap "填充边缘"). */
+    /** Fills any transparent / alpha<250 pixels already present in [source] (one-tap "Fill edges"). */
     suspend fun smartFillTransparentEdges(
         source: Bitmap,
         budget: EraserTierBudget,

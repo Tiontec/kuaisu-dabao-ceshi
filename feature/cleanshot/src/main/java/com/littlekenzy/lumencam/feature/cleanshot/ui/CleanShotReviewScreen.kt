@@ -79,8 +79,8 @@ fun CleanShotReviewScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("没有可用的干净拍摄", color = Color.White, fontSize = 15.sp)
-                    GlassChip(text = "返回相机", selected = false, onClick = onBack, overGpuGlass = false)
+                    Text("No Clean Shot available", color = Color.White, fontSize = 15.sp)
+                    GlassChip(text = "Back to camera", selected = false, onClick = onBack, overGpuGlass = false)
                 }
                 return@Box
             }
@@ -131,7 +131,7 @@ fun CleanShotReviewScreen(
                 } else {
                     Image(
                         bitmap = if (state.keepSubjectMode) refImg else cleanImg,
-                        contentDescription = "干净拍摄结果",
+                        contentDescription = "Clean Shot result",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -140,7 +140,7 @@ fun CleanShotReviewScreen(
                 if (overlayBmp != null) {
                     Image(
                         bitmap = remember(overlayBmp) { overlayBmp.asImageBitmap() },
-                        contentDescription = "来源标注叠加层",
+                        contentDescription = "Source attribution overlay",
                         contentScale = ContentScale.Fit,
                         alpha = 0.55f,
                         modifier = Modifier.fillMaxSize(),
@@ -159,7 +159,7 @@ fun CleanShotReviewScreen(
             ) {
                 GlassIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "返回",
+                    contentDescription = "Back",
                     onClick = {
                         viewModel.discard()
                         onBack()
@@ -175,7 +175,7 @@ fun CleanShotReviewScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "干净拍摄",
+                        text = "Clean Shot",
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -190,7 +190,7 @@ fun CleanShotReviewScreen(
 
                 GlassIconButton(
                     icon = Icons.Rounded.Layers,
-                    contentDescription = "显示 AI 与贡献者叠加层",
+                    contentDescription = "Show AI and donor overlay",
                     onClick = { viewModel.toggleSourceOverlay() },
                     active = state.showSourceOverlay,
                     overGpuGlass = false,
@@ -234,28 +234,28 @@ fun CleanShotReviewScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         GlassChip(
-                            text = if (state.compareActive) "完成对比" else "Compare",
+                            text = if (state.compareActive) "Done compare" else "Compare",
                             selected = state.compareActive,
                             onClick = { viewModel.toggleCompare() },
                             overGpuGlass = false,
                             modifier = Modifier.weight(1f),
                         )
                         GlassChip(
-                            text = if (state.keptSubjectCount > 0) "Keep (${state.keptSubjectCount})" else "保留主体",
+                            text = if (state.keptSubjectCount > 0) "Keep (${state.keptSubjectCount})" else "Keep Subject",
                             selected = state.keepSubjectMode,
                             onClick = { viewModel.toggleKeepSubjectMode() },
                             overGpuGlass = false,
                             modifier = Modifier.weight(1f),
                         )
                         GlassChip(
-                            text = "固定区域",
+                            text = "Fix Area",
                             selected = false,
                             onClick = { viewModel.prepareForMagicEraser(onOpenMagicEraser) },
                             overGpuGlass = false,
                             modifier = Modifier.weight(1f),
                         )
                         GlassChip(
-                            text = "生成视频",
+                            text = "Make Video",
                             selected = false,
                             onClick = { viewModel.prepareBurstForLiveToVideo(onMakeVideoFromBurst) },
                             overGpuGlass = false,
@@ -269,7 +269,7 @@ fun CleanShotReviewScreen(
                             horizontalArrangement = Arrangement.End,
                         ) {
                             GlassChip(
-                                text = "重置保留的主体",
+                                text = "Reset kept subjects",
                                 selected = false,
                                 onClick = { viewModel.clearKeptSubjects() },
                                 overGpuGlass = false,
@@ -283,14 +283,14 @@ fun CleanShotReviewScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         GlassChip(
-                            text = "全部保存",
+                            text = "Save All",
                             selected = false,
                             onClick = { viewModel.save(saveOriginalAlso = true, onDone = onSaved) },
                             overGpuGlass = false,
                             modifier = Modifier.weight(1f),
                         )
                         GlassChip(
-                            text = "保存干净照片",
+                            text = "Save Clean",
                             selected = true,
                             onClick = { viewModel.save(saveOriginalAlso = false, onDone = onSaved) },
                             overGpuGlass = false,

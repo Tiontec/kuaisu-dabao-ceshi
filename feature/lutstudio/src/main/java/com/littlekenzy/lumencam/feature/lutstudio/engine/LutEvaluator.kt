@@ -381,13 +381,13 @@ object LutEvaluator {
      */
     val NON_BAKEABLE_EFFECTS = listOf(
         "Vignette",
-        "胶片颗粒",
+        "Film grain",
         "Halation",
-        "光晕 / 薄雾",
+        "Bloom / Mist",
         "Sharpening",
-        "画框抖动",
-        "色差",
-        "边缘柔化",
+        "Gate weave",
+        "Chromatic aberration",
+        "Edge softness",
     )
 
     fun bakeLook(

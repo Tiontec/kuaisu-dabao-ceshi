@@ -80,15 +80,15 @@ fun LutImporterContent(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("导入 LUT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Import LUTs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Supports .cube, .3dl, HALD .png/.jpg, strip .png, .look, .csp, .lmlut & .zip packs (max 50 MB/LUT, 300 MB/pack). Also accepts Android Share Sheet & multi-window drag-and-drop.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip(text = "选择文件 / 压缩包", selected = true, onClick = onPickFiles, overGpuGlass = false)
-                    GlassChip(text = "扫描监视文件夹", selected = false, onClick = { vm.scanWatchFolder(false) }, overGpuGlass = false)
+                    GlassChip(text = "Pick Files / Zips", selected = true, onClick = onPickFiles, overGpuGlass = false)
+                    GlassChip(text = "Scan Watch Folder", selected = false, onClick = { vm.scanWatchFolder(false) }, overGpuGlass = false)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -99,7 +99,7 @@ fun LutImporterContent(
                         placeholder = { Text("Paste direct LUT or GitHub URL…") },
                         shape = RoundedCornerShape(14.dp),
                     )
-                    GlassChip(text = "获取", selected = false, onClick = { vm.importFromUrl(state.importUrlText) }, overGpuGlass = false)
+                    GlassChip(text = "Fetch", selected = false, onClick = { vm.importFromUrl(state.importUrlText) }, overGpuGlass = false)
                 }
                 if (state.importingBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -111,7 +111,7 @@ fun LutImporterContent(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Staged (${state.stagedCandidates.size})", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = vm::clearStagedCandidates) { Text("清除") }
+                        TextButton(onClick = vm::clearStagedCandidates) { Text("Clear") }
                         GlassChip(
                             text = "Import $readyCount",
                             selected = readyCount > 0,
@@ -213,7 +213,7 @@ fun LutExporterContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("Export & Bake 3D LUT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("来源", style = MaterialTheme.typography.labelMedium)
+                Text("Source", style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     GlassChip(
                         text = "Bake Current Look (${state.builderTemplate.name})",
@@ -257,7 +257,7 @@ fun LutExporterContent(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("输出格式与精度", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text("Output Format & Precision", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(LutFormat.CUBE, LutFormat.LUSTRE_3DL, LutFormat.HALD_PNG, LutFormat.STRIP_PNG, LutFormat.LUMEN_PACKAGE).forEach { fmt ->
                         GlassChip(text = fmt.displayName, selected = state.exportFormat == fmt, onClick = { vm.setExportFormat(fmt) }, overGpuGlass = false)
@@ -276,14 +276,14 @@ fun LutExporterContent(
                         }
                     }
                 }
-                Text("目标输入色彩空间", style = MaterialTheme.typography.labelMedium)
+                Text("Intended Input Space", style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(ColorSpaceProfile.REC709_SRGB, ColorSpaceProfile.S_LOG3, ColorSpaceProfile.LOG_C, ColorSpaceProfile.V_LOG).forEach { sp ->
                         GlassChip(text = sp.label, selected = state.exportInputSpace == sp, onClick = { vm.setExportInputSpace(sp) }, overGpuGlass = false)
                     }
                 }
-                OutlinedTextField(value = state.exportAuthor, onValueChange = vm::setExportAuthor, label = { Text("作者") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = state.exportDescription, onValueChange = vm::setExportDescription, label = { Text("描述") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = state.exportAuthor, onValueChange = vm::setExportAuthor, label = { Text("Author") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = state.exportDescription, onValueChange = vm::setExportDescription, label = { Text("Description") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("CC0-1.0", "MIT", "CC-BY-4.0", "CC-BY-SA-4.0").forEach { lic ->
                         GlassChip(text = lic, selected = state.exportLicence == lic, onClick = { vm.setExportLicence(lic) }, overGpuGlass = false)
@@ -292,7 +292,7 @@ fun LutExporterContent(
                 if (state.exportingBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassChip(
-                        text = "保存到 Pictures/LumenCam/LUTs/Exports",
+                        text = "Save to Pictures/LumenCam/LUTs/Exports",
                         selected = !redistributionBlocked,
                         onClick = { if (!redistributionBlocked) vm.runExport(ExportLutUseCase.Destination.PUBLIC_FOLDER) },
                         overGpuGlass = false,
@@ -309,7 +309,7 @@ fun LutExporterContent(
                         overGpuGlass = false,
                     )
                     GlassChip(
-                        text = "分享",
+                        text = "Share",
                         selected = false,
                         onClick = { if (!redistributionBlocked) vm.runExport(ExportLutUseCase.Destination.SHARE_FILE) },
                         overGpuGlass = false,
@@ -344,14 +344,14 @@ fun CommunityBrowserContent(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = vm::closeOpenedRepo) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回社区")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Community")
                         }
                         Column(Modifier.weight(1f)) {
                             Text(opened.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text("${opened.fullName} · ★ ${opened.stars}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { vm.openReportRepositoryUrl(opened) }) {
-                            Icon(Icons.Rounded.Flag, contentDescription = "举报仓库")
+                            Icon(Icons.Rounded.Flag, contentDescription = "Report repository")
                         }
                     }
                     LicenceBadgeChip(opened.licence, opened.licenceCategory)
@@ -388,7 +388,7 @@ fun CommunityBrowserContent(
                             LinearProgressIndicator(progress = { state.downloadProgressFraction }, modifier = Modifier.fillMaxWidth())
                         }
                         IconButton(onClick = vm::cancelActiveDownload) {
-                            Icon(Icons.Rounded.Close, contentDescription = "取消下载")
+                            Icon(Icons.Rounded.Close, contentDescription = "Cancel download")
                         }
                     }
                 }
@@ -412,7 +412,7 @@ fun CommunityBrowserContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Icon(Icons.Rounded.CloudDownload, contentDescription = "下载 LUT", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Rounded.CloudDownload, contentDescription = "Download LUT", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -438,7 +438,7 @@ fun CommunityBrowserContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (!state.communityEnabled) {
-                        Text("社区 LUT 已在设置中关闭。", color = Color(0xFFFFB703), style = MaterialTheme.typography.labelMedium)
+                        Text("Community LUTs are currently disabled in Settings.", color = Color(0xFFFFB703), style = MaterialTheme.typography.labelMedium)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
@@ -450,7 +450,7 @@ fun CommunityBrowserContent(
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             shape = RoundedCornerShape(14.dp),
                         )
-                        GlassChip(text = "搜索", selected = true, onClick = vm::searchCommunityGitHub, overGpuGlass = false)
+                        GlassChip(text = "Search", selected = true, onClick = vm::searchCommunityGitHub, overGpuGlass = false)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
@@ -461,7 +461,7 @@ fun CommunityBrowserContent(
                             placeholder = { Text("Paste any GitHub repo or .cube URL…") },
                             shape = RoundedCornerShape(14.dp),
                         )
-                        GlassChip(text = "打开", selected = false, onClick = { vm.importFromUrl(state.communityPasteUrl) }, overGpuGlass = false)
+                        GlassChip(text = "Open", selected = false, onClick = { vm.importFromUrl(state.communityPasteUrl) }, overGpuGlass = false)
                     }
                     if (state.rateLimitInfo.isLimited) {
                         Text(
@@ -503,7 +503,7 @@ fun CommunityBrowserContent(
                         LicenceBadgeChip(r.licence, r.licenceCategory)
                         if (r.isCurated) {
                             Text(
-                                "精选",
+                                "Curated",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -521,7 +521,7 @@ fun CommunityBrowserContent(
     state.pendingLicenceConfirmRepo?.let { confirmRepo ->
         AlertDialog(
             onDismissRequest = vm::dismissLicenceDialog,
-            title = { Text("确认 LUT 许可协议") },
+            title = { Text("Confirm LUT Licence") },
             text = {
                 Text(
                     "Repository '${confirmRepo.fullName}' declares licence '${confirmRepo.licence}' (${confirmRepo.licenceCategory.badge}).\n\n" +
@@ -532,7 +532,7 @@ fun CommunityBrowserContent(
                 TextButton(onClick = vm::confirmPendingLicenceDownload) { Text("I Understand — Download") }
             },
             dismissButton = {
-                TextButton(onClick = vm::dismissLicenceDialog) { Text("取消") }
+                TextButton(onClick = vm::dismissLicenceDialog) { Text("Cancel") }
             },
         )
     }

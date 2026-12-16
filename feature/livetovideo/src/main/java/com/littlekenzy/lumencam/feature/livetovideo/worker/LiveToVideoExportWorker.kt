@@ -66,7 +66,7 @@ class LiveToVideoExportWorker @AssistedInject constructor(
             val parsed = parseUseCase(project.sourceUris, allowStillFallback = true, analyzeClips = true)
             val sources = parsed.mapNotNull { (it as? ParseLivePhotoResult.Success)?.source }
             if (sources.isEmpty()) {
-                jobRepo.update(ExportJobState(jobId, ExportPhase.FAILED, error = "未找到有效的源片段"))
+                jobRepo.update(ExportJobState(jobId, ExportPhase.FAILED, error = "No valid source clips found"))
                 return Result.failure()
             }
 
@@ -99,7 +99,7 @@ class LiveToVideoExportWorker @AssistedInject constructor(
             jobRepo.update(ExportJobState(jobId, ExportPhase.CANCELLED))
             Result.failure()
         } catch (t: Throwable) {
-            jobRepo.update(ExportJobState(jobId, ExportPhase.FAILED, error = t.message ?: "导出失败"))
+            jobRepo.update(ExportJobState(jobId, ExportPhase.FAILED, error = t.message ?: "Export failed"))
             Result.failure()
         } finally {
             jobRepo.clearFlags(jobId)
@@ -111,7 +111,7 @@ class LiveToVideoExportWorker @AssistedInject constructor(
             val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "实况转视频导出", NotificationManager.IMPORTANCE_LOW),
+                    NotificationChannel(CHANNEL_ID, "Live to Video Exports", NotificationManager.IMPORTANCE_LOW),
                 )
             }
         }

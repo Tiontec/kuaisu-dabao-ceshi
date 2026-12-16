@@ -49,9 +49,9 @@ class LumenCamPerformanceBenchmark {
         startActivityAndWait()
         val settingsBtn = device.wait(Until.findObject(By.desc("Settings")), 5_000)
         settingsBtn?.click()
-        device.wait(Until.hasObject(By.text("魔法橡皮擦与干净拍摄")), 4_000)
+        device.wait(Until.hasObject(By.text("Magic Eraser & Clean Shot")), 4_000)
         device.swipe(500, 1600, 500, 400, 20)
-        device.wait(Until.hasObject(By.text("实况转视频")), 4_000)
+        device.wait(Until.hasObject(By.text("Live to Video")), 4_000)
     }
 
     @Test
@@ -65,14 +65,14 @@ class LumenCamPerformanceBenchmark {
         startActivityAndWait()
         val galleryBtn = device.wait(Until.findObject(By.descContains("Gallery")), 5_000)
         galleryBtn?.click()
-        val makeVideoBtn = device.wait(Until.findObject(By.text("生成视频")), 4_000)
+        val makeVideoBtn = device.wait(Until.findObject(By.text("Make Video")), 4_000)
         makeVideoBtn?.click()
-        device.wait(Until.hasObject(By.text("时长")), 4_000)
+        device.wait(Until.hasObject(By.text("Duration")), 4_000)
         // Exercise tab switching (Duration -> Quality -> Export) to verify steady 60 fps UI
-        device.findObject(By.text("画质"))?.click()
-        device.wait(Until.hasObject(By.text("分辨率")), 2_000)
-        device.findObject(By.text("导出"))?.click()
-        device.wait(Until.hasObject(By.text("导出摘要")), 2_000)
+        device.findObject(By.text("Quality"))?.click()
+        device.wait(Until.hasObject(By.text("Resolution")), 2_000)
+        device.findObject(By.text("Export"))?.click()
+        device.wait(Until.hasObject(By.text("Export Summary")), 2_000)
     }
 
     @Test
@@ -84,17 +84,17 @@ class LumenCamPerformanceBenchmark {
         startupMode = StartupMode.WARM,
     ) {
         startActivityAndWait()
-        val lutBtn = device.wait(Until.findObject(By.desc("打开 LUT 创意工房")), 5_000)
+        val lutBtn = device.wait(Until.findObject(By.desc("Open LUT Studio")), 5_000)
         lutBtn?.click()
-        device.wait(Until.hasObject(By.text("LUT 创意工房")), 4_000)
+        device.wait(Until.hasObject(By.text("LUT Studio")), 4_000)
         // Scroll library and exercise Look Builder + Community tabs for 60 fps verification
         device.swipe(500, 1500, 500, 400, 20)
-        device.findObject(By.text("风格构建器"))?.click()
-        device.wait(Until.hasObject(By.text("色彩")), 3_000)
-        device.findObject(By.text("画质"))?.click()
+        device.findObject(By.text("Look Builder"))?.click()
+        device.wait(Until.hasObject(By.text("Colour")), 3_000)
+        device.findObject(By.text("Quality"))?.click()
         device.findObject(By.text("HDR"))?.click()
-        device.findObject(By.text("电影感"))?.click()
-        device.findObject(By.text("社区"))?.click()
+        device.findObject(By.text("Cinematic"))?.click()
+        device.findObject(By.text("Community"))?.click()
         device.wait(Until.hasObject(By.text("Community LUTs (GitHub)")), 3_000)
     }
 }

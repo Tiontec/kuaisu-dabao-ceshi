@@ -22,7 +22,7 @@ enum class LutFormat(val extension: String, val displayName: String) {
 }
 
 enum class LicenceCategory(val badge: String, val requiresConfirm: Boolean, val allowsRedistribution: Boolean) {
-    FREE_TO_USE("免费使用", requiresConfirm = false, allowsRedistribution = true),
+    FREE_TO_USE("Free to use", requiresConfirm = false, allowsRedistribution = true),
     SHARE_ALIKE("Share-alike / conditions", requiresConfirm = false, allowsRedistribution = true),
     NON_COMMERCIAL("Non-commercial", requiresConfirm = true, allowsRedistribution = false),
     UNKNOWN("Unknown — check author", requiresConfirm = true, allowsRedistribution = false);
@@ -135,7 +135,7 @@ data class LutStackEntry(
 )
 
 enum class TemplateApplyScope(val label: String) {
-    COLOUR_ONLY("仅颜色"),
+    COLOUR_ONLY("Colour only"),
     COLOUR_AND_QUALITY("Colour + Quality"),
     EVERYTHING("Everything (Colour + Quality + HDR + Cinematic)");
 
@@ -160,11 +160,11 @@ enum class LetterboxPreset(val label: String, val ratio: Float) {
 }
 
 enum class ColourStyleStarter(val label: String, val subtitle: String) {
-    TEAL_ORANGE("青橙", "大片式阴影与肤色分离"),
-    BLEACH_BYPASS("漂白旁路", "High-contrast desaturated silver"),
-    KODAK_WARM("Kodak-Style Warm", "金色高光，肤色饱满"),
-    FUJI_CHROME("Fuji-Style Chrome", "冷色阴影，清透绿与红"),
-    PASTEL_SOFT("柔和粉彩", "通透提亮的阴影与柔和色调"),
+    TEAL_ORANGE("Teal & Orange", "Blockbuster shadow/skin separation"),
+    BLEACH_BYPASS("Bleach Bypass", "High-contrast desaturated silver"),
+    KODAK_WARM("Kodak-Style Warm", "Golden highlights, rich skin tones"),
+    FUJI_CHROME("Fuji-Style Chrome", "Cool shadows, crisp greens & reds"),
+    PASTEL_SOFT("Pastel Soft", "Airy lifted shadows & soft hues"),
     MONOCHROME("Monochrome", "High-acutance silver gelatin B&W"),
 }
 
@@ -180,15 +180,15 @@ enum class ScopeMode(val label: String) {
     HISTOGRAM("Histogram"),
     WAVEFORM("Waveform"),
     VECTORSCOPE("Vectorscope"),
-    FALSE_COLOUR("伪彩色"),
+    FALSE_COLOUR("False Colour"),
 }
 
 enum class SceneHint(val label: String) {
     DAYLIGHT("Daylight"),
-    LOW_LIGHT("低光"),
+    LOW_LIGHT("Low Light"),
     PORTRAIT("Portrait"),
-    HIGH_DR("高动态范围 / 逆光"),
-    ACTION("动作 / 运动"),
+    HIGH_DR("High DR / Backlit"),
+    ACTION("Action / Motion"),
     LANDSCAPE("Landscape"),
 }
 

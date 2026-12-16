@@ -62,7 +62,7 @@ data class CleanShotCaptureProgress(
     val heatmapGrid: FloatArray = FloatArray(16 * 16),
     val onTripod: Boolean = false,
     val excessiveMotionWarning: Boolean = false,
-    val statusText: String = "请保持稳定，移动的人物会被移除。",
+    val statusText: String = "Hold steady. Moving people will be removed.",
 )
 
 /** Result of aligning all burst frames to the sharpest reference frame. */

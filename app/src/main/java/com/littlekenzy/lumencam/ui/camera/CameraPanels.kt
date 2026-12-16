@@ -101,7 +101,7 @@ fun FilterPanel(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("推荐：", style = MaterialTheme.typography.labelSmall, color = LumenColors.Gold)
+                    Text("Suggested:", style = MaterialTheme.typography.labelSmall, color = LumenColors.Gold)
                     smartSuggestions.forEach { tpl ->
                         GlassChip(
                             text = tpl.name,
@@ -121,12 +121,12 @@ fun FilterPanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                GlassChip("专业风格", selectedTab == "PRO_STYLE", { selectedTab = "PRO_STYLE" })
-                GlassChip("胶片", selectedTab == "CREATIVE", { selectedTab = "CREATIVE" })
-                GlassChip("常用", selectedTab == "MOST_USED", { selectedTab = "MOST_USED" })
-                GlassChip("模板", selectedTab == "TEMPLATES", { selectedTab = "TEMPLATES" })
+                GlassChip("Pro Styles", selectedTab == "PRO_STYLE", { selectedTab = "PRO_STYLE" })
+                GlassChip("Film", selectedTab == "CREATIVE", { selectedTab = "CREATIVE" })
+                GlassChip("Most Used", selectedTab == "MOST_USED", { selectedTab = "MOST_USED" })
+                GlassChip("Templates", selectedTab == "TEMPLATES", { selectedTab = "TEMPLATES" })
                 GlassChip("LUTs (${importedLuts.size})", selectedTab == "LUTS", { selectedTab = "LUTS" })
-                GlassChip("LUT 创意工房", false, onOpenLutStudio, contentDescription = "打开 LUT 创意工房")
+                GlassChip("LUT Studio", false, onOpenLutStudio, contentDescription = "Open LUT Studio")
             }
 
             when (selectedTab) {
@@ -157,8 +157,8 @@ fun FilterPanel(
                 "LUTS" -> {
                     if (importedLuts.isEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("还没有导入的 LUT。", style = MaterialTheme.typography.bodySmall, color = LocalGlassStyle.current.contentMuted)
-                            GlassChip("导入 / 社区", true, onOpenLutStudio)
+                            Text("No imported LUTs yet.", style = MaterialTheme.typography.bodySmall, color = LocalGlassStyle.current.contentMuted)
+                            GlassChip("Import / Community", true, onOpenLutStudio)
                         }
                     } else {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -265,25 +265,25 @@ fun AdjustPanel(
     GlassPanel(modifier = modifier, glassKey = "panel", contentPadding = PaddingValues(14.dp)) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("调色", style = MaterialTheme.typography.titleSmall, color = LocalGlassStyle.current.content)
+                Text("Color Grade", style = MaterialTheme.typography.titleSmall, color = LocalGlassStyle.current.content)
                 Spacer(Modifier.weight(1f))
-                GlassChip("iPhone Pro", false, { onAdjust(LookAdjustments.IPHONE_PRO) }, contentDescription = "应用 iPhone Pro 调色预设")
-                GlassChip("专业视频", false, { onAdjust(LookAdjustments.PRO_VIDEO) }, contentDescription = "应用专业视频电影预设")
-                TextButton(onClick = onReset) { Text("重置") }
+                GlassChip("iPhone Pro", false, { onAdjust(LookAdjustments.IPHONE_PRO) }, contentDescription = "Apply iPhone Pro color preset")
+                GlassChip("Pro Video", false, { onAdjust(LookAdjustments.PRO_VIDEO) }, contentDescription = "Apply Pro Video cinema preset")
+                TextButton(onClick = onReset) { Text("Reset") }
             }
             if (portraitStrength != null) {
-                LabeledSlider("背景虚化", portraitStrength, onPortraitStrength, "${(portraitStrength * 100).roundToInt()}%", range = 0f..1f)
+                LabeledSlider("Background blur", portraitStrength, onPortraitStrength, "${(portraitStrength * 100).roundToInt()}%", range = 0f..1f)
             }
-            LabeledSlider("曝光", a.exposure, { onAdjust(a.copy(exposure = it)) }, signed(a.exposure, " EV"), range = -2f..2f, onReset = { onAdjust(a.copy(exposure = 0f)) })
+            LabeledSlider("Exposure", a.exposure, { onAdjust(a.copy(exposure = it)) }, signed(a.exposure, " EV"), range = -2f..2f, onReset = { onAdjust(a.copy(exposure = 0f)) })
             LabeledSlider("Highlights", a.highlights, { onAdjust(a.copy(highlights = it)) }, pct(a.highlights), onReset = { onAdjust(a.copy(highlights = 0f)) })
             LabeledSlider("Shadows", a.shadows, { onAdjust(a.copy(shadows = it)) }, pct(a.shadows), onReset = { onAdjust(a.copy(shadows = 0f)) })
-            LabeledSlider("对比度", a.contrast, { onAdjust(a.copy(contrast = it)) }, pct(a.contrast), onReset = { onAdjust(a.copy(contrast = 0f)) })
+            LabeledSlider("Contrast", a.contrast, { onAdjust(a.copy(contrast = it)) }, pct(a.contrast), onReset = { onAdjust(a.copy(contrast = 0f)) })
             LabeledSlider("Vibrance", a.vibrance, { onAdjust(a.copy(vibrance = it)) }, pct(a.vibrance), onReset = { onAdjust(a.copy(vibrance = 0f)) })
             LabeledSlider("Saturation", a.saturation, { onAdjust(a.copy(saturation = it)) }, pct(a.saturation), onReset = { onAdjust(a.copy(saturation = 0f)) })
-            LabeledSlider("色温", a.warmth, { onAdjust(a.copy(warmth = it)) }, pct(a.warmth), onReset = { onAdjust(a.copy(warmth = 0f)) })
+            LabeledSlider("Warmth", a.warmth, { onAdjust(a.copy(warmth = it)) }, pct(a.warmth), onReset = { onAdjust(a.copy(warmth = 0f)) })
             LabeledSlider("Tint", a.tint, { onAdjust(a.copy(tint = it)) }, pct(a.tint), onReset = { onAdjust(a.copy(tint = 0f)) })
-            LabeledSlider("阴影色调", a.shadowTint, { onAdjust(a.copy(shadowTint = it)) }, tintLabel(a.shadowTint, "Teal", "Amber"), onReset = { onAdjust(a.copy(shadowTint = 0f)) })
-            LabeledSlider("高光色调", a.highlightTint, { onAdjust(a.copy(highlightTint = it)) }, tintLabel(a.highlightTint, "Cool", "Gold"), onReset = { onAdjust(a.copy(highlightTint = 0f)) })
+            LabeledSlider("Shadow tint", a.shadowTint, { onAdjust(a.copy(shadowTint = it)) }, tintLabel(a.shadowTint, "Teal", "Amber"), onReset = { onAdjust(a.copy(shadowTint = 0f)) })
+            LabeledSlider("Highlight tint", a.highlightTint, { onAdjust(a.copy(highlightTint = it)) }, tintLabel(a.highlightTint, "Cool", "Gold"), onReset = { onAdjust(a.copy(highlightTint = 0f)) })
             LabeledSlider("Fade", a.fade, { onAdjust(a.copy(fade = it)) }, pct(a.fade), range = 0f..1f, onReset = { onAdjust(a.copy(fade = 0f)) })
             LabeledSlider("Vignette", a.vignette, { onAdjust(a.copy(vignette = it)) }, pct(a.vignette), range = 0f..1f, onReset = { onAdjust(a.copy(vignette = 0f)) })
             LabeledSlider("Sharpen", a.sharpen, { onAdjust(a.copy(sharpen = it)) }, pct(a.sharpen), range = 0f..1f, onReset = { onAdjust(a.copy(sharpen = 0f)) })
@@ -291,7 +291,7 @@ fun AdjustPanel(
                 LabeledSlider("Grain", a.grain, { onAdjust(a.copy(grain = it)) }, pct(a.grain), range = 0f..1f, onReset = { onAdjust(a.copy(grain = 0f)) })
             } else {
                 Text(
-                    "当前画质档位已关闭胶片颗粒，以保持预览流畅。",
+                    "Film grain is disabled on this quality tier to keep the preview smooth.",
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalGlassStyle.current.contentMuted,
                 )
@@ -305,10 +305,10 @@ fun CurvesPanel(curve: ToneCurve, onCurve: (ToneCurve) -> Unit, modifier: Modifi
     GlassPanel(modifier = modifier, glassKey = "panel", contentPadding = PaddingValues(14.dp)) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("色调曲线", style = MaterialTheme.typography.titleSmall, color = LocalGlassStyle.current.content)
+                Text("Tone curve", style = MaterialTheme.typography.titleSmall, color = LocalGlassStyle.current.content)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { onCurve(ToneCurve.FILMIC) }) { Text("电影感") }
-                TextButton(onClick = { onCurve(ToneCurve.IDENTITY) }) { Text("线性") }
+                TextButton(onClick = { onCurve(ToneCurve.FILMIC) }) { Text("Filmic") }
+                TextButton(onClick = { onCurve(ToneCurve.IDENTITY) }) { Text("Linear") }
             }
             ToneCurveEditor(curve, onCurve)
         }
@@ -395,14 +395,14 @@ fun ProPanel(
                 val k = manual.whiteBalanceKelvin ?: 5500
                 AutoRow("WB", manual.whiteBalanceKelvin == null, onAuto = { onManual(manual.copy(whiteBalanceKelvin = null)) }) {
                     LabeledSlider(
-                        "白平衡", k.toFloat(), { onManual(manual.copy(whiteBalanceKelvin = (it / 100).roundToInt() * 100)) },
+                        "White balance", k.toFloat(), { onManual(manual.copy(whiteBalanceKelvin = (it / 100).roundToInt() * 100)) },
                         if (manual.whiteBalanceKelvin == null) "AWB" else "${k}K", range = 2000f..10000f,
                     )
                 }
             }
             if (caps.supportsExposureCompensation && (manual.iso == null && manual.exposureTimeNs == null)) {
                 LabeledSlider(
-                    "曝光补偿", manual.evIndex.toFloat(), { onManual(manual.copy(evIndex = it.roundToInt())) },
+                    "Exposure comp.", manual.evIndex.toFloat(), { onManual(manual.copy(evIndex = it.roundToInt())) },
                     signed(manual.evIndex * caps.evStep, " EV"),
                     range = caps.evRange.lower.toFloat()..caps.evRange.upper.toFloat(),
                     steps = (caps.evRange.upper - caps.evRange.lower - 1).coerceAtLeast(0),
@@ -410,14 +410,14 @@ fun ProPanel(
                 )
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassChip("峰值", peaking, { onAssist(!peaking, null, null) }, contentDescription = "对焦峰值")
-                GlassChip("斑马纹", zebra, { onAssist(null, !zebra, null) }, contentDescription = "斑马纹")
-                GlassChip("直方图", histogramOn, { onAssist(null, null, !histogramOn) }, contentDescription = "直方图")
-                if (rawAvailable) GlassChip("RAW+JPEG", rawEnabled, onToggleRaw, contentDescription = "同时保存 RAW DNG 与 JPEG")
+                GlassChip("Peaking", peaking, { onAssist(!peaking, null, null) }, contentDescription = "Focus peaking")
+                GlassChip("Zebra", zebra, { onAssist(null, !zebra, null) }, contentDescription = "Zebra stripes")
+                GlassChip("Histogram", histogramOn, { onAssist(null, null, !histogramOn) }, contentDescription = "Histogram")
+                if (rawAvailable) GlassChip("RAW+JPEG", rawEnabled, onToggleRaw, contentDescription = "Save RAW DNG with JPEG")
             }
             if (!caps.supportsManualExposure && !caps.supportsManualFocus) {
                 Text(
-                    "这台相机的手动传感器控制不可用，仅能调节曝光补偿。",
+                    "This camera doesn't expose manual sensor control – only exposure compensation is available.",
                     style = MaterialTheme.typography.bodySmall, color = style.contentMuted,
                 )
             }
@@ -430,7 +430,7 @@ private fun AutoRow(label: String, isAuto: Boolean, onAuto: () -> Unit, content:
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { content() }
         Spacer(Modifier.padding(start = 8.dp))
-        GlassChip("A", isAuto, onAuto, contentDescription = "${label}自动", minWidth = 28.dp)
+        GlassChip("A", isAuto, onAuto, contentDescription = "$label automatic", minWidth = 28.dp)
     }
 }
 

@@ -161,8 +161,6 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     @Volatile private var glassRegions: List<GlassRegion> = emptyList()
     @Volatile private var glassTint = GlassTint.DARK
     @Volatile private var glassReflectivity = 0.45f
-    /** 液态玻璃透明度（0..1）：作用在 GPU 玻璃 tint 的 amount（越高越通透）。 */
-    @Volatile private var glassOpacity = 0.62f
     @Volatile private var peaking = false
     @Volatile private var zebra = false
     @Volatile private var histogramEnabled = false
@@ -186,8 +184,8 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     private val stab = FloatArray(3)
     private val stabB = FloatArray(3)
     private var rsActive = false
-    private val rectData = FloatArray(64)
-    private val radiiData = FloatArray(16)
+    private val rectData = FloatArray(40)
+    private val radiiData = FloatArray(10)
     private val histBuffer: ByteBuffer = ByteBuffer.allocateDirect(64 * 64 * 4).order(ByteOrder.nativeOrder())
 
     private val sinks = ArrayList<RenderSink>()
@@ -305,7 +303,7 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     }
 
     fun setGlassRegions(regions: List<GlassRegion>) {
-        val clamped = regions.take(16)
+        val clamped = regions.take(10)
         if (clamped == glassRegions) return
         glassRegions = clamped
         requestRender()
@@ -320,12 +318,6 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     fun setGlassReflectivity(reflectivity: Float) {
         glassReflectivity = reflectivity.coerceIn(0.15f, 0.85f)
         requestRender()
-    }
-
-    /** 设置液态玻璃透明度（0..1）。 */
-    fun setGlassOpacity(opacity: Float) = handler.post {
-        glassOpacity = opacity.coerceIn(0f, 1f)
-        drawFrame()
     }
 
     fun setAssists(focusPeaking: Boolean, zebraStripes: Boolean, histogram: Boolean) {
@@ -795,14 +787,9 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
         GLES30.glUniform1f(u["uMerge"], 6f * displayDensity)
         val tint = glassTint
         GLES30.glUniform4f(u["uGlassTint"], tint.r, tint.g, tint.b, tint.amount)
-        GLES30.glUniform1f(u["uGlassOpacity"], glassOpacity)
         GLES30.glUniform1f(u["uReflectivity"], glassReflectivity)
         GLES30.glUniform1f(u["uDensity"], displayDensity)
         GLES30.glUniform1f(u["uAmbientDim"], 0.42f)
-        // 需求2（修订）：Surface 回归不透明层级后，框外用 shader 内的 ambientBlur 呈现
-        // 高模糊深色背景（不再做窗口级半透明——实机上会挡住整个预览）。
-        GLES30.glUniform1f(u["uBgAlpha"], 1.0f)
-        GLES30.glDisable(GLES30.GL_BLEND)
         GLES30.glUniform1f(u["uPeaking"], if (peaking && q.focusPeaking) 1f else 0f)
         GLES30.glUniform1f(u["uZebra"], if (zebra) 1f else 0f)
         GLES30.glUniform2f(u["uSceneTexel"], 1f / sceneW, 1f / sceneH)

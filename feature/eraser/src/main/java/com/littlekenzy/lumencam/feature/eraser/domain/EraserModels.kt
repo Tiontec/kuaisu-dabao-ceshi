@@ -12,7 +12,7 @@ enum class EraserTool(val label: String) {
     OBJECTS("Objects"),
     WIRES("Wires"),
     REFLECTION("Reflection"),
-    LENS_FIX("镜头修复"),
+    LENS_FIX("Lens Fix"),
     EXPAND("Expand"),
     MOVE("Move"),
 }

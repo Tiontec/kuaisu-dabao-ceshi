@@ -98,7 +98,7 @@ internal fun DurationPanel(
     ) {
         // Live readout: "20.0 s · 6 Live Photos · ~3.3 s each"
         Text(
-            text = state.plan?.readoutText ?: "按时长添加实况照片",
+            text = state.plan?.readoutText ?: "Add Live Photos to plan duration",
             color = LumenColors.Gold,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
@@ -130,7 +130,7 @@ internal fun DurationPanel(
         ) {
             Column(Modifier.weight(1f)) {
                 LabeledSlider(
-                    label = "目标时长",
+                    label = "Target duration",
                     value = state.settings.targetDurationSec.toFloat(),
                     onValueChange = { v ->
                         val snapped = kotlin.math.round(v * 10.0) / 10.0
@@ -149,7 +149,7 @@ internal fun DurationPanel(
                     customInput = txt
                     txt.toDoubleOrNull()?.let { if (it in 1.0..300.0) vm.setTargetDuration(it) }
                 },
-                label = { Text("秒", fontSize = 10.sp) },
+                label = { Text("Sec", fontSize = 10.sp) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.width(78.dp),
@@ -157,7 +157,7 @@ internal fun DurationPanel(
         }
 
         // Platform presets (duration + aspect together)
-        SectionLabel("平台预设")
+        SectionLabel("Platform presets")
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -174,7 +174,7 @@ internal fun DurationPanel(
         }
 
         // Timeline strategy selector
-        SectionLabel("时序策略")
+        SectionLabel("Timing strategy")
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -196,7 +196,7 @@ internal fun DurationPanel(
 
         if (state.settings.strategy == TimelineStrategy.KEY_FRAME_FOCUS) {
             LabeledSlider(
-                label = "关键帧停留",
+                label = "Key-frame hold",
                 value = state.settings.keyFrameHoldSec.toFloat(),
                 onValueChange = { v -> vm.updateSettings { it.copy(keyFrameHoldSec = v.toDouble()) } },
                 valueText = String.format(Locale.US, "%.1f s", state.settings.keyFrameHoldSec),
@@ -205,7 +205,7 @@ internal fun DurationPanel(
         }
 
         // Fill methods when raw total < T
-        SectionLabel("片段短于目标时长时")
+        SectionLabel("When clips are shorter than target")
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -222,14 +222,14 @@ internal fun DurationPanel(
 
         // Start / End still holds (0..3 s)
         LabeledSlider(
-            label = "开头静帧停留",
+            label = "Start still hold",
             value = state.settings.startStillHoldSec.toFloat(),
             onValueChange = { v -> vm.updateSettings { it.copy(startStillHoldSec = (v * 10).roundToInt() / 10.0) } },
             valueText = String.format(Locale.US, "%.1f s", state.settings.startStillHoldSec),
             range = 0f..3f,
         )
         LabeledSlider(
-            label = "结尾静帧停留",
+            label = "End still hold",
             value = state.settings.endStillHoldSec.toFloat(),
             onValueChange = { v -> vm.updateSettings { it.copy(endStillHoldSec = (v * 10).roundToInt() / 10.0) } },
             valueText = String.format(Locale.US, "%.1f s", state.settings.endStillHoldSec),
@@ -257,9 +257,9 @@ internal fun ClipsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlassChip(text = "+ Add clips", selected = true, onClick = onAddMoreClips, overGpuGlass = false)
-            GlassChip(text = "按拍摄时间排序", selected = false, onClick = vm::sortByCaptureTime, overGpuGlass = false)
+            GlassChip(text = "Sort by capture time", selected = false, onClick = vm::sortByCaptureTime, overGpuGlass = false)
             GlassChip(
-                text = if (state.recapBusy) "Picking…" else "自动回顾",
+                text = if (state.recapBusy) "Picking…" else "Auto Recap",
                 selected = false,
                 onClick = { if (!state.recapBusy) vm.runAutoRecap(30) },
                 overGpuGlass = false,
@@ -273,7 +273,7 @@ internal fun ClipsPanel(
                 fontSize = 12.sp,
             )
             if (state.savedProjects.isNotEmpty()) {
-                SectionLabel("最近项目")
+                SectionLabel("Recent projects")
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -310,7 +310,7 @@ private fun PerClipOptions(
         if (seg.index < totalCount - 1) {
             GlassChip("Right →", false, { vm.moveClip(seg.index, seg.index + 1) }, overGpuGlass = false)
         }
-        GlassChip("复制", false, { vm.duplicateClip(seg.index) }, overGpuGlass = false)
+        GlassChip("Duplicate", false, { vm.duplicateClip(seg.index) }, overGpuGlass = false)
         GlassChip("Remove", false, { vm.removeClip(seg.index) }, overGpuGlass = false)
     }
 
@@ -325,7 +325,7 @@ private fun PerClipOptions(
 
     // Speed override 0.25x..4x
     LabeledSlider(
-        label = "速度覆盖",
+        label = "Speed override",
         value = ov.speedOverride ?: seg.speed,
         onValueChange = { v ->
             val snapped = (v * 20).roundToInt() / 20f
@@ -341,19 +341,19 @@ private fun PerClipOptions(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         GlassChip(
-            text = "倒放",
+            text = "Reverse",
             selected = ov.reversed,
             onClick = { vm.updateClipOverride(seg.source.id) { it.copy(reversed = !it.reversed) } },
             overGpuGlass = false,
         )
         GlassChip(
-            text = "关键帧渐变",
+            text = "Key-frame ramp",
             selected = ov.speedRampAtKeyFrame,
             onClick = { vm.updateClipOverride(seg.source.id) { it.copy(speedRampAtKeyFrame = !it.speedRampAtKeyFrame) } },
             overGpuGlass = false,
         )
         GlassChip(
-            text = if (ov.muted) "Muted" else "开启音频",
+            text = if (ov.muted) "Muted" else "Audio on",
             selected = ov.muted,
             onClick = { vm.updateClipOverride(seg.source.id) { it.copy(muted = !it.muted) } },
             overGpuGlass = false,
@@ -362,7 +362,7 @@ private fun PerClipOptions(
 
     // Framing pan X/Y for Crop mode
     LabeledSlider(
-        label = "裁剪平移 X",
+        label = "Crop pan X",
         value = ov.panX,
         onValueChange = { v -> vm.updateClipOverride(seg.source.id) { it.copy(panX = v) } },
         valueText = "${(ov.panX * 100).roundToInt()}%",
@@ -370,7 +370,7 @@ private fun PerClipOptions(
         onReset = { vm.updateClipOverride(seg.source.id) { it.copy(panX = 0f) } },
     )
     LabeledSlider(
-        label = "裁剪平移 Y",
+        label = "Crop pan Y",
         value = ov.panY,
         onValueChange = { v -> vm.updateClipOverride(seg.source.id) { it.copy(panY = v) } },
         valueText = "${(ov.panY * 100).roundToInt()}%",
@@ -384,7 +384,7 @@ private fun PerClipOptions(
         val curKeySec = ((ov.customKeyFrameUs ?: seg.source.keyFrameTimestampUs).coerceAtLeast(0L) / 1_000_000f)
             .coerceIn(0f, durSec)
         LabeledSlider(
-            label = "关键帧位置",
+            label = "Key frame position",
             value = curKeySec,
             onValueChange = { v -> vm.updateClipOverride(seg.source.id) { it.copy(customKeyFrameUs = (v * 1_000_000L).toLong()) } },
             valueText = String.format(Locale.US, "%.2f s", curKeySec),
@@ -426,7 +426,7 @@ internal fun QualityPanel(
         )
 
         // Resolution (hide 4K if unsupported)
-        SectionLabel("分辨率")
+        SectionLabel("Resolution")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutputResolution.entries.forEach { res ->
                 val supported = when (res) {
@@ -460,7 +460,7 @@ internal fun QualityPanel(
         }
 
         // Frame interpolation method
-        SectionLabel("帧插值")
+        SectionLabel("Frame interpolation")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             InterpolationMethod.entries.forEach { m ->
                 GlassChip(m.label, s.interpolation == m, { vm.updateSettings { it.copy(interpolation = m) } }, overGpuGlass = false)
@@ -468,7 +468,7 @@ internal fun QualityPanel(
         }
 
         // Bitrate preset + custom + VBR/CBR
-        SectionLabel("码率与画质")
+        SectionLabel("Bitrate & quality")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BitratePreset.entries.forEach { bp ->
                 GlassChip(bp.label, s.bitratePreset == bp, { vm.updateSettings { it.copy(bitratePreset = bp) } }, overGpuGlass = false)
@@ -479,7 +479,7 @@ internal fun QualityPanel(
         }
         if (s.bitratePreset == BitratePreset.CUSTOM) {
             LabeledSlider(
-                label = "自定义码率",
+                label = "Custom bitrate",
                 value = s.customBitrateMbps,
                 onValueChange = { v -> vm.updateSettings { it.copy(customBitrateMbps = v.roundToInt().toFloat()) } },
                 valueText = "${s.customBitrateMbps.roundToInt()} Mbps",
@@ -488,7 +488,7 @@ internal fun QualityPanel(
         }
 
         // Codec & HDR
-        SectionLabel("编码与色彩")
+        SectionLabel("Codec & colour")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             VideoCodecChoice.entries.forEach { c ->
                 val enabled = c == VideoCodecChoice.H264 || caps?.supportsHevcAny != false
@@ -503,7 +503,7 @@ internal fun QualityPanel(
         }
 
         // Aspect ratio & Fill mode
-        SectionLabel("画幅比例与构图")
+        SectionLabel("Aspect ratio & framing")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             AspectPreset.entries.forEach { ap ->
                 GlassChip(ap.label, s.aspectPreset == ap, { vm.updateSettings { it.copy(aspectPreset = ap) } }, overGpuGlass = false)
@@ -515,7 +515,7 @@ internal fun QualityPanel(
             }
         }
         GlassSwitchRow("Face-aware auto-centering", s.faceAwareCrop) { v -> vm.updateSettings { it.copy(faceAwareCrop = v) } }
-        GlassSwitchRow("静帧推拉效果", s.kenBurnsOnHold) { v -> vm.updateSettings { it.copy(kenBurnsOnHold = v) } }
+        GlassSwitchRow("Ken Burns on still holds", s.kenBurnsOnHold) { v -> vm.updateSettings { it.copy(kenBurnsOnHold = v) } }
 
         // Transitions
         SectionLabel("Transitions")
@@ -526,7 +526,7 @@ internal fun QualityPanel(
         }
         if (s.transition != TransitionKind.NONE) {
             LabeledSlider(
-                label = "转场时长",
+                label = "Transition duration",
                 value = s.transitionDurationSec.toFloat(),
                 onValueChange = { v -> vm.updateSettings { it.copy(transitionDurationSec = (v * 10).roundToInt() / 10.0) } },
                 valueText = String.format(Locale.US, "%.1f s", s.transitionDurationSec),
@@ -543,7 +543,7 @@ internal fun QualityPanel(
         }
 
         // Extras: watermark & date overlay
-        SectionLabel("叠加层与预设")
+        SectionLabel("Overlays & presets")
         GlassSwitchRow("LumenCam watermark", s.watermarkEnabled) { v -> vm.updateSettings { it.copy(watermarkEnabled = v) } }
         if (s.watermarkEnabled) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -552,14 +552,14 @@ internal fun QualityPanel(
                 }
             }
             LabeledSlider(
-                label = "水印透明度",
+                label = "Watermark opacity",
                 value = s.watermarkOpacity,
                 onValueChange = { v -> vm.updateSettings { it.copy(watermarkOpacity = v) } },
                 valueText = "${(s.watermarkOpacity * 100).roundToInt()}%",
                 range = 0.2f..1.0f,
             )
         }
-        GlassSwitchRow("拍摄日期时间叠加", s.dateOverlayEnabled) { v -> vm.updateSettings { it.copy(dateOverlayEnabled = v) } }
+        GlassSwitchRow("Capture date/time overlay", s.dateOverlayEnabled) { v -> vm.updateSettings { it.copy(dateOverlayEnabled = v) } }
 
         // Save as Preset
         Row(
@@ -575,7 +575,7 @@ internal fun QualityPanel(
                 modifier = Modifier.weight(1f),
             )
             GlassChip(
-                text = "保存预设",
+                text = "Save Preset",
                 selected = true,
                 onClick = {
                     if (presetName.isNotBlank()) {
@@ -608,7 +608,7 @@ internal fun LookPanel(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassSwitchRow("片段间色彩匹配", s.colorMatchEnabled) { v ->
+        GlassSwitchRow("Colour match across clips", s.colorMatchEnabled) { v ->
             vm.updateSettings { it.copy(colorMatchEnabled = v) }
         }
 
@@ -625,7 +625,7 @@ internal fun LookPanel(
         }
         if (s.globalFilterId != FilterPreset.ORIGINAL.id) {
             LabeledSlider(
-                label = "滤镜强度",
+                label = "Filter intensity",
                 value = s.globalFilterIntensity,
                 onValueChange = { v -> vm.updateSettings { it.copy(globalFilterIntensity = v) } },
                 valueText = "${(s.globalFilterIntensity * 100).roundToInt()}%",
@@ -633,15 +633,15 @@ internal fun LookPanel(
             )
         }
 
-        SectionLabel("色调曲线预设")
+        SectionLabel("Tone curve preset")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            GlassChip("线性", s.globalToneCurve.isIdentity, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.IDENTITY) } }, overGpuGlass = false)
-            GlassChip("电影感 S 曲线", s.globalToneCurve == ToneCurve.FILMIC, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.FILMIC) } }, overGpuGlass = false)
-            GlassChip("夜间提亮", s.globalToneCurve == ToneCurve.NIGHT_LIFT, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.NIGHT_LIFT) } }, overGpuGlass = false)
+            GlassChip("Linear", s.globalToneCurve.isIdentity, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.IDENTITY) } }, overGpuGlass = false)
+            GlassChip("Filmic S", s.globalToneCurve == ToneCurve.FILMIC, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.FILMIC) } }, overGpuGlass = false)
+            GlassChip("Night Lift", s.globalToneCurve == ToneCurve.NIGHT_LIFT, { vm.updateSettings { it.copy(globalToneCurve = ToneCurve.NIGHT_LIFT) } }, overGpuGlass = false)
         }
 
         LabeledSlider(
-            label = "曝光",
+            label = "Exposure",
             value = s.globalAdjustments.exposure,
             onValueChange = { v -> vm.updateSettings { it.copy(globalAdjustments = it.globalAdjustments.copy(exposure = v)) } },
             valueText = String.format(Locale.US, "%+.2f EV", s.globalAdjustments.exposure),
@@ -649,7 +649,7 @@ internal fun LookPanel(
             onReset = { vm.updateSettings { it.copy(globalAdjustments = it.globalAdjustments.copy(exposure = 0f)) } },
         )
         LabeledSlider(
-            label = "对比度",
+            label = "Contrast",
             value = s.globalAdjustments.contrast,
             onValueChange = { v -> vm.updateSettings { it.copy(globalAdjustments = it.globalAdjustments.copy(contrast = v)) } },
             valueText = "${(s.globalAdjustments.contrast * 100).roundToInt()}",
@@ -657,7 +657,7 @@ internal fun LookPanel(
             onReset = { vm.updateSettings { it.copy(globalAdjustments = it.globalAdjustments.copy(contrast = 0f)) } },
         )
         LabeledSlider(
-            label = "色温",
+            label = "Warmth",
             value = s.globalAdjustments.warmth,
             onValueChange = { v -> vm.updateSettings { it.copy(globalAdjustments = it.globalAdjustments.copy(warmth = v)) } },
             valueText = "${(s.globalAdjustments.warmth * 100).roundToInt()}",
@@ -697,19 +697,19 @@ internal fun AudioPanel(
 
         if (s.audioMode == AudioMode.MUSIC) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(s.music?.displayName ?: "未选择配乐", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                GlassChip("选择音频", true, onPickMusic, overGpuGlass = false)
+                Text(s.music?.displayName ?: "No music chosen", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                GlassChip("Pick audio", true, onPickMusic, overGpuGlass = false)
             }
             s.music?.let { m ->
                 LabeledSlider(
-                    label = "音乐音量",
+                    label = "Music volume",
                     value = m.volume,
                     onValueChange = { v -> vm.updateSettings { it.copy(music = m.copy(volume = v)) } },
                     valueText = "${(m.volume * 100).roundToInt()}%",
                     range = 0.1f..1.2f,
                 )
                 LabeledSlider(
-                    label = "淡入 / 淡出",
+                    label = "Fade in / out",
                     value = m.fadeInSec,
                     onValueChange = { v -> vm.updateSettings { it.copy(music = m.copy(fadeInSec = v, fadeOutSec = v)) } },
                     valueText = String.format(Locale.US, "%.1f s", m.fadeInSec),
@@ -763,7 +763,7 @@ internal fun ExportPanel(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("导出摘要", color = LumenColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text("Export Summary", color = LumenColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 String.format(
                     Locale.US,
@@ -832,7 +832,7 @@ internal fun ExportPanel(
                         modifier = Modifier.weight(1f),
                     )
                     GlassChip(
-                        text = "取消",
+                        text = "Cancel",
                         selected = false,
                         onClick = vm::cancelExport,
                         overGpuGlass = false,
@@ -862,7 +862,7 @@ internal fun ExportPanel(
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassChip(
-                            text = "分享视频",
+                            text = "Share Video",
                             selected = true,
                             onClick = { onShareUri(sum.outputUri) },
                             overGpuGlass = false,
@@ -886,7 +886,7 @@ internal fun ExportPanel(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassChip(
-                        text = "导出视频",
+                        text = "Export Video",
                         selected = true,
                         onClick = { vm.startExport(inBackground = false) },
                         overGpuGlass = false,
@@ -894,7 +894,7 @@ internal fun ExportPanel(
                     )
                     if (s.backgroundExport) {
                         GlassChip(
-                            text = "后台导出",
+                            text = "Export in background",
                             selected = false,
                             onClick = { vm.startExport(inBackground = true) },
                             overGpuGlass = false,
@@ -905,7 +905,7 @@ internal fun ExportPanel(
 
                 // Batch export presets (e.g. 20 s Reels + 60 s Shorts together)
                 if (state.presets.isNotEmpty()) {
-                    SectionLabel("批量导出预设")
+                    SectionLabel("Batch export presets")
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         state.presets.forEach { p ->
                             val picked = p.id in selectedBatchIds

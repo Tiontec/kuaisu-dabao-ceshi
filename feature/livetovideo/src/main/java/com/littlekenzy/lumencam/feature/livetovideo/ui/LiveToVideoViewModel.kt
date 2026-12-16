@@ -73,7 +73,7 @@ enum class EditorTab(val label: String) {
     QUALITY("Quality"),
     LOOK("Look"),
     AUDIO("Audio"),
-    EXPORT("导出"),
+    EXPORT("Export"),
 }
 
 data class UnsupportedStillPrompt(
@@ -85,7 +85,7 @@ data class UnsupportedStillPrompt(
 data class LiveToVideoUiState(
     val loading: Boolean = true,
     val projectId: String = UUID.randomUUID().toString(),
-    val projectName: String = "实况转视频",
+    val projectName: String = "Live to Video",
     val sources: List<LivePhotoSource> = emptyList(),
     val thumbnails: Map<String, Bitmap> = emptyMap(),
     val overrides: Map<String, ClipOverrides> = emptyMap(),
@@ -534,8 +534,8 @@ class LiveToVideoViewModel @Inject constructor(
                 val uri = Uri.parse(uriString)
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                     if (c.moveToFirst()) c.getString(0) else null
-                } ?: uri.lastPathSegment ?: "配乐"
-            }.getOrDefault("配乐")
+                } ?: uri.lastPathSegment ?: "Music track"
+            }.getOrDefault("Music track")
             _state.update { it.copy(statusBanner = "Analyzing beats in $name…") }
             val beats = audioPipeline.analyzeMusicBeats(uriString)
             updateSettings {
@@ -754,7 +754,7 @@ class LiveToVideoViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     exportState = ExportJobState(id, ExportPhase.PARSING, 0.02f),
-                    statusBanner = "后台导出中",
+                    statusBanner = "Export running in background notification",
                 )
             }
             return
@@ -790,7 +790,7 @@ class LiveToVideoViewModel @Inject constructor(
                         exportState = ExportJobState(
                             jobId = jobId,
                             phase = ExportPhase.FAILED,
-                            error = t.message ?: "导出失败",
+                            error = t.message ?: "Export failed",
                         ),
                     )
                 }
@@ -830,7 +830,7 @@ class LiveToVideoViewModel @Inject constructor(
 
     fun clearAnalysisCache() {
         clipAnalyzer.clearCache()
-        _state.update { it.copy(statusBanner = "已清除实况转视频分析缓存") }
+        _state.update { it.copy(statusBanner = "Cleared Live to Video analysis cache") }
     }
 
     override fun onCleared() {

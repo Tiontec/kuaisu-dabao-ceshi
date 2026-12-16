@@ -36,8 +36,8 @@ class FrameInterpolator @Inject constructor(
     fun isMlModelAvailable(): Boolean = modelFile.isFile && modelFile.length() > 64 * 1024
 
     enum class ActiveMode(val gpuShaderMode: Int, val label: String) {
-        DUPLICATE(0, "帧复制"),
-        FRAME_BLEND(1, "帧混合"),
+        DUPLICATE(0, "Frame duplication"),
+        FRAME_BLEND(1, "Frame blending"),
         GPU_OPTICAL_FLOW(2, "GPU optical flow"),
         ML_RIFE(2, "ML RIFE (LiteRT)"),
     }

@@ -23,7 +23,7 @@ interface SettingsRepository {
 }
 
 interface MediaRepository {
-    /** Gallery feed of everything in the "液态相机" album, newest first. Re-emits on change. */
+    /** Gallery feed of everything in the "Lumen Cam" album, newest first. Re-emits on change. */
     fun observeMedia(): Flow<List<MediaItem>>
 
     /** Copies a finished file into MediaStore (DCIM/Lumen Cam). */
@@ -39,12 +39,6 @@ interface MediaRepository {
 
     /** Copies a content uri into a private cache file (for the editor). */
     suspend fun copyToCache(uri: String): File
-
-    /**
-     * 导入外部媒体到「液态相机」相册（相册页「导入」按钮）。
-     * 把任意 content uri 拷贝为相册内新文件（图片或视频），返回保存结果；失败返回 null。
-     */
-    suspend fun importFromUri(uri: String): SavedMedia?
 }
 
 interface LocationRepository {

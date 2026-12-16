@@ -308,7 +308,7 @@ object MaskEngine {
         val passed = seamScore < 0.35f && colorShift < 0.32f
         val warning = when {
             seamScore >= 0.35f -> "A visible seam was detected near the edge. Tap Try again or Refine."
-            colorShift >= 0.32f -> "检测到轻微亮度偏移，请点击重试或精修。"
+            colorShift >= 0.32f -> "Slight brightness shift detected. Tap Try again or Refine."
             else -> null
         }
         return FillQualityReport(

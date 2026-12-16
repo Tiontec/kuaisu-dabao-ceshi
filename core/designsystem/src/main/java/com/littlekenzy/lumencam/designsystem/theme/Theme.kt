@@ -63,19 +63,12 @@ val LightGlass = GlassStyle(
 
 val LocalGlassStyle = staticCompositionLocalOf { DarkGlass }
 
-/** 液态玻璃透明度系数（0..1，1 = 原始效果）。由设置里的「液态玻璃透明度」驱动；不改 DarkGlass 本体。 */
-val LocalGlassOpacity = staticCompositionLocalOf { 1f }
-
 @Composable
 fun LumenTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    glassOpacity: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(
-        LocalGlassStyle provides if (darkTheme) DarkGlass else LightGlass,
-        LocalGlassOpacity provides glassOpacity.coerceIn(0f, 1f),
-    ) {
+    CompositionLocalProvider(LocalGlassStyle provides if (darkTheme) DarkGlass else LightGlass) {
         MaterialTheme(
             colorScheme = if (darkTheme) LumenDarkScheme else LumenLightScheme,
             typography = LumenTypography,
@@ -89,7 +82,7 @@ fun LumenTheme(
  * Also sets light system-bar icons while composed and restores the prior style on exit.
  */
 @Composable
-fun CameraGlassTheme(glassOpacity: Float = 1f, content: @Composable () -> Unit) {
+fun CameraGlassTheme(content: @Composable () -> Unit) {
     val view = LocalView.current
     DisposableEffect(view) {
         val window = view.context.findActivity()?.window
@@ -103,11 +96,7 @@ fun CameraGlassTheme(glassOpacity: Float = 1f, content: @Composable () -> Unit) 
             if (prevNav != null) controller.isAppearanceLightNavigationBars = prevNav
         }
     }
-    CompositionLocalProvider(
-        LocalGlassStyle provides DarkGlass,
-        LocalGlassOpacity provides glassOpacity.coerceIn(0f, 1f),
-        content = content,
-    )
+    CompositionLocalProvider(LocalGlassStyle provides DarkGlass, content = content)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

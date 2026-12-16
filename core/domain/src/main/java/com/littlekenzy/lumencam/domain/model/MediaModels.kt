@@ -99,7 +99,7 @@ data class AppSettings(
     /** Perceptual shutter volume (0.10..1.00, default 0.55 — balanced, neither harsh nor faint). */
     val shutterVolume: Float = 0.55f,
     val haptics: Boolean = true,
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val showPerformanceHud: Boolean = false,
     val preferCamera2: Boolean = false,
     val jpegQuality: Int = 95,
@@ -164,12 +164,4 @@ data class AppSettings(
     val lutBakeIntoVideo: Boolean = true,
     val activeLutStudioTemplateId: String = "",
     val activeLutStudioName: String = "",
-    /** 功能面板按钮顺序（逗号分隔的按钮 id；空 = 默认顺序）。参照澄影 PanelRegistry。 */
-    val panelOrder: String = "",
-    /** 需求4：开屏波浪动画开关（照 iOS 澄影「开屏波浪动画」）。 */
-    val splashWave: Boolean = true,
-    /** 需求4：波浪模式 "live"=快速冷启动（默认）/ "refract"=截图折射 / "none"=无。 */
-    val waveMode: String = "live",
-    /** 液态玻璃透明度 0..1（1=完全透明感更强，0=更实的深色玻璃）；默认 0.62 与 DarkGlass fill 一致。 */
-    val glassOpacity: Float = 0.62f,
 )

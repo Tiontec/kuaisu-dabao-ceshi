@@ -258,7 +258,7 @@ fun GlassChip(
             .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 this.contentDescription = contentDescription
-                stateDescription = if (selected) "Selected" else "未选择"
+                stateDescription = if (selected) "Selected" else "Not selected"
             }
             .padding(horizontal = 12.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,

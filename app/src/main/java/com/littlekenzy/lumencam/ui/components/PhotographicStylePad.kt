@@ -93,7 +93,7 @@ fun PhotographicStylePad(
                         onChange(0f, 0f)
                     },
                 ) {
-                    Text("重置", style = MaterialTheme.typography.labelMedium)
+                    Text("Reset", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

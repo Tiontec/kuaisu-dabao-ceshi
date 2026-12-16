@@ -24,9 +24,9 @@ class EglCore(sharedContext: EGLContext = EGL14.EGL_NO_CONTEXT) {
         private set
 
     init {
-        check(display != EGL14.EGL_NO_DISPLAY) { "无法获取 EGL 显示设备" }
+        check(display != EGL14.EGL_NO_DISPLAY) { "Unable to get EGL display" }
         val version = IntArray(2)
-        check(EGL14.eglInitialize(display, version, 0, version, 1)) { "无法初始化 EGL" }
+        check(EGL14.eglInitialize(display, version, 0, version, 1)) { "Unable to initialise EGL" }
 
         config = chooseConfig(EGL_OPENGL_ES3_BIT_KHR)
             ?: error("No EGL config with GLES 3.0 + recordable support")

@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.littlekenzy.lumencam.domain.model.MediaItem
 import com.littlekenzy.lumencam.domain.model.MediaType
-import com.littlekenzy.lumencam.domain.repository.MediaRepository
 import com.littlekenzy.lumencam.domain.usecase.DeleteMediaUseCase
 import com.littlekenzy.lumencam.domain.usecase.ObserveGalleryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +28,6 @@ data class GalleryState(val loading: Boolean = true, val items: List<MediaItem> 
 class GalleryViewModel @Inject constructor(
     observeGallery: ObserveGalleryUseCase,
     private val deleteMedia: DeleteMediaUseCase,
-    private val mediaRepo: MediaRepository,
 ) : ViewModel() {
 
     val state: StateFlow<GalleryState> = observeGallery()
@@ -57,18 +55,6 @@ class GalleryViewModel @Inject constructor(
     }
 
     fun deleteSelected() = delete(state.value.items.filter { it.id in _selection.value })
-
-    /** 相册页「导入」：把系统选择器返回的 uri 拷贝进「液态相机」相册。 */
-    fun importUris(uris: List<Uri>) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            var ok = 0
-            uris.forEach { u ->
-                runCatching { mediaRepo.importFromUri(u.toString()) }.getOrNull()?.let { ok++ }
-            }
-            _errors.tryEmit(if (ok > 0) "已导入 $ok 个文件" else "导入失败")
-        }
-    }
 }
 
 /** Share sheet for one or many items (content URIs with temporary read grants). */
@@ -85,5 +71,5 @@ fun shareMedia(context: Context, items: List<MediaItem>) {
     } else {
         Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     }.setType(mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(intent, "分享").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(intent, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

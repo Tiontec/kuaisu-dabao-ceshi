@@ -122,7 +122,7 @@ fun LookBuilderContent(
             if (displayBmp != null) {
                 Image(
                     bitmap = displayBmp.asImageBitmap(),
-                    contentDescription = "风格构建预览",
+                    contentDescription = "Look Builder preview",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -164,7 +164,7 @@ fun LookBuilderContent(
             // Top-left live status badge
             Text(
                 text = when {
-                    state.holdOriginal -> "原图"
+                    state.holdOriginal -> "ORIGINAL"
                     state.showingTemplateB -> "B · ${state.compareTemplateB?.name.orEmpty()}"
                     else -> "A · ${tpl.name}"
                 },
@@ -186,12 +186,12 @@ fun LookBuilderContent(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            GlassChip(text = "实时应用", selected = true, onClick = { vm.applyTemplateToCamera(tpl, onAppliedToCamera) }, overGpuGlass = false)
-            GlassChip(text = "保存模板", selected = false, onClick = { showSaveDialog = true }, overGpuGlass = false)
-            GlassChip(text = "烘焙 LUT", selected = false, onClick = { vm.setExportSourceLutId(null); vm.setDestination(StudioDestination.EXPORTER) }, overGpuGlass = false)
-            GlassChip(text = if (state.splitViewEnabled) "分屏已开" else "分屏视图", selected = state.splitViewEnabled, onClick = vm::toggleSplitView, overGpuGlass = false)
+            GlassChip(text = "Apply Live", selected = true, onClick = { vm.applyTemplateToCamera(tpl, onAppliedToCamera) }, overGpuGlass = false)
+            GlassChip(text = "Save Template", selected = false, onClick = { showSaveDialog = true }, overGpuGlass = false)
+            GlassChip(text = "Bake LUT", selected = false, onClick = { vm.setExportSourceLutId(null); vm.setDestination(StudioDestination.EXPORTER) }, overGpuGlass = false)
+            GlassChip(text = if (state.splitViewEnabled) "Split ON" else "Split View", selected = state.splitViewEnabled, onClick = vm::toggleSplitView, overGpuGlass = false)
             GlassChip(
-                text = if (state.compareTemplateB != null) (if (state.showingTemplateB) "显示 A" else "显示 B") else "设置 A/B",
+                text = if (state.compareTemplateB != null) (if (state.showingTemplateB) "Show A" else "Show B") else "Set A/B",
                 selected = state.showingTemplateB,
                 onClick = {
                     if (state.compareTemplateB == null) vm.setCompareTemplateB(state.templates.firstOrNull { it.id != tpl.id })
@@ -238,7 +238,7 @@ fun LookBuilderContent(
                                 }
                             }
                             GlassChip(
-                                text = "从参考图匹配色彩",
+                                text = "Colour Match from Reference Image",
                                 selected = false,
                                 onClick = { refImagePicker.launch("image/*") },
                                 overGpuGlass = false,
@@ -256,7 +256,7 @@ fun LookBuilderContent(
                                         Text("${(entry.intensity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall)
                                         IconButton(onClick = {
                                             vm.updateBuilderTemplate { it.copy(lutStack = it.lutStack.filterIndexed { i, _ -> i != idx }) }
-                                        }) { Icon(Icons.Rounded.Delete, contentDescription = "移除图层") }
+                                        }) { Icon(Icons.Rounded.Delete, contentDescription = "Remove layer") }
                                     }
                                     GlassSlider(
                                         value = entry.intensity,
@@ -268,10 +268,10 @@ fun LookBuilderContent(
                                     )
                                 }
                             }
-                            SliderRow("总 LUT 强度", tpl.lutIntensity, 0f..1f, "${(tpl.lutIntensity * 100).roundToInt()}%") { v ->
+                            SliderRow("Master LUT Intensity", tpl.lutIntensity, 0f..1f, "${(tpl.lutIntensity * 100).roundToInt()}%") { v ->
                                 vm.updateBuilderTemplate { it.copy(lutIntensity = v) }
                             }
-                            Text("工作输入色彩空间", style = MaterialTheme.typography.labelMedium)
+                            Text("Working Input Space", style = MaterialTheme.typography.labelMedium)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(ColorSpaceProfile.REC709_SRGB, ColorSpaceProfile.S_LOG3, ColorSpaceProfile.LOG_C, ColorSpaceProfile.V_LOG, ColorSpaceProfile.F_LOG, ColorSpaceProfile.ACESCCT).forEach { sp ->
                                     GlassChip(text = sp.label, selected = tpl.inputSpace == sp, onClick = { vm.updateBuilderTemplate { it.copy(inputSpace = sp) } }, overGpuGlass = false)
@@ -282,8 +282,8 @@ fun LookBuilderContent(
                     item {
                         val a = tpl.adjustments
                         BuilderCard("Tone, White Balance & Split Toning") {
-                            SliderRow("曝光", a.exposure, -2f..2f, "%+.2f EV".format(a.exposure)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(exposure = v)) } }
-                            SliderRow("对比度", a.contrast, -1f..1f, "%+.0f".format(a.contrast * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(contrast = v)) } }
+                            SliderRow("Exposure", a.exposure, -2f..2f, "%+.2f EV".format(a.exposure)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(exposure = v)) } }
+                            SliderRow("Contrast", a.contrast, -1f..1f, "%+.0f".format(a.contrast * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(contrast = v)) } }
                             SliderRow("Highlights", a.highlights, -1f..1f, "%+.0f".format(a.highlights * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(highlights = v)) } }
                             SliderRow("Shadows", a.shadows, -1f..1f, "%+.0f".format(a.shadows * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(shadows = v)) } }
                             SliderRow("Temperature", a.warmth, -1f..1f, "%+.0f".format(a.warmth * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(warmth = v)) } }
@@ -292,7 +292,7 @@ fun LookBuilderContent(
                             SliderRow("Saturation", a.saturation, -1f..1f, "%+.0f".format(a.saturation * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(saturation = v)) } }
                             SliderRow("Shadow Tint (Teal ↔ Amber)", a.shadowTint, -1f..1f, "%+.0f".format(a.shadowTint * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(shadowTint = v)) } }
                             SliderRow("Highlight Tint (Silver ↔ Gold)", a.highlightTint, -1f..1f, "%+.0f".format(a.highlightTint * 100)) { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(highlightTint = v)) } }
-                            SliderRow("哑光褪色", a.fade, 0f..1f, "${(a.fade * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(fade = v)) } }
+                            SliderRow("Matte Fade", a.fade, 0f..1f, "${(a.fade * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(adjustments = a.copy(fade = v)) } }
                             SliderRow("Skin-Tone Protection", tpl.skinToneProtect, 0f..1f, "${(tpl.skinToneProtect * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(skinToneProtect = v) } }
                         }
                     }
@@ -314,21 +314,21 @@ fun LookBuilderContent(
 
                 LookBuilderTab.QUALITY -> {
                     item {
-                        BuilderCard("照片拍摄画质") {
-                            ChipRow("照片格式", listOf("JPEG", "HEIF", "RAW_DNG", "RAW_PLUS_JPEG"), tpl.photoFormat) { v ->
+                        BuilderCard("Photo Capture Quality") {
+                            ChipRow("Photo Format", listOf("JPEG", "HEIF", "RAW_DNG", "RAW_PLUS_JPEG"), tpl.photoFormat) { v ->
                                 vm.updateBuilderTemplate { it.copy(photoFormat = v) }
                             }
                             SliderRow("JPEG / HEIF Quality", tpl.photoQuality.toFloat(), 70f..100f, "${tpl.photoQuality}%") { v ->
                                 vm.updateBuilderTemplate { it.copy(photoQuality = v.roundToInt()) }
                             }
-                            ChipRow("分辨率", listOf("FULL", "12MP", "48MP"), tpl.photoResolution) { v ->
+                            ChipRow("Resolution", listOf("FULL", "12MP", "48MP"), tpl.photoResolution) { v ->
                                 vm.updateBuilderTemplate { it.copy(photoResolution = v) }
                             }
                             SwitchRow("Live Photo", tpl.livePhoto) { v -> vm.updateBuilderTemplate { it.copy(livePhoto = v) } }
                         }
                     }
                     item {
-                        BuilderCard("视频画质、帧率与编码") {
+                        BuilderCard("Video Quality, Frame Rate & Codec") {
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 VideoResolution.entries.forEach { res ->
                                     GlassChip(text = res.label, selected = tpl.videoResolution == res, onClick = { vm.updateBuilderTemplate { it.copy(videoResolution = res) } }, overGpuGlass = false)
@@ -340,13 +340,13 @@ fun LookBuilderContent(
                             ChipRow("Codec", listOf("H264", "HEVC"), tpl.videoCodec) { v ->
                                 vm.updateBuilderTemplate { it.copy(videoCodec = v) }
                             }
-                            ChipRow("位深", listOf("8", "10"), tpl.bitDepth.toString()) { v ->
+                            ChipRow("Bit Depth", listOf("8", "10"), tpl.bitDepth.toString()) { v ->
                                 vm.updateBuilderTemplate { it.copy(bitDepth = v.toInt()) }
                             }
                             ChipRow("Bitrate", listOf("STANDARD", "HIGH", "MASTER"), tpl.videoBitratePreset) { v ->
                                 vm.updateBuilderTemplate { it.copy(videoBitratePreset = v) }
                             }
-                            ChipRow("防抖", listOf("OFF", "STANDARD", "GYRO_EIS"), tpl.stabilization) { v ->
+                            ChipRow("Stabilization", listOf("OFF", "STANDARD", "GYRO_EIS"), tpl.stabilization) { v ->
                                 vm.updateBuilderTemplate { it.copy(stabilization = v) }
                             }
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -354,7 +354,7 @@ fun LookBuilderContent(
                                     GlassChip(text = ar.label, selected = tpl.aspectRatio == ar, onClick = { vm.updateBuilderTemplate { it.copy(aspectRatio = ar) } }, overGpuGlass = false)
                                 }
                             }
-                            ChipRow("降噪", listOf("OFF", "LOW", "BALANCED", "HIGH"), tpl.noiseReduction) { v ->
+                            ChipRow("Noise Reduction", listOf("OFF", "LOW", "BALANCED", "HIGH"), tpl.noiseReduction) { v ->
                                 vm.updateBuilderTemplate { it.copy(noiseReduction = v) }
                             }
                             SliderRow("Sharpening", tpl.sharpness, 0f..1f, "${(tpl.sharpness * 100).roundToInt()}%") { v ->
@@ -367,25 +367,25 @@ fun LookBuilderContent(
                 LookBuilderTab.HDR -> {
                     item {
                         BuilderCard("HDR Capture & Tone Mapping") {
-                            ChipRow("照片 HDR", listOf("OFF", "AUTO", "ALWAYS"), tpl.hdrMode) { v ->
+                            ChipRow("Photo HDR", listOf("OFF", "AUTO", "ALWAYS"), tpl.hdrMode) { v ->
                                 vm.updateBuilderTemplate { it.copy(hdrMode = v) }
                             }
                             SwitchRow("Ultra HDR Gain Map (Android 14+)", tpl.ultraHdrGainMap) { v ->
                                 vm.updateBuilderTemplate { it.copy(ultraHdrGainMap = v) }
                             }
-                            ChipRow("视频 HDR 格式", listOf("SDR", "HLG", "HDR10"), tpl.videoHdrFormat) { v ->
+                            ChipRow("Video HDR Format", listOf("SDR", "HLG", "HDR10"), tpl.videoHdrFormat) { v ->
                                 vm.updateBuilderTemplate { it.copy(videoHdrFormat = v) }
                             }
-                            Text("HDR LUT 工作模式", style = MaterialTheme.typography.labelMedium)
+                            Text("HDR LUT Working Mode", style = MaterialTheme.typography.labelMedium)
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 HdrLutMode.entries.forEach { mode ->
                                     GlassChip(text = mode.label, selected = tpl.hdrLutMode == mode, onClick = { vm.updateBuilderTemplate { it.copy(hdrLutMode = mode) } }, overGpuGlass = false)
                                 }
                             }
-                            SliderRow("高光保护", tpl.highlightProtection, 0f..1f, "${(tpl.highlightProtection * 100).roundToInt()}%") { v ->
+                            SliderRow("Highlight Protection", tpl.highlightProtection, 0f..1f, "${(tpl.highlightProtection * 100).roundToInt()}%") { v ->
                                 vm.updateBuilderTemplate { it.copy(highlightProtection = v) }
                             }
-                            SliderRow("阴影提亮", tpl.shadowLift, 0f..1f, "${(tpl.shadowLift * 100).roundToInt()}%") { v ->
+                            SliderRow("Shadow Lift", tpl.shadowLift, 0f..1f, "${(tpl.shadowLift * 100).roundToInt()}%") { v ->
                                 vm.updateBuilderTemplate { it.copy(shadowLift = v) }
                             }
                             SliderRow("Tone-Mapping Strength", tpl.toneMappingStrength, 0f..1f, "${(tpl.toneMappingStrength * 100).roundToInt()}%") { v ->
@@ -397,7 +397,7 @@ fun LookBuilderContent(
 
                 LookBuilderTab.CINEMATIC -> {
                     item {
-                        BuilderCard("电影流程与监看") {
+                        BuilderCard("Cinema Pipeline & Monitoring") {
                             val shutterTarget = tpl.videoFps * 2
                             SwitchRow("180° Shutter-Angle Lock (1/${shutterTarget}s)", tpl.shutterAngleLock180) { v ->
                                 vm.updateBuilderTemplate { it.copy(shutterAngleLock180 = v) }
@@ -409,7 +409,7 @@ fun LookBuilderContent(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            ChipRow("视频配置", listOf("REC709", "FLAT", "LOG"), tpl.cineProfile) { v ->
+                            ChipRow("Video Profile", listOf("REC709", "FLAT", "LOG"), tpl.cineProfile) { v ->
                                 vm.updateBuilderTemplate { it.copy(cineProfile = v) }
                             }
                             SwitchRow(
@@ -418,7 +418,7 @@ fun LookBuilderContent(
                             ) { v ->
                                 vm.updateBuilderTemplate { it.copy(bakeLutIntoVideo = v) }
                             }
-                            Text("黑边参考线", style = MaterialTheme.typography.labelMedium)
+                            Text("Letterbox Guides", style = MaterialTheme.typography.labelMedium)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 LetterboxPreset.entries.forEach { lb ->
                                     GlassChip(text = lb.label, selected = tpl.letterbox == lb, onClick = { vm.updateBuilderTemplate { it.copy(letterbox = lb) } }, overGpuGlass = false)
@@ -427,8 +427,8 @@ fun LookBuilderContent(
                         }
                     }
                     item {
-                        BuilderCard("胶片模拟与镜头特性") {
-                            SliderRow("胶片颗粒", tpl.filmGrain, 0f..1f, "${(tpl.filmGrain * 100).roundToInt()}%") { v ->
+                        BuilderCard("Film Emulation & Lens Character") {
+                            SliderRow("Film Grain", tpl.filmGrain, 0f..1f, "${(tpl.filmGrain * 100).roundToInt()}%") { v ->
                                 vm.updateBuilderTemplate { it.copy(filmGrain = v) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -437,12 +437,12 @@ fun LookBuilderContent(
                                 }
                             }
                             SliderRow("Halation", tpl.halation, 0f..1f, "${(tpl.halation * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(halation = v) } }
-                            SliderRow("光晕 / 薄雾", tpl.bloom, 0f..1f, "${(tpl.bloom * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(bloom = v) } }
-                            SliderRow("画框抖动", tpl.gateWeave, 0f..1f, "${(tpl.gateWeave * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(gateWeave = v) } }
+                            SliderRow("Bloom / Mist", tpl.bloom, 0f..1f, "${(tpl.bloom * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(bloom = v) } }
+                            SliderRow("Gate Weave", tpl.gateWeave, 0f..1f, "${(tpl.gateWeave * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(gateWeave = v) } }
                             SliderRow("Vignette", tpl.vignette, 0f..1f, "${(tpl.vignette * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(vignette = v) } }
-                            SliderRow("色差", tpl.chromaticAberration, 0f..1f, "${(tpl.chromaticAberration * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(chromaticAberration = v) } }
-                            SliderRow("边缘柔化", tpl.edgeSoftness, 0f..1f, "${(tpl.edgeSoftness * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(edgeSoftness = v) } }
-                            SliderRow("人像散景", tpl.portraitBlur, 0f..1f, "${(tpl.portraitBlur * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(portraitBlur = v) } }
+                            SliderRow("Chromatic Aberration", tpl.chromaticAberration, 0f..1f, "${(tpl.chromaticAberration * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(chromaticAberration = v) } }
+                            SliderRow("Edge Softness", tpl.edgeSoftness, 0f..1f, "${(tpl.edgeSoftness * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(edgeSoftness = v) } }
+                            SliderRow("Portrait Bokeh", tpl.portraitBlur, 0f..1f, "${(tpl.portraitBlur * 100).roundToInt()}%") { v -> vm.updateBuilderTemplate { it.copy(portraitBlur = v) } }
                         }
                     }
                 }
@@ -458,14 +458,14 @@ fun LookBuilderContent(
         var scope by remember { mutableStateOf(tpl.applyScope) }
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            title = { Text("另存为模板") },
+            title = { Text("Save as Template") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("名称") }, singleLine = true)
-                    OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("分类") }, singleLine = true)
-                    OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("标签") }, singleLine = true)
-                    SwitchRow("启动相机时应用", onLaunch) { onLaunch = it }
-                    Text("设置范围", style = MaterialTheme.typography.labelMedium)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
+                    OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category") }, singleLine = true)
+                    OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags") }, singleLine = true)
+                    SwitchRow("Apply on camera launch", onLaunch) { onLaunch = it }
+                    Text("Settings Scope", style = MaterialTheme.typography.labelMedium)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         TemplateApplyScope.entries.forEach { s ->
                             GlassChip(text = s.label, selected = scope == s, onClick = { scope = s }, overGpuGlass = false)
@@ -477,9 +477,9 @@ fun LookBuilderContent(
                 TextButton(onClick = {
                     vm.saveBuilderAsTemplate(name, category, tags, onLaunch, scope)
                     showSaveDialog = false
-                }) { Text("保存") }
+                }) { Text("Save") }
             },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text("Cancel") } },
         )
     }
 }

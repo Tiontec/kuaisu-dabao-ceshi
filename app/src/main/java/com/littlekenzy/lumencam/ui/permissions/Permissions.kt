@@ -133,13 +133,13 @@ fun CameraPermissionGate(content: @Composable () -> Unit) {
         !ActivityCompat.shouldShowRequestPermissionRationale(activity, Permissions.CAMERA) && !cameraGranted
 
     RationaleScreen(
-        title = if (!cameraGranted) "澄影相机需要使用相机" else "允许保存照片",
+        title = if (!cameraGranted) "Lumen Cam needs your camera" else "Allow saving photos",
         body = if (!cameraGranted) {
             "The camera is used only to show the viewfinder and take the photos and videos you ask for. Nothing leaves your device."
         } else {
             "On this Android version, saving to your DCIM/Lumen Cam album needs storage access."
         },
-        primaryLabel = if (permanentlyDenied) "打开设置" else "允许访问",
+        primaryLabel = if (permanentlyDenied) "Open settings" else "Allow access",
         onPrimary = {
             if (permanentlyDenied) Permissions.openAppSettings(context)
             else launcher.launch(arrayOf(Permissions.CAMERA) + Permissions.WRITE_STORAGE)

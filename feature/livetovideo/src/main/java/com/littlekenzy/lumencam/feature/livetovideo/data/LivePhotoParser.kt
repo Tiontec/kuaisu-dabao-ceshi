@@ -177,7 +177,7 @@ class LivePhotoParser @Inject constructor(
                     warning = "Paired video track is unreadable; using still frame with Ken Burns.",
                 )
             }
-            return ParseLivePhotoResult.Failed(stillUri, "无法读取配对视频")
+            return ParseLivePhotoResult.Failed(stillUri, "Paired video could not be read")
         }
 
         val parsed = parseVideoFile(
@@ -255,7 +255,7 @@ class LivePhotoParser @Inject constructor(
                 }
             }
             if (videoTrack < 0 || w <= 0 || h <= 0 || durMs <= 0L) {
-                return ParseLivePhotoResult.Failed(sourceUri, "视频轨道没有可播放的帧")
+                return ParseLivePhotoResult.Failed(sourceUri, "Video track has no playable frames")
             }
 
             // Detect VFR by sampling presentation timestamp deltas on the first 24 samples
@@ -314,7 +314,7 @@ class LivePhotoParser @Inject constructor(
                 ),
             )
         } catch (t: Throwable) {
-            return ParseLivePhotoResult.Failed(sourceUri, t.message ?: "视频解析失败")
+            return ParseLivePhotoResult.Failed(sourceUri, t.message ?: "Failed to parse video")
         } finally {
             runCatching { extractor.release() }
             runCatching { retriever.release() }

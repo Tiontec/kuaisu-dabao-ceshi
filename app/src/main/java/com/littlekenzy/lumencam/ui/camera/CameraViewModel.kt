@@ -68,9 +68,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.SharingStarted
-import com.littlekenzy.lumencam.domain.model.AppSettings
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -142,10 +139,6 @@ class CameraViewModel @Inject constructor(
     val exposure: StateFlow<ExposureInfo?> = _exposure.asStateFlow()
 
     private val _events = MutableSharedFlow<CameraEvent>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    /** 设置流（公开给 UI：玻璃透明度等在主题层读取）。 */
-    val settings: StateFlow<AppSettings> = settingsRepo.settings
-        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
-
     val events: SharedFlow<CameraEvent> = _events
 
     private var controller: CameraController? = null
@@ -173,7 +166,7 @@ class CameraViewModel @Inject constructor(
                 return@launch
             }
             if (profile.lenses.isEmpty()) {
-                _state.update { it.copy(loading = false, profile = profile, session = CameraSessionState.Error("本机没有可用的相机。", false)) }
+                _state.update { it.copy(loading = false, profile = profile, session = CameraSessionState.Error("No usable camera found on this device.", false)) }
                 return@launch
             }
             val settings = settingsRepo.settings.first()
@@ -236,7 +229,6 @@ class CameraViewModel @Inject constructor(
                 val after = _state.value
                 renderer.setQuality(after.quality)
                 renderer.setGlassReflectivity(s.glassReflectivity)
-                renderer.setGlassOpacity(s.glassOpacity)
                 if (before.settings.force100xZoom != s.force100xZoom && !s.force100xZoom) {
                     val split = ZoomMath.split(after.zoom, after.caps?.zoomRange, force100x = false)
                     if (split.displayZoom != after.zoom) {
@@ -327,7 +319,7 @@ class CameraViewModel @Inject constructor(
                 }
                 if (!st.settings.lensDirtWarning || !started || st.isRecording || st.cleanShotProgress.active) return@collect
                 if (lensHazeAnalyzer.onHistogram(bins)) {
-                    _state.update { it.copy(lensDirtBanner = "镜头看起来有脏污，擦拭后画面更清晰。") }
+                    _state.update { it.copy(lensDirtBanner = "Lens looks dirty. Wipe it for a sharper photo.") }
                 }
             }
         }
@@ -422,7 +414,7 @@ class CameraViewModel @Inject constructor(
             videoResolution = st.settings.videoResolution,
             useExtensions = flags.cameraXExtensions,
             hdr = st.hdr,
-            livePhoto = st.mode == CaptureMode.PHOTO && st.settings.livePhoto,
+            livePhoto = st.mode == CaptureMode.PHOTO && st.settings.livePhoto && st.quality.livePhoto,
             jpegQuality = st.settings.jpegQuality,
         )
     }
@@ -499,7 +491,6 @@ class CameraViewModel @Inject constructor(
         viewModelScope.launch { settingsRepo.update { it.copy(lastCaptureMode = mode) } }
         _events.tryEmit(CameraEvent.LightHaptic())
         requestBind()
-        updateLivePhoto()
     }
 
     fun onLensSelected(lens: CameraLens) {
@@ -693,42 +684,6 @@ class CameraViewModel @Inject constructor(
         viewModelScope.launch { settingsRepo.update { it.copy(livePhoto = !it.livePhoto) } }
     }
 
-    /** 主界面右上角网格按钮：快捷开关取景网格线。 */
-    fun onToggleGrid() {
-        viewModelScope.launch {
-            val cur = settingsRepo.settings.first().showGrid
-            settingsRepo.update { it.copy(showGrid = !cur) }
-        }
-    }
-
-    /** 模式条右侧镜像按钮：切换前置照片镜像。 */
-    fun onToggleMirrorFront() {
-        viewModelScope.launch {
-            val cur = settingsRepo.settings.first().mirrorFrontPhotos
-            settingsRepo.update { it.copy(mirrorFrontPhotos = !cur) }
-        }
-    }
-
-    /** 功能面板「编辑」保存按钮顺序。 */
-    fun onUpdatePanelOrder(order: String) {
-        viewModelScope.launch { settingsRepo.update { it.copy(panelOrder = order) } }
-    }
-
-    /** 功能面板通用设置更新。 */
-    fun onUpdateSetting(transform: (com.littlekenzy.lumencam.domain.model.AppSettings) -> com.littlekenzy.lumencam.domain.model.AppSettings) {
-        viewModelScope.launch { settingsRepo.update(transform) }
-    }
-
-    /** 暂未加入的功能（360° 全景 / 皮肤 / 电影模式）：提示而不是静默。 */
-    fun onUnavailableFeature(name: String) {
-        _state.update { it.copy(toast = "$name 暂未加入，敬请期待") }
-    }
-
-    /** 提示展示后清空，避免重复弹出。 */
-    fun onClearToast() {
-        _state.update { if (it.toast == null) it else it.copy(toast = null) }
-    }
-
     fun onToggleSuperResZoom() {
         val next = if (_state.value.settings.superResZoomMode == SuperResZoomMode.OFF) {
             SuperResZoomMode.AUTO
@@ -823,7 +778,7 @@ class CameraViewModel @Inject constructor(
                 ),
             )
         }
-        showMessage(if (next) "视频 LUT：已烘焙" else "Video LUT: Preview only (flat/log)")
+        showMessage(if (next) "Video LUT: Baked in" else "Video LUT: Preview only (flat/log)")
     }
 
     fun onShowQuickSwitchWheel(show: Boolean) {
@@ -1070,7 +1025,7 @@ class CameraViewModel @Inject constructor(
                 }
             }
         } catch (t: Throwable) {
-            showMessage(t.message ?: "拍摄失败")
+            showMessage(t.message ?: "Capture failed")
         } finally {
             _state.update { it.copy(capturing = false, liveCapturing = false, superResProgress = SuperResProgress()) }
         }
@@ -1120,7 +1075,7 @@ class CameraViewModel @Inject constructor(
         val st = _state.value
         val (w, h) = renderer.sceneSize
         if (w == 0 || h == 0) {
-            showMessage("相机仍在启动")
+            showMessage("Camera is still starting")
             return@launch
         }
         val caps = st.caps
@@ -1174,7 +1129,7 @@ class CameraViewModel @Inject constructor(
     private suspend fun finishRecording() {
         val file = runCatching { recorder.stop() }.getOrNull()
         if (file == null) {
-            showMessage("录制内容为空")
+            showMessage("Recording was empty")
             return
         }
         runCatching { saveVideo(file, recordingStartMs) }
@@ -1215,7 +1170,7 @@ class CameraViewModel @Inject constructor(
 
     private fun updateLivePhoto() {
         val st = _state.value
-        val want = started && st.mode == CaptureMode.PHOTO && st.settings.livePhoto && !st.isRecording
+        val want = started && st.mode == CaptureMode.PHOTO && st.settings.livePhoto && st.quality.livePhoto && !st.isRecording
         if (!want) {
             if (live.isArmed.value) live.disarm()
             _state.update { it.copy(liveArmed = false) }
@@ -1234,15 +1189,10 @@ class CameraViewModel @Inject constructor(
                 if (w > 0 && h > 0) {
                     live.arm(w, h, targetFps)
                     _state.update { it.copy(liveArmed = live.isArmed.value) }
-                    if (!live.isArmed.value) {
-                        // 编码器初始化失败（部分低端机 HEVC/H264 组合问题）：明确提示，不再静默
-                        showMessage("实况初始化失败，已按普通照片拍摄")
-                    }
                     return@launch
                 }
                 delay(100)
             }
-            showMessage("实况初始化超时，已按普通照片拍摄")
         }
     }
 

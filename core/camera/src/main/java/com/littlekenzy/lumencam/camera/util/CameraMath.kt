@@ -180,9 +180,9 @@ object CameraMath {
     fun friendlyError(t: Throwable): String {
         val msg = t.message.orEmpty()
         return when {
-            msg.contains("in use", true) || msg.contains("CAMERA_IN_USE", true) -> "相机正被其他应用占用。"
-            msg.contains("disabled", true) -> "相机已被设备策略禁用。"
-            msg.contains("permission", true) -> "需要相机权限。"
+            msg.contains("in use", true) || msg.contains("CAMERA_IN_USE", true) -> "The camera is being used by another app."
+            msg.contains("disabled", true) -> "The camera is disabled by a device policy."
+            msg.contains("permission", true) -> "Camera permission is required."
             else -> "Camera error: ${msg.ifBlank { t.javaClass.simpleName }}"
         }
     }

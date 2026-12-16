@@ -16,7 +16,7 @@ uniform sampler2D uScene;     // graded viewfinder (sharp)
 uniform sampler2D uBlur;      // downsampled + blurred viewfinder
 uniform vec2 uResolution;     // surface size in px
 uniform vec4 uPreviewRect;    // left, top, width, height in px (top-left origin)
-uniform vec4 uRects[16];      // glass boxes: left, top, width, height (px)
+uniform vec4 uRects[10];      // glass boxes: left, top, width, height (px)
 uniform float uRadii[10];     // corner radius per box (px)
 uniform int uRectCount;
 uniform float uRefraction;    // 0 = flat frosted glass (low tier), 1 = full Liquid Glass v3.2
@@ -33,9 +33,6 @@ uniform float uTime;
 
 in vec2 vUv;
 out vec4 fragColor;
-// 需求2（修订）：保留 uniform 兼容 Renderer 传参；当前恒为 1.0（Surface 不再半透明）
-uniform float uBgAlpha;
-uniform float uGlassOpacity;   // 液态玻璃透明度 0..1（低=实，高=透）
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
@@ -49,7 +46,7 @@ float melt(float a, float b, float k) {
 
 float glassSdf(vec2 px) {
     float d = 1e5;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 10; i++) {
         if (i >= uRectCount) break;
         vec4 r = uRects[i];
         vec2 half_ = r.zw * 0.5;
@@ -82,23 +79,6 @@ vec2 ambientUv(vec2 px) {
     vec2 cover = uPreviewRect.zw * scale;
     vec2 local = (px - uResolution * 0.5) / cover + 0.5;
     return vec2(local.x, 1.0 - local.y);
-}
-
-// 融合 3.11.1：取景框外的黑边改为透明感——对取景背景做更大半径的 5×5 高斯多点模糊，
-// 比玻璃用的背景更糊，用户仍能看清取景框内外的边界。只在取景框外像素调用。
-vec3 ambientBlur(vec2 px) {
-    vec2 uv = clamp(ambientUv(px), 0.0, 1.0);
-    vec2 texel = 1.0 / vec2(textureSize(uBlur, 0));
-    vec3 acc = vec3(0.0);
-    float wsum = 0.0;
-    for (int i = -2; i <= 2; i++) {
-        for (int j = -2; j <= 2; j++) {
-            float w = exp(-float(i * i + j * j) / 3.0);
-            acc += texture(uBlur, clamp(uv + vec2(float(i), float(j)) * texel * 4.0, 0.0, 1.0)).rgb * w;
-            wsum += w;
-        }
-    }
-    return acc / wsum;
 }
 
 vec3 sampleSharp(vec2 px) {
@@ -148,9 +128,7 @@ void main() {
             col = mix(col, col * 0.35, over * stripe);
         }
     } else {
-        // 需求2（修订）：框外 = 5×5 高斯重度模糊的深色背景（Surface 不再半透明，
-        // 半透明窗口层会挡住整个预览——已回退；模糊+压暗保留"框内外有别"的观感）
-        col = ambientBlur(px) * uAmbientDim;
+        col = texture(uBlur, clamp(ambientUv(px), 0.0, 1.0)).rgb * uAmbientDim;
     }
 
     if (uRectCount > 0) {
@@ -159,7 +137,7 @@ void main() {
         float bestD = 1e5;
         vec2 bestCenter = vec2(0.0);
         vec2 bestHalf = vec2(22.0);
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 10; i++) {
             if (i >= uRectCount) break;
             vec4 r = uRects[i];
             vec2 half_ = r.zw * 0.5;
@@ -243,27 +221,14 @@ void main() {
                     );
                     vec3 soft = sampleBlurred(magnifiedPx + bendPx);
                     // Crystal-clear center (0.09 softness) smoothly transitioning to frosted rim (0.28).
-                    // 透明度联动：高档 → 中心更清（下限压到 0.02），低档 → 更磨砂（上限抬到 0.45）
-                    float opacityK3 = clamp(uGlassOpacity, 0.0, 1.0);
-                    float blurLo = mix(0.22, 0.02, opacityK3);
-                    float blurHi = mix(0.45, 0.20, opacityK3);
-                    float blurMix = mix(blurLo, blurHi, pow(max(edge, 1e-5), 1.3));
+                    float blurMix = mix(0.09, 0.28, pow(max(edge, 1e-5), 1.3));
                     glass = mix(sharpRgb, soft, blurMix);
 
                     // Subtle vibrancy lift (inspired by GlassCard's saturation = 1.5, calibrated for live camera).
                     float luma = luminance(glass);
                     glass = max(mix(vec3(luma), glass, 1.26), 0.0);
                 } else {
-                    // 低档位（无折射）分支：玻璃 = 模糊背景 + tint。
-                    // 透明度设置同样生效：高透明度 → 降低模糊采样权重、减轻 tint，玻璃更清透。
-                    float opacityK2 = clamp(uGlassOpacity, 0.0, 1.0);
-                    vec3 sharpC = sampleSharp(px);
-                    vec3 softC = sampleBlurred(px);
-                    // blurMix：不透明度越低（越高透），越偏向清晰采样
-                    float blurMix2 = mix(1.0, 0.35, opacityK2);
-                    vec3 g2 = mix(sharpC, softC, blurMix2);
-                    float tintAmt2 = uGlassTint.a * mix(1.55, 0.30, opacityK2);
-                    glass = mix(g2, uGlassTint.rgb, tintAmt2);
+                    glass = sampleBlurred(px);
                 }
 
                 // Top reflection (engine.ts lines 1443-1446): gentle upper-surface depth dimming.
@@ -271,9 +236,7 @@ void main() {
                 glass *= dim3(1.0 - vec3(1.0, 1.0, 0.72) * top);
 
                 // Clean translucent glass tint so icons & labels always stay razor legible over bright scenes.
-                // 透明度设置直接驱动玻璃的"实↔透"：低 → tint 重（实的深色玻璃）；高 → tint 轻（透出背后画面）
-                float opacityK = clamp(uGlassOpacity, 0.0, 1.0);
-                float tintAmt = uGlassTint.a * mix(0.92, 0.62, clamp((refl - 0.15) / 0.70, 0.0, 1.0)) * mix(1.55, 0.30, opacityK);
+                float tintAmt = uGlassTint.a * mix(0.92, 0.62, clamp((refl - 0.15) / 0.70, 0.0, 1.0));
                 glass = mix(glass, uGlassTint.rgb, tintAmt);
 
                 // Multi-band inner shading (engine.ts lines 1480-1492): subtle optical wall thickness.
@@ -332,6 +295,5 @@ void main() {
     }
 
     col = mix(col, vec3(0.0), uFlash);
-    // 需求2（修订）：Surface 回归不透明，全屏 alpha 恒为 1；框外观感由 ambientBlur 呈现。
     fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }

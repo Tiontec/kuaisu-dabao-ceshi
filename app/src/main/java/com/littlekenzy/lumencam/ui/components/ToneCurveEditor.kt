@@ -65,7 +65,7 @@ fun ToneCurveEditor(
                     overGpuGlass = overGpuGlass,
                 )
             }
-            TextButton(onClick = { change(current.with(channel, ToneCurve.DEFAULT_POINTS)) }) { Text("重置") }
+            TextButton(onClick = { change(current.with(channel, ToneCurve.DEFAULT_POINTS)) }) { Text("Reset") }
         }
         val lineColor = when (channel) {
             CurveChannel.MASTER -> style.content

@@ -129,7 +129,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_film_warm",
-            name = "胶片暖调",
+            name = "Film Warm",
             category = "Film",
             description = "Kodak Portra-inspired warm amber highlights, organic fine grain & soft matte blacks.",
             isBuiltIn = true,
@@ -146,7 +146,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_film_cool",
-            name = "胶片冷调",
+            name = "Film Cool",
             category = "Film",
             description = "Fuji Superia / Classic Chrome cool shadow cyan with crisp muted greens.",
             isBuiltIn = true,
@@ -162,7 +162,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_mono_classic",
-            name = "经典单色",
+            name = "Monochrome Classic",
             category = "B&W",
             description = "Silver-gelatin black & white with deep micro-contrast and medium film grain.",
             isBuiltIn = true,
@@ -194,7 +194,7 @@ object BuiltInTemplates {
             id = "builtin_low_key_moody",
             name = "Low-Key Moody",
             category = "Moody",
-            description = "雕塑感暗部曝光，阴影层次丰富，饱和度克制。",
+            description = "Sculptural dark exposure, rich shadow depth and restrained saturation.",
             isBuiltIn = true,
             tags = listOf("low-key", "moody", "dark", "dramatic"),
             coverSwatchStart = 0xFF161A1D, coverSwatchEnd = 0xFF4A6FA5,
@@ -206,7 +206,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_product_studio",
-            name = "产品棚拍",
+            name = "Product Studio",
             category = "Commercial",
             description = "True-colour neutral studio pipeline with crisp edge definition and 100% JPEG / RAW ready.",
             isBuiltIn = true,
@@ -222,9 +222,9 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_food_vivid",
-            name = "美食鲜艳",
+            name = "Food Vivid",
             category = "Lifestyle",
-            description = "暖白高光诱人，红绿通透，暗部细节清晰。",
+            description = "Appetising warm whites, punchy reds/greens and bright shadow detail.",
             isBuiltIn = true,
             tags = listOf("food", "vivid", "warm", "cafe"),
             coverSwatchStart = 0xFFFF6B4A, coverSwatchEnd = 0xFFF4B942,
@@ -236,7 +236,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_travel_pastel",
-            name = "旅行粉彩",
+            name = "Travel Pastel",
             category = "Travel",
             description = "Sun-drenched pastel skies, turquoise water highlights and dreamy lifted blacks.",
             isBuiltIn = true,
@@ -251,7 +251,7 @@ object BuiltInTemplates {
         LookTemplate(
             id = "builtin_log_rec709_preview",
             name = "Log Recording + Rec709 Preview",
-            category = "专业视频",
+            category = "Pro Video",
             description = "Records flat/log 10-bit HEVC while showing a Rec.709 monitoring LUT live on viewfinder.",
             isBuiltIn = true,
             tags = listOf("log", "pro", "grading", "10bit", "preview-only"),
@@ -291,7 +291,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_sports_fast_shutter",
-            name = "运动高速快门",
+            name = "Sports Fast Shutter",
             category = "Action",
             description = "High-frame-rate 60 fps action pipeline with punchy clarity and Gyro EIS.",
             isBuiltIn = true,
@@ -328,9 +328,9 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_pastel_dream",
-            name = "粉彩梦境",
+            name = "Pastel Dream",
             category = "Creative",
-            description = "空灵薄雾光晕，柔和薰衣草高光，对比度降低。",
+            description = "Ethereal mist bloom, soft lavender highlights and lowered contrast.",
             isBuiltIn = true,
             tags = listOf("pastel", "dream", "mist", "creative"),
             coverSwatchStart = 0xFFDCC9E8, coverSwatchEnd = 0xFFA2D2FF,
@@ -362,7 +362,7 @@ object BuiltInTemplates {
         ),
         LookTemplate(
             id = "builtin_documentary_neutral",
-            name = "纪实中性",
+            name = "Documentary Neutral",
             category = "Documentary",
             description = "Honest Rec.709 documentary look with 24p motion cadence and clean highlight protection.",
             isBuiltIn = true,

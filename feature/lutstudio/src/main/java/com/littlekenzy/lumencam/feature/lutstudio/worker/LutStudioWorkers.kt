@@ -100,7 +100,7 @@ class LutPackDownloadWorker @AssistedInject constructor(
             onSuccess = { file -> Result.success(workDataOf(KEY_ZIP_PATH to file.absolutePath)) },
             onFailure = { err ->
                 if (isStopped) Result.failure()
-                else Result.failure(workDataOf(KEY_ERROR to (err.message ?: "下载失败")))
+                else Result.failure(workDataOf(KEY_ERROR to (err.message ?: "Download failed")))
             },
         )
     }

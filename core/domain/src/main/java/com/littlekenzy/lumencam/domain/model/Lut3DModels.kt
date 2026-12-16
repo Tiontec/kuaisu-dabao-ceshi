@@ -13,9 +13,9 @@ enum class ColorSpaceProfile(val label: String, val shaderCode: Int, val isLog: 
     LINEAR_SRGB("Linear Rec.709", 1, false),
     LOG_C("ARRI LogC3", 2, true),
     S_LOG3("Sony S-Log3", 3, true),
-    V_LOG("松下 V-Log", 4, true),
-    F_LOG("富士 F-Log", 5, true),
-    N_LOG("尼康 N-Log", 6, true),
+    V_LOG("Panasonic V-Log", 4, true),
+    F_LOG("Fujifilm F-Log", 5, true),
+    N_LOG("Nikon N-Log", 6, true),
     CINEON("Cineon Log", 7, true),
     ACESCCT("ACEScct", 8, true),
     HLG("Rec.2020 HLG", 9, false),
@@ -30,11 +30,11 @@ enum class ColorSpaceProfile(val label: String, val shaderCode: Int, val isLog: 
 /** How a 3D LUT interacts with HDR capture / preview / export. */
 enum class HdrLutMode(val label: String, val shaderCode: Int) {
     /** Convert HDR -> SDR working range, apply LUT, then re-expand highlights smoothly. */
-    SDR_THEN_EXPAND("先在 SDR 中应用再扩展", 0),
+    SDR_THEN_EXPAND("Apply in SDR then expand", 0),
     /** Apply LUT directly in HLG working space (intended for HDR-native LUTs). */
-    HLG_WORKING_SPACE("在 HLG 工作空间中应用", 1),
+    HLG_WORKING_SPACE("Apply in HLG working space", 1),
     /** Bypass the LUT whenever HDR capture is enabled. */
-    OFF_IN_HDR("HDR 时关闭", 2);
+    OFF_IN_HDR("Off in HDR", 2);
 
     companion object {
         fun fromToken(token: String?): HdrLutMode =

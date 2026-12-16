@@ -80,7 +80,7 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             val item = observeGallery().first().firstOrNull { it.id == mediaId }
             if (item == null) {
-                _state.update { it.copy(error = "未找到照片") }
+                _state.update { it.copy(error = "Photo not found") }
                 return@launch
             }
             _state.update { it.copy(item = item) }

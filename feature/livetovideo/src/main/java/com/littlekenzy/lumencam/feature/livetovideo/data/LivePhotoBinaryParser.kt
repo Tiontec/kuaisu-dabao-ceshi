@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets
 /**
  * Pure-Kotlin binary format parser for all Live Photo / Motion Photo container formats
  * (runs both on Android and in pure JVM unit tests):
- *  1. LumenCam native Motion Photo (`x:xmptk="液态相机"` + MotionPhoto XMP + embedded MP4)
+ *  1. LumenCam native Motion Photo (`x:xmptk="Lumen Cam"` + MotionPhoto XMP + embedded MP4)
  *  2. Google Pixel / Android Motion Photo 1.0 (`Container:Directory` XMP) & MicroVideo v1 (`GCamera:MicroVideoOffset`)
  *  3. Samsung Motion Photo (`MotionPhoto_Data` trailing marker + optional XMP)
  *  4. HEIC / ISOBMFF Motion Photo (`ftyp` heic/mif1 with embedded XMP / trailing `ftyp` MP4 box)
@@ -244,7 +244,7 @@ object LivePhotoBinaryParser {
         name.substringAfterLast('/').substringBeforeLast('.').trim()
 
     private fun classifyXmpFormat(xmp: String, displayName: String): LivePhotoFormat = when {
-        xmp.contains("液态相机", ignoreCase = true) || displayName.contains("_MV.", ignoreCase = true) ->
+        xmp.contains("Lumen Cam", ignoreCase = true) || displayName.contains("_MV.", ignoreCase = true) ->
             LivePhotoFormat.LUMENCAM_NATIVE
         xmp.contains("Samsung", ignoreCase = true) || xmp.contains("MotionPhoto_Data") ->
             LivePhotoFormat.SAMSUNG_MOTION_PHOTO

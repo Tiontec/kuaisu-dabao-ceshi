@@ -109,7 +109,7 @@ class ParseLutUseCase @Inject constructor(
             } ?: run {
                 out += StagedImportCandidate(
                     id = uri.toString(), fileName = name, categoryFolder = "Imported",
-                    result = LutParseResult.Malformed(name, "无法打开文件流。"), selected = false,
+                    result = LutParseResult.Malformed(name, "Could not open file stream."), selected = false,
                 )
             }
             out
@@ -238,7 +238,7 @@ class ExportLutUseCase @Inject constructor(
 
         when (req.destination) {
             Destination.SAF_URI -> {
-                val uri = req.safUri ?: return@withContext Result.failure(IllegalArgumentException("未选择保存位置。"))
+                val uri = req.safUri ?: return@withContext Result.failure(IllegalArgumentException("No SAF destination selected."))
                 repo.storage.writeExportToUri(uri, req.lut, req.format, req.cubeSize, req.haldLevel, lookJson, thumb)
                     .map { uri.toString() }
             }

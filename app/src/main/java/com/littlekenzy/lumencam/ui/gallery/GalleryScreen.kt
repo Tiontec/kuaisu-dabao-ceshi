@@ -3,7 +3,6 @@ package com.littlekenzy.lumencam.ui.gallery
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -28,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -41,9 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,14 +67,13 @@ import com.littlekenzy.lumencam.designsystem.components.Badge
 import com.littlekenzy.lumencam.designsystem.components.GlassChip
 import com.littlekenzy.lumencam.designsystem.components.GlassIconButton
 import com.littlekenzy.lumencam.designsystem.glass.liquidGlass
-import com.littlekenzy.lumencam.designsystem.theme.ChengyingUi
 import com.littlekenzy.lumencam.designsystem.theme.LumenColors
 import com.littlekenzy.lumencam.domain.model.MediaItem
 import com.littlekenzy.lumencam.domain.model.MediaType
 import com.littlekenzy.lumencam.ui.permissions.Permissions
 
 /**
- * Built-in gallery for the "液态相机" album: adaptive grid, LIVE / RAW / video badges,
+ * Built-in gallery for the "Lumen Cam" album: adaptive grid, LIVE / RAW / video badges,
  * long-press a Live Photo to play its motion inline, select mode for share/delete.
  */
 @Composable
@@ -99,9 +93,6 @@ fun GalleryScreen(
         hasReadAccess = Permissions.allGranted(context, Permissions.READ_MEDIA)
     }
     val deleteLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        vm.importUris(uris.toList())
-    }
     LaunchedEffect(Unit) {
         vm.deleteRequests.collect { deleteLauncher.launch(IntentSenderRequest.Builder(it).build()) }
     }
@@ -117,14 +108,14 @@ fun GalleryScreen(
             )
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(5),
+            columns = GridCells.Adaptive(112.dp),
             contentPadding = PaddingValues(
-                start = 1.dp, end = 1.dp,
+                start = 2.dp, end = 2.dp,
                 top = insets.calculateTopPadding() + 68.dp,
                 bottom = insets.calculateBottomPadding() + 16.dp,
             ),
-            horizontalArrangement = Arrangement.spacedBy(1.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(state.items, key = { it.id }) { item ->
@@ -138,65 +129,46 @@ fun GalleryScreen(
             }
         }
 
-        // 澄影风格顶栏：左圆返回 / 中「相册 N 项」/ 右 选择(白) 导入(黄)
-        Box(
+        // Glass top bar
+        Row(
             Modifier
                 .fillMaxWidth()
-                .padding(top = insets.calculateTopPadding() + 6.dp, start = 12.dp, end = 12.dp),
+                .padding(top = insets.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp)
+                .liquidGlass(RoundedCornerShape(24.dp))
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GlassIconButton(
-                    Icons.AutoMirrored.Rounded.ArrowBack, "返回相机",
-                    { if (selecting) vm.clearSelection() else onBack() },
-                    overGpuGlass = false, tint = Color.White,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    if (selecting) "已选 ${selection.size} 项" else "相册 ${state.items.size} 项",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                )
+            if (selecting) {
+                GlassIconButton(Icons.Rounded.Close, "Cancel selection", vm::clearSelection, overGpuGlass = false, tint = MaterialTheme.colorScheme.onSurface)
+                Text("${selection.size} selected", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.weight(1f))
-                if (selecting) {
-                    TextButton(onClick = { vm.clearSelection() }) {
-                        Text("取消", color = Color.White)
-                    }
-                } else {
-                    TextButton(onClick = {
-                        if (state.items.isNotEmpty()) state.items.firstOrNull()?.let { vm.toggleSelection(it.id) }
-                    }) {
-                        Text("选择", color = Color.White)
-                    }
-                }
-                TextButton(onClick = { importLauncher.launch(arrayOf("image/*", "video/*")) }) {
-                    Text("导入", color = ChengyingUi.Accent, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-
-        // 选择模式底部操作栏：分享 / 生成视频 / 删除
-        if (selecting) {
-            Row(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = insets.calculateBottomPadding() + 12.dp)
-                    .liquidGlass(RoundedCornerShape(24.dp))
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                GlassIconButton(Icons.Rounded.Share, "分享所选", {
-                    shareMedia(context, state.items.filter { it.id in selection })
-                }, overGpuGlass = false, tint = Color.White)
-                GlassIconButton(Icons.Rounded.MovieCreation, "生成视频", {
+                GlassIconButton(Icons.Rounded.MovieCreation, "Make Video", {
                     val ordered = selection.mapNotNull { id -> state.items.firstOrNull { it.id == id } }
                     if (ordered.isNotEmpty()) {
                         vm.clearSelection()
                         onMakeVideo(ordered)
                     }
-                }, overGpuGlass = false, tint = Color.White)
-                GlassIconButton(Icons.Rounded.Delete, "删除所选", { confirmDelete = true }, overGpuGlass = false, tint = Color.White)
+                }, overGpuGlass = false, tint = MaterialTheme.colorScheme.onSurface)
+                GlassIconButton(Icons.Rounded.Share, "Share selected", {
+                    shareMedia(context, state.items.filter { it.id in selection })
+                }, overGpuGlass = false, tint = MaterialTheme.colorScheme.onSurface)
+                GlassIconButton(Icons.Rounded.Delete, "Delete selected", { confirmDelete = true }, overGpuGlass = false, tint = MaterialTheme.colorScheme.onSurface)
+            } else {
+                GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back to camera", onBack, overGpuGlass = false, tint = MaterialTheme.colorScheme.onSurface)
+                Column(Modifier.weight(1f)) {
+                    Text("Lumen Cam", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text("${state.items.size} items · long-press Live to play", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (state.items.isNotEmpty()) {
+                    GlassChip(
+                        text = "Select",
+                        selected = false,
+                        onClick = { state.items.firstOrNull()?.let { vm.toggleSelection(it.id) } },
+                        overGpuGlass = false,
+                    )
+                }
+                GlassChip(text = "Make Video", selected = true, onClick = onOpenLiveToVideo, overGpuGlass = false)
             }
         }
     }
@@ -204,10 +176,10 @@ fun GalleryScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除所选 ${selection.size} 项？") },
-            text = { Text("RAW 和实况照片的配套文件也会一并删除。") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteSelected() }) { Text("删除") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+            title = { Text("Delete ${selection.size} items?") },
+            text = { Text("RAW and Live Photo companions are deleted too.") },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteSelected() }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 }
@@ -233,11 +205,11 @@ private fun GalleryCell(
             .background(Color(0xFF1A1C20))
             .semantics {
                 contentDescription = buildString {
-                    append(if (item.type == MediaType.VIDEO) "视频" else "照片")
-                    if (item.isLive) append("，实况")
-                    if (item.isRaw) append("，RAW")
+                    append(if (item.type == MediaType.VIDEO) "Video" else "Photo")
+                    if (item.isLive) append(", Live Photo")
+                    if (item.isRaw) append(", RAW")
                 }
-                stateDescription = if (selected) "已选" else ""
+                stateDescription = if (selected) "Selected" else ""
             }
             .pointerInput(item.id) {
                 val holdSlop = 24.dp.toPx()
@@ -310,24 +282,17 @@ private fun GalleryCell(
                 .fillMaxSize()
                 .background(Brush.verticalGradient(0.65f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.45f))),
         )
-        // 实况角标：左上同心圆图标（图9）
-        if (item.isLive) {
-            Icon(
-                Icons.Rounded.Adjust,
-                contentDescription = "实况",
-                tint = if (playingLive) ChengyingUi.Accent else Color.White.copy(alpha = 0.9f),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(4.dp)
-                    .size(14.dp)
-                    .background(Color.Black.copy(alpha = 0.25f), CircleShape)
-                    .padding(1.dp),
-            )
-        }
         Row(
             Modifier.align(Alignment.BottomStart).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (item.isLive) {
+                Badge(
+                    "LIVE",
+                    color = if (playingLive) LumenColors.Gold else Color.Black.copy(alpha = 0.55f),
+                    textColor = if (playingLive) Color.Black else Color.White,
+                )
+            }
             if (item.isRaw) Badge("RAW", color = LumenColors.Gold.copy(alpha = 0.85f), textColor = Color.Black)
         }
         if (item.type == MediaType.VIDEO) {
@@ -340,7 +305,7 @@ private fun GalleryCell(
             Icon(
                 Icons.Rounded.CheckCircle,
                 null,
-                tint = if (selected) ChengyingUi.Accent else Color.White.copy(alpha = 0.5f),
+                tint = if (selected) LumenColors.Gold else Color.White.copy(alpha = 0.5f),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(6.dp)
@@ -355,13 +320,13 @@ private fun GalleryCell(
 private fun EmptyGallery(showPermissionHint: Boolean, onGrant: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(Icons.Rounded.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
-        Text("还没有照片", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text("No photos yet", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Text(
-            "你用澄影相机拍的照片都会显示在这里。",
+            "Everything you shoot with Lumen Cam appears here.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (showPermissionHint) {
-            TextButton(onClick = onGrant) { Text("显示之前安装版本的照片") }
+            TextButton(onClick = onGrant) { Text("Show photos from earlier installs") }
         }
     }
 }

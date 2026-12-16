@@ -173,10 +173,10 @@ fun LutStudioScreen(
                                     .size(40.dp)
                                     .liquidGlass(CircleShape),
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = Color.White)
+                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
                             }
                             Column(Modifier.weight(1f)) {
-                                Text("LUT 创意工房", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                Text("LUT Studio", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
                                 Text(
                                     "${state.templates.size} templates · ${state.luts.size} imported LUTs · ${state.tier.name} GPU",
                                     style = MaterialTheme.typography.bodySmall,
@@ -184,7 +184,7 @@ fun LutStudioScreen(
                                 )
                             }
                             GlassChip(
-                                text = "导入",
+                                text = "Import",
                                 selected = false,
                                 onClick = { pickFilesLauncher.launch(arrayOf("*/*")) },
                                 overGpuGlass = false,
@@ -317,9 +317,9 @@ private fun LibraryHomeContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text("${state.bulkSelectedLutIds.size} selected", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    GlassChip(text = "移到胶片", selected = false, onClick = { vm.bulkMoveToFolder("Film") }, overGpuGlass = false)
-                    GlassChip(text = "删除", selected = true, onClick = { vm.bulkDeleteSelected() }, overGpuGlass = false)
-                    TextButton(onClick = { vm.clearBulkSelect() }) { Text("完成") }
+                    GlassChip(text = "Move to Film", selected = false, onClick = { vm.bulkMoveToFolder("Film") }, overGpuGlass = false)
+                    GlassChip(text = "Delete", selected = true, onClick = { vm.bulkDeleteSelected() }, overGpuGlass = false)
+                    TextButton(onClick = { vm.clearBulkSelect() }) { Text("Done") }
                 }
             }
         }
@@ -357,7 +357,7 @@ private fun LibraryHomeContent(
                     LibrarySort.entries.forEach { sort ->
                         GlassChip(text = sort.label, selected = state.sortMode == sort, onClick = { vm.setSortMode(sort) }, overGpuGlass = false)
                     }
-                    GlassChip(text = "存储", selected = showStorageCard, onClick = { showStorageCard = !showStorageCard; vm.refreshStorageStats() }, overGpuGlass = false)
+                    GlassChip(text = "Storage", selected = showStorageCard, onClick = { showStorageCard = !showStorageCard; vm.refreshStorageStats() }, overGpuGlass = false)
                 }
             }
         }
@@ -384,9 +384,9 @@ private fun LibraryHomeContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassChip(text = "清除缓存", selected = false, onClick = vm::clearCommunityCache, overGpuGlass = false)
+                        GlassChip(text = "Clear cache", selected = false, onClick = vm::clearCommunityCache, overGpuGlass = false)
                         GlassChip(text = "Delete unused 90d", selected = false, onClick = vm::deleteUnused90Days, overGpuGlass = false)
-                        GlassChip(text = "备份模板", selected = false, onClick = vm::backupAllTemplatesToShare, overGpuGlass = false)
+                        GlassChip(text = "Backup templates", selected = false, onClick = vm::backupAllTemplatesToShare, overGpuGlass = false)
                     }
                 }
             }
@@ -395,7 +395,7 @@ private fun LibraryHomeContent(
         // Most Used Shelf (Section 7)
         if (state.mostUsedTemplates.isNotEmpty()) {
             item {
-                Text("常用", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Most Used", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(state.mostUsedTemplates, key = { "mu_${it.id}" }) { tpl ->
@@ -417,7 +417,7 @@ private fun LibraryHomeContent(
                 TextButton(onClick = onPickFiles) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("导入 LUT")
+                    Text("Import LUT")
                 }
             }
             if (folders.size > 1) {
@@ -441,15 +441,15 @@ private fun LibraryHomeContent(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("还没有导入的 LUT", style = MaterialTheme.typography.titleSmall)
+                    Text("No imported LUTs yet", style = MaterialTheme.typography.titleSmall)
                     Text(
                         "Import .cube, .3dl, HALD .png, strip .png, .look, .csp, .lmlut or .zip packs — or browse Community packs from GitHub.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassChip(text = "浏览文件", selected = true, onClick = onPickFiles, overGpuGlass = false)
-                        GlassChip(text = "社区合集", selected = false, onClick = { vm.setDestination(StudioDestination.COMMUNITY) }, overGpuGlass = false)
+                        GlassChip(text = "Browse Files", selected = true, onClick = onPickFiles, overGpuGlass = false)
+                        GlassChip(text = "Community Packs", selected = false, onClick = { vm.setDestination(StudioDestination.COMMUNITY) }, overGpuGlass = false)
                     }
                 }
             }
@@ -488,7 +488,7 @@ private fun LibraryHomeContent(
                             Text("${item.size}³", style = MaterialTheme.typography.labelMedium)
                         }
                         if (isSelected) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = "已选", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -502,17 +502,17 @@ private fun LibraryHomeContent(
                         )
                     }
                     IconButton(onClick = { vm.addLutToBuilderStack(item) }) {
-                        Icon(Icons.Rounded.Add, contentDescription = "在风格构建器中叠加")
+                        Icon(Icons.Rounded.Add, contentDescription = "Stack in Look Builder")
                     }
                     IconButton(onClick = { vm.toggleLutFavourite(item) }) {
                         Icon(
                             if (item.isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = "收藏",
+                            contentDescription = "Favourite",
                             tint = if (item.isFavourite) Color(0xFFFF4D6D) else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { vm.openDetails(item) }) {
-                        Icon(Icons.Rounded.Info, contentDescription = "详情")
+                        Icon(Icons.Rounded.Info, contentDescription = "Details")
                     }
                 }
             }
@@ -526,7 +526,7 @@ private fun LibraryHomeContent(
                 TextButton(onClick = { vm.setDestination(StudioDestination.BUILDER) }) {
                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("新建风格")
+                    Text("New Look")
                 }
             }
         }
@@ -573,7 +573,7 @@ private fun TemplateShelfCard(
             ) {
                 Icon(
                     Icons.Rounded.PushPin,
-                    contentDescription = "置顶",
+                    contentDescription = "Pin",
                     tint = if (tpl.isPinned) Color(0xFFFFD166) else Color.White.copy(alpha = 0.7f),
                     modifier = Modifier.size(16.dp),
                 )
@@ -593,7 +593,7 @@ private fun TemplateShelfCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text(tpl.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                "编辑",
+                "Edit",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onEdit),
@@ -640,7 +640,7 @@ private fun TemplateRowCard(
                 Text(tpl.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (tpl.applyOnLaunch) {
                     Text(
-                        "启动",
+                        "LAUNCH",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -658,7 +658,7 @@ private fun TemplateRowCard(
         IconButton(onClick = onPin, modifier = Modifier.size(34.dp)) {
             Icon(
                 Icons.Rounded.PushPin,
-                contentDescription = "置顶到常用",
+                contentDescription = "Pin to Most Used",
                 tint = if (tpl.isPinned) Color(0xFFFFD166) else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
@@ -666,21 +666,21 @@ private fun TemplateRowCard(
         IconButton(onClick = onFav, modifier = Modifier.size(34.dp)) {
             Icon(
                 if (tpl.isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                contentDescription = "收藏",
+                contentDescription = "Favourite",
                 tint = if (tpl.isFavourite) Color(0xFFFF4D6D) else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
         IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-            Icon(Icons.Rounded.Edit, contentDescription = "在风格构建器中编辑", modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Edit, contentDescription = "Edit in Look Builder", modifier = Modifier.size(18.dp))
         }
         if (tpl.isBuiltIn) {
             IconButton(onClick = onDuplicate, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "复制", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate", modifier = Modifier.size(18.dp))
             }
         } else {
             IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Rounded.Delete, contentDescription = "删除", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Delete, contentDescription = "Delete", modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -702,11 +702,11 @@ private fun LutDetailsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("LUT 详情") },
+        title = { Text("LUT Details") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("标题") }, singleLine = true)
-                OutlinedTextField(value = folder, onValueChange = { folder = it }, label = { Text("文件夹") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true)
+                OutlinedTextField(value = folder, onValueChange = { folder = it }, label = { Text("Folder") }, singleLine = true)
                 OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags (comma separated)") }, singleLine = true)
                 Text(
                     "Format: ${item.format.displayName} (${item.size}³)\n" +
@@ -715,7 +715,7 @@ private fun LutDetailsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("输入色彩空间", style = MaterialTheme.typography.labelMedium)
+                Text("Input Colour Space", style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(
                         ColorSpaceProfile.REC709_SRGB,
@@ -745,13 +745,13 @@ private fun LutDetailsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(title, folder, tags, space, colour) }) { Text("保存") }
+            TextButton(onClick = { onSave(title, folder, tags, space, colour) }) { Text("Save") }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onExport) { Text("导出") }
-                TextButton(onClick = onDelete) { Text("删除", color = MaterialTheme.colorScheme.error) }
-                TextButton(onClick = onDismiss) { Text("关闭") }
+                TextButton(onClick = onExport) { Text("Export") }
+                TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onDismiss) { Text("Close") }
             }
         },
     )

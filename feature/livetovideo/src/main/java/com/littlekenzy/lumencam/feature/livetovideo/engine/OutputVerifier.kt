@@ -32,7 +32,7 @@ object OutputVerifier {
     ): VerificationReport {
         val issues = ArrayList<String>()
         if (!mp4File.isFile || mp4File.length() < 1024L) {
-            return VerificationReport(false, 0L, 0, 0, null, false, listOf("输出文件缺失或为空"))
+            return VerificationReport(false, 0L, 0, 0, null, false, listOf("Output file is missing or empty"))
         }
 
         var actualDurMs = 0L
@@ -63,7 +63,7 @@ object OutputVerifier {
                 issues += "No video track present in output MP4"
             } else {
                 extractor.selectTrack(videoTrack)
-                if (extractor.sampleTime < 0L) issues += "视频轨道没有任何采样"
+                if (extractor.sampleTime < 0L) issues += "Video track contains zero samples"
             }
         } catch (t: Throwable) {
             issues += "Output MP4 is unreadable: ${t.message}"

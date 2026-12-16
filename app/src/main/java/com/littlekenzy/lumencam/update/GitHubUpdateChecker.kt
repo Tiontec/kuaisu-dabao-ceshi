@@ -170,7 +170,7 @@ class GitHubUpdateChecker @Inject constructor(
                 }
                 .filter { it.isNotEmpty() }
             return lines.joinToString("\n").ifBlank {
-                "液态相机的最新版本已发布。"
+                "Versi terbaru Lumen Cam sudah tersedia."
             }
         }
     }

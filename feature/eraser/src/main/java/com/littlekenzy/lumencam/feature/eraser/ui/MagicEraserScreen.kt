@@ -146,8 +146,8 @@ fun MagicEraserScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "返回", onBack, size = 40.dp, overGpuGlass = false)
-                Text("魔法橡皮擦", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.SemiBold)
+                GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, size = 40.dp, overGpuGlass = false)
+                Text("Magic Eraser", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 GlassIconButton(
                     Icons.AutoMirrored.Rounded.Undo, "Undo",
@@ -160,7 +160,7 @@ fun MagicEraserScreen(
                     size = 38.dp, overGpuGlass = false, enabled = state.canRedo && !state.processing,
                 )
                 GlassIconButton(
-                    Icons.Rounded.Compare, "前后对比滑块",
+                    Icons.Rounded.Compare, "Before and after slider",
                     onClick = vm::toggleCompareSlider,
                     size = 38.dp, overGpuGlass = false, active = state.compareSliderEnabled,
                 )
@@ -171,7 +171,7 @@ fun MagicEraserScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = LumenColors.Gold, contentColor = Color.Black),
                 ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.Black)
-                    else Text("保存", fontWeight = FontWeight.Bold)
+                    else Text("Save", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -209,7 +209,7 @@ fun MagicEraserScreen(
                     }
                     if (dlState !is ModelDownloadState.Downloading) {
                         GlassChip("Download", true, vm::downloadRecommendedInpaintModel, overGpuGlass = false)
-                        TextButton(onClick = vm::dismissModelBanner) { Text("稍后", color = Color.White.copy(0.7f)) }
+                        TextButton(onClick = vm::dismissModelBanner) { Text("Later", color = Color.White.copy(0.7f)) }
                     }
                 }
             }
@@ -322,7 +322,7 @@ fun MagicEraserScreen(
 
                         Image(
                             bitmap = currentImg,
-                            contentDescription = "照片画布",
+                            contentDescription = "Photo canvas",
                             contentScale = ContentScale.FillBounds,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -428,7 +428,7 @@ fun MagicEraserScreen(
                                 .liquidGlass(CircleShape, overGpuGlass = false)
                                 .padding(horizontal = 14.dp, vertical = 6.dp),
                         ) {
-                            Text("原图", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text("ORIGINAL", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         }
                     }
 
@@ -506,17 +506,17 @@ fun MagicEraserScreen(
                                 Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                GlassChip("移除背景人物", false, vm::removeAllBackgroundPeople, overGpuGlass = false)
-                                GlassChip("移除灰尘斑点", false, vm::removeAllDustSpots, overGpuGlass = false)
+                                GlassChip("Remove background people", false, vm::removeAllBackgroundPeople, overGpuGlass = false)
+                                GlassChip("Remove dust spots", false, vm::removeAllDustSpots, overGpuGlass = false)
                                 if (state.hasMask) {
-                                    GlassChip("擦除所选", true, {
+                                    GlassChip("Erase selected", true, {
                                         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                                         vm.applyErase()
                                     }, overGpuGlass = false)
-                                    GlassChip("清除", false, vm::clearMask, overGpuGlass = false)
+                                    GlassChip("Clear", false, vm::clearMask, overGpuGlass = false)
                                 }
                                 if (state.canTryAgain) {
-                                    GlassChip("重试", false, vm::tryAgainVariation, overGpuGlass = false)
+                                    GlassChip("Try again", false, vm::tryAgainVariation, overGpuGlass = false)
                                 }
                             }
                             Text(
@@ -529,21 +529,21 @@ fun MagicEraserScreen(
                         EraserTool.OBJECTS -> {
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (state.budget?.allowPromptableSegmentation == true) {
-                                    GlassChip("点选", state.tapSelectMode, { vm.setTapSelectMode(!state.tapSelectMode) }, overGpuGlass = false)
+                                    GlassChip("Tap select", state.tapSelectMode, { vm.setTapSelectMode(!state.tapSelectMode) }, overGpuGlass = false)
                                 }
-                                GlassChip("蒙版橡皮", state.brushEraseMode, { vm.setBrushEraseMode(!state.brushEraseMode) }, overGpuGlass = false)
-                                GlassChip("边缘吸附", state.edgeSnapping, { vm.setEdgeSnapping(!state.edgeSnapping) }, overGpuGlass = false)
+                                GlassChip("Mask eraser", state.brushEraseMode, { vm.setBrushEraseMode(!state.brushEraseMode) }, overGpuGlass = false)
+                                GlassChip("Edge snap", state.edgeSnapping, { vm.setEdgeSnapping(!state.edgeSnapping) }, overGpuGlass = false)
                                 if (state.hasMask) {
                                     GlassChip("Erase", true, { vm.applyErase() }, overGpuGlass = false)
-                                    GlassChip("清除", false, vm::clearMask, overGpuGlass = false)
+                                    GlassChip("Clear", false, vm::clearMask, overGpuGlass = false)
                                 }
                                 if (state.canTryAgain) {
-                                    GlassChip("重试", false, vm::tryAgainVariation, overGpuGlass = false)
+                                    GlassChip("Try again", false, vm::tryAgainVariation, overGpuGlass = false)
                                 }
                             }
                             if (!state.tapSelectMode) {
                                 LabeledSlider(
-                                    "画笔大小", state.brushSizeFraction, vm::setBrushSize,
+                                    "Brush size", state.brushSizeFraction, vm::setBrushSize,
                                     "${(state.brushSizeFraction * 100).roundToInt()}%", range = 0.012f..0.14f,
                                 )
                                 LabeledSlider(
@@ -555,10 +555,10 @@ fun MagicEraserScreen(
 
                         EraserTool.WIRES -> {
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                GlassChip("移除所有电线", true, vm::removeAllWires, overGpuGlass = false)
+                                GlassChip("Remove all wires", true, vm::removeAllWires, overGpuGlass = false)
                                 if (state.hasMask) {
-                                    GlassChip("擦除所画电线", true, { vm.applyErase(thinWireMode = true, description = "移除电线") }, overGpuGlass = false)
-                                    GlassChip("清除", false, vm::clearMask, overGpuGlass = false)
+                                    GlassChip("Erase drawn wire", true, { vm.applyErase(thinWireMode = true, description = "Remove wire") }, overGpuGlass = false)
+                                    GlassChip("Clear", false, vm::clearMask, overGpuGlass = false)
                                 }
                             }
                             Text("Draw along any missed cable — thin-structure fill preserves sky gradients.", color = Color.White.copy(0.7f), style = MaterialTheme.typography.bodySmall)
@@ -566,21 +566,21 @@ fun MagicEraserScreen(
 
                         EraserTool.REFLECTION -> {
                             LabeledSlider(
-                                "反光消减", state.reflectionStrength, vm::setReflectionStrength,
+                                "Reflection reduction", state.reflectionStrength, vm::setReflectionStrength,
                                 "${(state.reflectionStrength * 100).roundToInt()}%", range = 0f..1f,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                GlassChip("应用反光修复", true, vm::applyReflectionRemoval, overGpuGlass = false)
-                                GlassChip("手动蒙版", false, { vm.selectTool(EraserTool.OBJECTS) }, overGpuGlass = false)
+                                GlassChip("Apply reflection fix", true, vm::applyReflectionRemoval, overGpuGlass = false)
+                                GlassChip("Manual mask", false, { vm.selectTool(EraserTool.OBJECTS) }, overGpuGlass = false)
                             }
                         }
 
                         EraserTool.LENS_FIX -> {
                             LabeledSlider(
-                                "修复雾霾与光晕", state.hazeStrength, vm::setHazeStrength,
+                                "Fix haze & glow", state.hazeStrength, vm::setHazeStrength,
                                 "${(state.hazeStrength * 100).roundToInt()}%", range = 0f..1f,
                             )
-                            GlassChip("应用镜头修复", true, vm::applyLensFix, overGpuGlass = false)
+                            GlassChip("Apply Lens Fix", true, vm::applyLensFix, overGpuGlass = false)
                         }
 
                         EraserTool.EXPAND -> {
@@ -604,7 +604,7 @@ fun MagicEraserScreen(
                                     onReset = { vm.setStraightenAngle(0f) },
                                 )
                                 if (abs(state.straightenAngleDeg) > 0.3f) {
-                                    GlassChip("填充边缘", true, vm::applyStraightenSmartFill, overGpuGlass = false)
+                                    GlassChip("Fill edges", true, vm::applyStraightenSmartFill, overGpuGlass = false)
                                 }
                             }
                         }
@@ -616,7 +616,7 @@ fun MagicEraserScreen(
                                 GlassChip("Rotate −5°", false, { vm.updateMoveTransform(0f, 0f, rotDeltaDeg = -5f) }, overGpuGlass = false)
                                 GlassChip("Rotate +5°", false, { vm.updateMoveTransform(0f, 0f, rotDeltaDeg = 5f) }, overGpuGlass = false)
                                 if (state.hasMask) {
-                                    GlassChip("放置并填充", true, vm::applyMoveSubject, overGpuGlass = false)
+                                    GlassChip("Place & Fill", true, vm::applyMoveSubject, overGpuGlass = false)
                                 }
                             }
                             Text(
@@ -650,7 +650,7 @@ fun MagicEraserScreen(
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         vm.selectTool(EraserTool.entries[idx])
                     },
-                    contentDescriptionPrefix = "橡皮工具",
+                    contentDescriptionPrefix = "Eraser tool",
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
@@ -660,7 +660,7 @@ fun MagicEraserScreen(
     if (showExportDialog) {
         AlertDialog(
             onDismissRequest = { showExportDialog = false },
-            title = { Text("保存魔法橡皮擦照片") },
+            title = { Text("Save Magic Eraser Photo") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Original photo is preserved by default (non-destructive copy with XMP edit metadata).", style = MaterialTheme.typography.bodySmall)
@@ -679,17 +679,17 @@ fun MagicEraserScreen(
             },
             confirmButton = {
                 Button(onClick = { showExportDialog = false; vm.saveCopy(replaceOriginal = false) }) {
-                    Text("保存副本")
+                    Text("Save Copy")
                 }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (state.sourceUri?.startsWith("content://") == true) {
                         TextButton(onClick = { showExportDialog = false; vm.saveCopy(replaceOriginal = true) }) {
-                            Text("替换原图")
+                            Text("Replace Original")
                         }
                     }
-                    TextButton(onClick = { showExportDialog = false }) { Text("取消") }
+                    TextButton(onClick = { showExportDialog = false }) { Text("Cancel") }
                 }
             },
         )

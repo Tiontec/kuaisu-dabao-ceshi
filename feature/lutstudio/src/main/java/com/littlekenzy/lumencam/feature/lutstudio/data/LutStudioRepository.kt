@@ -129,7 +129,7 @@ class LutStudioRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val entity = LutEntity(
             id = id,
-            title = lut.title.ifBlank { "未命名 LUT" },
+            title = lut.title.ifBlank { "Untitled LUT" },
             filePath = cubeFile.absolutePath,
             thumbnailPath = thumbFile?.absolutePath,
             format = lut.format.name,
@@ -192,7 +192,7 @@ class LutStudioRepository @Inject constructor(
     ) = withContext(Dispatchers.IO) {
         lutDao.updateMetadata(
             id = lutId,
-            title = title.trim().ifBlank { "未命名 LUT" },
+            title = title.trim().ifBlank { "Untitled LUT" },
             folder = folder.trim().ifBlank { "Imported" },
             tagsCsv = tags.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(","),
             inputSpace = inputSpace.name,

@@ -124,10 +124,6 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val lutBakeIntoVideo = booleanPreferencesKey("lut_bake_video")
         val activeLutStudioTemplateId = stringPreferencesKey("lut_active_tpl_id")
         val activeLutStudioName = stringPreferencesKey("lut_active_name")
-        val panelOrder = stringPreferencesKey("panel_order")
-        val splashWave = booleanPreferencesKey("splash_wave")
-        val waveMode = stringPreferencesKey("wave_mode")
-        val glassOpacity = floatPreferencesKey("glass_opacity")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -231,10 +227,6 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             lutBakeIntoVideo = p[Keys.lutBakeIntoVideo] ?: d.lutBakeIntoVideo,
             activeLutStudioTemplateId = p[Keys.activeLutStudioTemplateId] ?: d.activeLutStudioTemplateId,
             activeLutStudioName = p[Keys.activeLutStudioName] ?: d.activeLutStudioName,
-            panelOrder = p[Keys.panelOrder] ?: d.panelOrder,
-            splashWave = p[Keys.splashWave] ?: d.splashWave,
-            waveMode = p[Keys.waveMode] ?: d.waveMode,
-            glassOpacity = (p[Keys.glassOpacity] ?: d.glassOpacity).coerceIn(0f, 1f),
         )
     }
 
@@ -326,10 +318,6 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         p[Keys.lutBakeIntoVideo] = n.lutBakeIntoVideo
         p[Keys.activeLutStudioTemplateId] = n.activeLutStudioTemplateId
         p[Keys.activeLutStudioName] = n.activeLutStudioName
-        p[Keys.panelOrder] = n.panelOrder
-        p[Keys.splashWave] = n.splashWave
-        p[Keys.waveMode] = n.waveMode
-        p[Keys.glassOpacity] = n.glassOpacity
     }
 
     private fun readMirrorBackup(): AppSettings? {

@@ -129,11 +129,11 @@ fun MediaViewerScreen(
                         .padding(top = insets.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "返回", onBack, overGpuGlass = false)
+                    GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, overGpuGlass = false)
                     Spacer(Modifier.weight(1f))
                     if (current.isLive) {
                         Badge(
-                            text = if (playingLive) "实况" else "LIVE · hold to play",
+                            text = if (playingLive) "LIVE" else "LIVE · hold to play",
                             modifier = Modifier.padding(end = 6.dp),
                             color = if (playingLive) LumenColors.Gold else Color.Black.copy(alpha = 0.55f),
                             textColor = if (playingLive) Color.Black else Color.White,
@@ -150,36 +150,36 @@ fun MediaViewerScreen(
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    GlassIconButton(Icons.Rounded.Share, "分享", { shareMedia(context, listOf(current)) }, overGpuGlass = false)
+                    GlassIconButton(Icons.Rounded.Share, "Share", { shareMedia(context, listOf(current)) }, overGpuGlass = false)
                     if (current.type == MediaType.PHOTO && !current.mimeType.contains("dng")) {
                         GlassIconButton(Icons.Rounded.AutoFixHigh, "Erase", { onErase(current) }, overGpuGlass = false)
-                        GlassIconButton(Icons.Rounded.Edit, "编辑", { onEdit(current) }, overGpuGlass = false)
+                        GlassIconButton(Icons.Rounded.Edit, "Edit", { onEdit(current) }, overGpuGlass = false)
                     }
                     if (current.isLive || (current.type == MediaType.VIDEO && current.durationMs in 1L..15_000L)) {
                         Box {
-                            GlassIconButton(Icons.Rounded.MovieCreation, "导出为视频", { showVideoMenu = true }, overGpuGlass = false)
+                            GlassIconButton(Icons.Rounded.MovieCreation, "Export as Video", { showVideoMenu = true }, overGpuGlass = false)
                             DropdownMenu(expanded = showVideoMenu, onDismissRequest = { showVideoMenu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("导出为视频（编辑器）") },
+                                    text = { Text("Export as Video (Editor)") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, null) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("快速循环 3 秒") },
+                                    text = { Text("Quick 3 s loop") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 3.0) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("快速循环 5 秒") },
+                                    text = { Text("Quick 5 s loop") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 5.0) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("快速循环 10 秒") },
+                                    text = { Text("Quick 10 s loop") },
                                     onClick = { showVideoMenu = false; onExportAsVideo(current, 10.0) },
                                 )
                             }
                         }
                     }
-                    GlassIconButton(Icons.Rounded.Info, "详情", { showInfo = true }, overGpuGlass = false)
-                    GlassIconButton(Icons.Rounded.Delete, "删除", { confirmDelete = true }, overGpuGlass = false)
+                    GlassIconButton(Icons.Rounded.Info, "Details", { showInfo = true }, overGpuGlass = false)
+                    GlassIconButton(Icons.Rounded.Delete, "Delete", { confirmDelete = true }, overGpuGlass = false)
                 }
             }
         }
@@ -189,8 +189,8 @@ fun MediaViewerScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete this ${if (current.type == MediaType.VIDEO) "video" else "photo"}?") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete(listOf(current)) }) { Text("删除") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete(listOf(current)) }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
     if (showInfo && current != null) {
@@ -201,10 +201,10 @@ fun MediaViewerScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(DateFormat.getDateTimeInstance().format(Date(current.dateTakenMs)))
                     if (current.width > 0) Text("${current.width} × ${current.height}")
-                    Text("%.1f MB · %s".format(current.sizeBytes / 1_048_576f, current.mimeType))  // MIME 类型标识保留
-                    if (current.type == MediaType.VIDEO) Text("时长 ${formatDuration(current.durationMs)}")
-                    if (current.rawCompanionUri != null) Text("已保存 RAW（DNG）配套文件")
-                    if (current.isLive) Text("动态照片（内嵌视频）")
+                    Text("%.1f MB · %s".format(current.sizeBytes / 1_048_576f, current.mimeType))
+                    if (current.type == MediaType.VIDEO) Text("Duration ${formatDuration(current.durationMs)}")
+                    if (current.rawCompanionUri != null) Text("RAW (DNG) companion saved")
+                    if (current.isLive) Text("Motion Photo (embedded video)")
                 }
             },
             confirmButton = { TextButton(onClick = { showInfo = false }) { Text("OK") } },
@@ -331,7 +331,7 @@ private fun ZoomablePhoto(
         }
         if (item.mimeType.contains("dng")) {
             Text(
-                "RAW 预览（内嵌渲染因设备而异）",
+                "RAW preview (embedded rendering may vary by device)",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),

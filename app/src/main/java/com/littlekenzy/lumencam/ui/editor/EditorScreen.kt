@@ -97,10 +97,10 @@ fun EditorScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "返回", onBack, overGpuGlass = false)
-                Text("编辑", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, overGpuGlass = false)
+                Text("Edit", style = MaterialTheme.typography.titleLarge, color = Color.White)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = vm::resetAll) { Text("重置") }
+                TextButton(onClick = vm::resetAll) { Text("Reset") }
                 Box {
                     TextButton(onClick = { qualityMenu = true }) { Text(state.exportQuality.label) }
                     DropdownMenu(expanded = qualityMenu, onDismissRequest = { qualityMenu = false }) {
@@ -114,7 +114,7 @@ fun EditorScreen(
                 }
                 Button(onClick = vm::export, enabled = !state.exporting && state.item != null) {
                     if (state.exporting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.Black)
-                    else Text("保存")
+                    else Text("Save")
                 }
             }
 
@@ -139,7 +139,7 @@ fun EditorScreen(
                         constraints.maxHeight * imgAspect to constraints.maxHeight.toFloat()
                     }
                     Box(Modifier.size(with(density) { w.toDp() }, with(density) { h.toDp() })) {
-                        Image(bmp, contentDescription = "编辑后的照片预览", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                        Image(bmp, contentDescription = "Edited photo preview", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                         if (state.tab == EditorTab.CROP) {
                             CropOverlay(
                                 crop = state.crop,
@@ -178,11 +178,11 @@ fun EditorScreen(
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             GlassIconButton(Icons.Rounded.RotateRight, "Rotate 90 degrees", vm::rotate, overGpuGlass = false)
-                            GlassIconButton(Icons.Rounded.Crop, "重置裁剪", { vm.setCrop(listOf(0f, 0f, 1f, 1f)) }, overGpuGlass = false)
+                            GlassIconButton(Icons.Rounded.Crop, "Reset crop", { vm.setCrop(listOf(0f, 0f, 1f, 1f)) }, overGpuGlass = false)
                             state.item?.uri?.let { uri ->
-                                GlassChip("智能填充 / 擦除", false, { onOpenMagicEraser(uri) }, overGpuGlass = false)
+                                GlassChip("Smart Fill / Erase", false, { onOpenMagicEraser(uri) }, overGpuGlass = false)
                             }
-                            Text("拖动角或边框进行裁剪", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                            Text("Drag corners or the frame to crop", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     EditorTab.FILTER -> {
@@ -216,19 +216,19 @@ fun EditorScreen(
                         val a = state.look.adjustments
                         Column(Modifier.verticalScroll(rememberScrollState())) {
                             Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                GlassChip("iPhone Pro", false, { vm.setAdjustments(LookAdjustments.IPHONE_PRO) }, overGpuGlass = false, contentDescription = "应用 iPhone Pro 预设")
-                                GlassChip("专业视频", false, { vm.setAdjustments(LookAdjustments.PRO_VIDEO) }, overGpuGlass = false, contentDescription = "应用专业视频预设")
+                                GlassChip("iPhone Pro", false, { vm.setAdjustments(LookAdjustments.IPHONE_PRO) }, overGpuGlass = false, contentDescription = "Apply iPhone Pro preset")
+                                GlassChip("Pro Video", false, { vm.setAdjustments(LookAdjustments.PRO_VIDEO) }, overGpuGlass = false, contentDescription = "Apply Pro Video preset")
                             }
-                            LabeledSlider("曝光", a.exposure, { vm.setAdjustments(a.copy(exposure = it)) }, "%+.1f EV".format(a.exposure), range = -2f..2f, onReset = { vm.setAdjustments(a.copy(exposure = 0f)) })
+                            LabeledSlider("Exposure", a.exposure, { vm.setAdjustments(a.copy(exposure = it)) }, "%+.1f EV".format(a.exposure), range = -2f..2f, onReset = { vm.setAdjustments(a.copy(exposure = 0f)) })
                             LabeledSlider("Highlights", a.highlights, { vm.setAdjustments(a.copy(highlights = it)) }, "${(a.highlights * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(highlights = 0f)) })
                             LabeledSlider("Shadows", a.shadows, { vm.setAdjustments(a.copy(shadows = it)) }, "${(a.shadows * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(shadows = 0f)) })
-                            LabeledSlider("对比度", a.contrast, { vm.setAdjustments(a.copy(contrast = it)) }, "${(a.contrast * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(contrast = 0f)) })
+                            LabeledSlider("Contrast", a.contrast, { vm.setAdjustments(a.copy(contrast = it)) }, "${(a.contrast * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(contrast = 0f)) })
                             LabeledSlider("Vibrance", a.vibrance, { vm.setAdjustments(a.copy(vibrance = it)) }, "${(a.vibrance * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(vibrance = 0f)) })
                             LabeledSlider("Saturation", a.saturation, { vm.setAdjustments(a.copy(saturation = it)) }, "${(a.saturation * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(saturation = 0f)) })
-                            LabeledSlider("色温", a.warmth, { vm.setAdjustments(a.copy(warmth = it)) }, "${(a.warmth * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(warmth = 0f)) })
+                            LabeledSlider("Warmth", a.warmth, { vm.setAdjustments(a.copy(warmth = it)) }, "${(a.warmth * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(warmth = 0f)) })
                             LabeledSlider("Tint", a.tint, { vm.setAdjustments(a.copy(tint = it)) }, "${(a.tint * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(tint = 0f)) })
-                            LabeledSlider("阴影色调", a.shadowTint, { vm.setAdjustments(a.copy(shadowTint = it)) }, "${(a.shadowTint * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(shadowTint = 0f)) })
-                            LabeledSlider("高光色调", a.highlightTint, { vm.setAdjustments(a.copy(highlightTint = it)) }, "${(a.highlightTint * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(highlightTint = 0f)) })
+                            LabeledSlider("Shadow tint", a.shadowTint, { vm.setAdjustments(a.copy(shadowTint = it)) }, "${(a.shadowTint * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(shadowTint = 0f)) })
+                            LabeledSlider("Highlight tint", a.highlightTint, { vm.setAdjustments(a.copy(highlightTint = it)) }, "${(a.highlightTint * 100).roundToInt()}", onReset = { vm.setAdjustments(a.copy(highlightTint = 0f)) })
                             LabeledSlider("Fade", a.fade, { vm.setAdjustments(a.copy(fade = it)) }, "${(a.fade * 100).roundToInt()}", range = 0f..1f, onReset = { vm.setAdjustments(a.copy(fade = 0f)) })
                             LabeledSlider("Vignette", a.vignette, { vm.setAdjustments(a.copy(vignette = it)) }, "${(a.vignette * 100).roundToInt()}", range = 0f..1f, onReset = { vm.setAdjustments(a.copy(vignette = 0f)) })
                             LabeledSlider("Grain", a.grain, { vm.setAdjustments(a.copy(grain = it)) }, "${(a.grain * 100).roundToInt()}", range = 0f..1f, onReset = { vm.setAdjustments(a.copy(grain = 0f)) })
@@ -246,7 +246,7 @@ fun EditorScreen(
     state.error?.let { msg ->
         AlertDialog(
             onDismissRequest = vm::dismissError,
-            title = { Text("编辑器") },
+            title = { Text("Editor") },
             text = { Text(msg) },
             confirmButton = { TextButton(onClick = { vm.dismissError(); if (state.item == null) onBack() }) { Text("OK") } },
         )
@@ -269,7 +269,7 @@ private fun CropOverlay(
     var handle by remember { mutableIntStateOf(-1) } // 0..3 corners, 4 = move
     Canvas(
         modifier
-            .semantics { contentDescription = "裁剪区域" }
+            .semantics { contentDescription = "Crop area" }
             .pointerInput(aspect, imageAspect) {
                 val touch = 36.dp.toPx()
                 val minSize = 0.08f

@@ -18,7 +18,7 @@ data class GeneratedRegionMeta(
 
 /** Provenance note embedded into XMP / C2PA assertions for edited exports. */
 data class EditProvenance(
-    val feature: String, // "魔法橡皮擦" or "干净拍摄"
+    val feature: String, // "Magic Eraser" or "Clean Shot"
     val toolsUsed: List<String>,
     val generatedRegions: List<GeneratedRegionMeta>,
     val modelSummary: String,

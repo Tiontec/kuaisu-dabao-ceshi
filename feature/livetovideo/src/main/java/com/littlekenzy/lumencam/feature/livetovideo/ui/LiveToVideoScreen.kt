@@ -102,10 +102,10 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Full Liquid Glass "实况转视频" Editor Screen (Section 7):
+ * Full Liquid Glass "Live to Video" Editor Screen (Section 7):
  *  - Top: hardware-accelerated live moving video preview (ExoPlayer TextureView for Live Photos &
  *    videos + smooth Ken Burns for still clips), play/pause, scrub, loop, tabular time readout,
- *    "按住对比", and total-length lock pill ("Locked to 20.0 s").
+ *    "Hold to compare", and total-length lock pill ("Locked to 20.0 s").
  *  - Middle: horizontal proportional-width glass timeline with thumbnails, per-segment badges,
  *    "+ Add" chip, reorder & trim controls, TalkBack labels & large touch targets.
  *  - Bottom: glass tab bar (Duration, Clips, Quality, Look, Audio, Export) + rich panels.
@@ -161,7 +161,7 @@ fun LiveToVideoScreen(
                 ) {
                     GlassIconButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = "Back",
                         onClick = onBack,
                         overGpuGlass = false,
                     )
@@ -208,7 +208,7 @@ fun LiveToVideoScreen(
                                     },
                                 )
                             }
-                            .semantics { contentDescription = "按住可对比无滤镜原图" },
+                            .semantics { contentDescription = "Hold to compare original without filters" },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -233,7 +233,7 @@ fun LiveToVideoScreen(
                     ) {
                         Text(warn, color = Color(0xFFFFCC80), fontSize = 11.sp, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
-                        GlassChip("降低画质", true, vm::lowerQualityForThermal, overGpuGlass = false)
+                        GlassChip("Lower quality", true, vm::lowerQualityForThermal, overGpuGlass = false)
                     }
                 }
 
@@ -249,7 +249,7 @@ fun LiveToVideoScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(banner, color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                        Text("关闭", color = LumenColors.Gold, fontSize = 11.sp)
+                        Text("Dismiss", color = LumenColors.Gold, fontSize = 11.sp)
                     }
                 }
 
@@ -272,10 +272,10 @@ fun LiveToVideoScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Text("选择实况照片或视频", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+                            Text("Select Live Photos or videos", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                GlassChip("选择实况照片", true, vm::openLibraryPicker, overGpuGlass = false)
-                                GlassChip("自动回顾", false, { vm.runAutoRecap(30) }, overGpuGlass = false)
+                                GlassChip("Pick Live Photos", true, vm::openLibraryPicker, overGpuGlass = false)
+                                GlassChip("Auto Recap", false, { vm.runAutoRecap(30) }, overGpuGlass = false)
                             }
                         }
                     } else if (frame != null) {
@@ -295,7 +295,7 @@ fun LiveToVideoScreen(
                             if (frame.activeStillUri != null && frame.inStillHold) {
                                 AsyncImage(
                                     model = frame.activeStillUri,
-                                    contentDescription = "照片预览",
+                                    contentDescription = "Photo preview",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -307,7 +307,7 @@ fun LiveToVideoScreen(
                             } else {
                                 Image(
                                     bitmap = remember(frame.primary) { frame.primary.asImageBitmap() },
-                                    contentDescription = "实况视频预览",
+                                    contentDescription = "Live video preview",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -349,7 +349,7 @@ fun LiveToVideoScreen(
                             }
                             if (state.holdToCompare) {
                                 Text(
-                                    "原图",
+                                    "ORIGINAL",
                                     color = Color.Black,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -375,14 +375,14 @@ fun LiveToVideoScreen(
                 ) {
                     GlassIconButton(
                         icon = if (state.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.playing) "暂停预览" else "播放预览",
+                        contentDescription = if (state.playing) "Pause preview" else "Play preview",
                         onClick = vm::togglePlayPause,
                         overGpuGlass = false,
                     )
                     Slider(
                         value = (state.playheadUs.toFloat() / totalUs.toFloat()).coerceIn(0f, 1f),
                         onValueChange = vm::scrubTo,
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "时间轴拖动条" },
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "Timeline scrubber" },
                         colors = SliderDefaults.colors(
                             thumbColor = LumenColors.Gold,
                             activeTrackColor = LumenColors.Gold,
@@ -402,7 +402,7 @@ fun LiveToVideoScreen(
                     )
                     GlassIconButton(
                         icon = Icons.Rounded.Loop,
-                        contentDescription = "循环预览",
+                        contentDescription = "Loop preview",
                         onClick = vm::toggleLoopPreview,
                         active = state.loopPreview,
                         overGpuGlass = false,
@@ -442,12 +442,12 @@ fun LiveToVideoScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .liquidGlass(RoundedCornerShape(12.dp), overGpuGlass = false)
                                 .clickable(onClick = vm::openLibraryPicker)
-                                .semantics { contentDescription = "继续添加实况照片或视频" },
+                                .semantics { contentDescription = "Add more Live Photos or videos" },
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, tint = LumenColors.Gold, modifier = Modifier.size(22.dp))
-                                Text("添加", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Add", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -505,7 +505,7 @@ fun LiveToVideoScreen(
                                             putExtra(Intent.EXTRA_STREAM, Uri.parse(uriStr))
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
-                                        context.startActivity(Intent.createChooser(share, "分享实况视频"))
+                                        context.startActivity(Intent.createChooser(share, "Share Live Video"))
                                     },
                                 )
                             }
@@ -535,10 +535,10 @@ fun LiveToVideoScreen(
             title = { Text(prompt.displayName) },
             text = { Text(prompt.reason) },
             confirmButton = {
-                TextButton(onClick = vm::acceptStillFallback) { Text("添加为静帧片段") }
+                TextButton(onClick = vm::acceptStillFallback) { Text("Add as still clip") }
             },
             dismissButton = {
-                TextButton(onClick = vm::dismissStillFallback) { Text("跳过") }
+                TextButton(onClick = vm::dismissStillFallback) { Text("Skip") }
             },
         )
     }
@@ -710,17 +710,17 @@ private fun LivePhotoLibraryPickerOverlay(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                GlassIconButton(Icons.Rounded.Close, "关闭选择器", onDismiss, overGpuGlass = false)
+                GlassIconButton(Icons.Rounded.Close, "Close picker", onDismiss, overGpuGlass = false)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("选择实况照片和视频", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Pick Live Photos & Videos", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        if (selectedOrder.isEmpty()) "想选多少就点多少"
+                        if (selectedOrder.isEmpty()) "Tap as many clips as you want"
                         else String.format(Locale.US, "%d selected · ~%.0f s raw", selectedOrder.size, estRawSec),
                         color = LumenColors.Gold,
                         fontSize = 11.sp,
                     )
                 }
-                GlassChip("设备文件", false, onPickDeviceFiles, overGpuGlass = false)
+                GlassChip("Device files", false, onPickDeviceFiles, overGpuGlass = false)
             }
 
             Spacer(Modifier.height(10.dp))
@@ -739,7 +739,7 @@ private fun LivePhotoLibraryPickerOverlay(
                 GlassChip("Videos ($vidCount)", filter == 3, { filter = 3 }, overGpuGlass = false)
                 if (filtered.isNotEmpty()) {
                     GlassChip(
-                        text = if (selectedOrder.size == filtered.size) "清除" else "全选",
+                        text = if (selectedOrder.size == filtered.size) "Clear" else "Select all",
                         selected = false,
                         onClick = {
                             if (selectedOrder.size == filtered.size) {
@@ -760,11 +760,11 @@ private fun LivePhotoLibraryPickerOverlay(
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            if (filter == 0) "液态相机相册中还没有实况照片" else "此筛选下没有内容",
+                            if (filter == 0) "No Live Photos in Lumen Cam album yet" else "No items in this filter",
                             color = Color.White.copy(alpha = 0.72f),
                             fontSize = 13.sp,
                         )
-                        GlassChip("从设备文件中选择", true, onPickDeviceFiles, overGpuGlass = false)
+                        GlassChip("Pick from Device Files", true, onPickDeviceFiles, overGpuGlass = false)
                     }
                 }
             } else {
@@ -799,7 +799,7 @@ private fun LivePhotoLibraryPickerOverlay(
                             )
                             if (item.isLive) {
                                 Text(
-                                    "实况",
+                                    "LIVE",
                                     color = Color.Black,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
@@ -824,7 +824,7 @@ private fun LivePhotoLibraryPickerOverlay(
                                 )
                             } else {
                                 Text(
-                                    "照片",
+                                    "PHOTO",
                                     color = Color.White,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -857,7 +857,7 @@ private fun LivePhotoLibraryPickerOverlay(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 GlassChip(
-                    text = if (selectedOrder.isEmpty()) "请在上方选择片段" else "Add ${selectedOrder.size} Clips to Timeline",
+                    text = if (selectedOrder.isEmpty()) "Select clips above" else "Add ${selectedOrder.size} Clips to Timeline",
                     selected = selectedOrder.isNotEmpty(),
                     onClick = {
                         val picked = selectedOrder.mapNotNull { id -> items.firstOrNull { it.id == id } }

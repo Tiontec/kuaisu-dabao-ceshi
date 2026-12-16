@@ -143,7 +143,7 @@ object TemplateJsonCodec {
         }
         LookTemplate(
             id = o.optString("id").ifBlank { "tpl_${System.currentTimeMillis()}" },
-            name = o.optString("name", "自定义风格"),
+            name = o.optString("name", "Custom Look"),
             category = o.optString("category", "Custom"),
             description = o.optString("description", ""),
             author = o.optString("author", "User"),

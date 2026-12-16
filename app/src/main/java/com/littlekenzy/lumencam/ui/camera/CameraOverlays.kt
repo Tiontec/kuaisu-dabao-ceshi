@@ -144,7 +144,7 @@ fun rememberRollDegrees(enabled: Boolean): Float = rememberRollDegreesState(enab
 @Composable
 fun LevelIndicator(modifier: Modifier = Modifier) {
     val rollState = rememberRollDegreesState(true)
-    Canvas(modifier.semantics { contentDescription = "水平仪" }) {
+    Canvas(modifier.semantics { contentDescription = "Horizon level indicator" }) {
         val roll = rollState.floatValue
         val target = when {
             abs(roll) <= 45f -> 0f
@@ -254,7 +254,7 @@ fun FocusRing(
                         Modifier
                             .padding(start = 6.dp)
                             .size(width = 28.dp, height = 112.dp)
-                            .semantics { contentDescription = "曝光补偿，上下拖动" }
+                            .semantics { contentDescription = "Exposure compensation, drag up or down" }
                             .pointerInput(range) {
                                 var acc = 0f
                                 detectVerticalDragGestures(
@@ -299,7 +299,7 @@ fun FocusRing(
                     )
                     .clickable(
                         role = Role.Button,
-                        onClickLabel = if (locked) "解锁曝光和对焦" else "锁定曝光和对焦",
+                        onClickLabel = if (locked) "Unlock exposure and focus" else "Lock exposure and focus",
                         onClick = onToggleLock,
                     )
                     .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -343,9 +343,9 @@ fun AeAfLockBanner(
                 .liquidTouchStretch(maxTranslateDp = 4.dp, maxScaleDelta = 0.05f)
                 .liquidGlass(CircleShape, overGpuGlass = false, rimWidth = 1.25.dp)
                 .background(LumenColors.Gold.copy(alpha = 0.90f), CircleShape)
-                .clickable(role = Role.Button, onClickLabel = "解锁 AE/AF 锁定", onClick = onUnlock)
+                .clickable(role = Role.Button, onClickLabel = "Unlock AE/AF lock", onClick = onUnlock)
                 .padding(horizontal = 14.dp, vertical = 6.dp)
-                .semantics { contentDescription = "曝光和对焦已锁定，点按解锁。" },
+                .semantics { contentDescription = "Exposure and focus locked. Tap to unlock." },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -356,7 +356,7 @@ fun AeAfLockBanner(
                 modifier = Modifier.size(14.dp),
             )
             Text(
-                text = "AE/AF 锁定",
+                text = "AE/AF LOCK",
                 color = Color.Black,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -384,13 +384,13 @@ fun LiveCaptureBanner(
                 .liquidGlass(CircleShape, overGpuGlass = false, rimWidth = 1.2.dp)
                 .background(LumenColors.Gold.copy(alpha = 0.90f), CircleShape)
                 .padding(horizontal = 12.dp, vertical = 5.dp)
-                .semantics { contentDescription = "正在拍摄实况照片" },
+                .semantics { contentDescription = "Capturing Live Photo" },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(Modifier.size(7.dp).background(Color.Black, CircleShape))
             Text(
-                text = "实况",
+                text = "LIVE",
                 color = Color.Black,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -690,7 +690,7 @@ fun RecordingPill(
                     if (onTogglePause != null) {
                         Modifier.clickable(
                             role = Role.Button,
-                            onClickLabel = if (paused) "继续录制" else "暂停录制",
+                            onClickLabel = if (paused) "Resume recording" else "Pause recording",
                             onClick = onTogglePause,
                         )
                     } else {
@@ -731,7 +731,7 @@ fun RecordingPill(
             }
             if (paused) {
                 Text(
-                    text = "已暂停",
+                    text = "PAUSED",
                     color = Color.White.copy(alpha = 0.78f),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -749,12 +749,12 @@ fun RecordingPill(
                 .background(Color.White.copy(alpha = 0.10f), CircleShape)
                 .then(
                     if (onStop != null) {
-                        Modifier.clickable(role = Role.Button, onClickLabel = "停止录制", onClick = onStop)
+                        Modifier.clickable(role = Role.Button, onClickLabel = "Stop recording", onClick = onStop)
                     } else {
                         Modifier
                     },
                 )
-                .semantics { contentDescription = "停止录制" },
+                .semantics { contentDescription = "Stop recording" },
             contentAlignment = Alignment.Center,
         ) {
             Box(

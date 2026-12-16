@@ -49,7 +49,7 @@ object MotionPhotoCodec {
     ) {
         val jpeg = jpegFile.readBytes()
         require(jpeg.size >= 4 && (jpeg[0].toInt() and 0xFF) == 0xFF && (jpeg[1].toInt() and 0xFF) == 0xD8) {
-            "输入不是有效的 JPEG"
+            "Input is not a valid JPEG"
         }
         val mp4Length = mp4File.length()
         require(mp4Length > 0L) { "MP4 clip is empty" }
@@ -196,7 +196,7 @@ object MotionPhotoCodec {
     }
 
     private fun buildXmp(mp4Length: Long, presentationTimestampUs: Long): String = """
-        |<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="液态相机">
+        |<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Lumen Cam">
         | <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
         |  <rdf:Description rdf:about=""
         |    xmlns:GCamera="http://ns.google.com/photos/1.0/camera/"

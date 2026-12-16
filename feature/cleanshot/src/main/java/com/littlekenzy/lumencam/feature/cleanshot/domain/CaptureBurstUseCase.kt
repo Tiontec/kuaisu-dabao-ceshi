@@ -92,7 +92,7 @@ class CaptureBurstUseCase(
                     statusText = if (throttled) {
                         "Device warm/low battery — using lower resolution. Hold steady."
                     } else {
-                        "请保持稳定，移动的人物会被移除。"
+                        "Hold steady. Moving people will be removed."
                     },
                 )
             )
@@ -152,7 +152,7 @@ class CaptureBurstUseCase(
                 val (heatmap, cleanFrac) = DetectMotionUseCase.computeLiveHeatmap(proxyFrames, proxyW, proxyH)
                 val shaking = tripodDetector.isMovingTooMuch
                 val statusMsg = when {
-                    shaking -> "请保持手机稳定"
+                    shaking -> "Keep the phone still"
                     onTripod -> "Tripod detected · ${frameIdx}/${activeBudget.targetFrames} frames"
                     else -> "Capturing ${frameIdx}/${activeBudget.targetFrames} · ${(cleanFrac * 100).toInt()}% clean"
                 }
@@ -255,7 +255,7 @@ class CaptureBurstUseCase(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            Outcome.Failed(t.message ?: "干净拍摄失败，请重试。")
+            Outcome.Failed(t.message ?: "Clean Shot failed. Try again.")
         } finally {
             controller.setAeAfLock(false)
             tripodDetector.stop()

@@ -267,7 +267,7 @@ class MagicEraserViewModel @Inject constructor(
             return
         }
         rebuildMaskFromRegions(updated)
-        applyErase(thinWireMode = false, description = "移除背景人物")
+        applyErase(thinWireMode = false, description = "Remove background people")
     }
 
     /** 1-tap Remove all detected power lines / wires. */
@@ -280,7 +280,7 @@ class MagicEraserViewModel @Inject constructor(
             return
         }
         rebuildMaskFromRegions(updated)
-        applyErase(thinWireMode = true, description = "移除电线")
+        applyErase(thinWireMode = true, description = "Remove power lines")
     }
 
     /** 1-tap Remove all sensor dust spots. */
@@ -289,11 +289,11 @@ class MagicEraserViewModel @Inject constructor(
             r.copy(selected = r.category == DetectionCategory.DUST_SPOT)
         }
         if (updated.none { it.selected }) {
-            showBanner("未检测到灰尘斑点。")
+            showBanner("No dust spots detected.")
             return
         }
         rebuildMaskFromRegions(updated)
-        applyErase(thinWireMode = false, description = "移除灰尘斑点")
+        applyErase(thinWireMode = false, description = "Remove dust spots")
     }
 
     private fun rebuildMaskFromRegions(regions: List<DetectedRegion>) {
@@ -407,12 +407,12 @@ class MagicEraserViewModel @Inject constructor(
     fun setExportQuality(q: Int) = _state.update { it.copy(exportQuality = q.coerceIn(80, 100)) }
 
     /** Executes Magic Eraser inpainting on the current mask (handles OOM gracefully by downscaling). */
-    fun applyErase(thinWireMode: Boolean = _state.value.activeTool == EraserTool.WIRES, description: String = "擦除物体") {
+    fun applyErase(thinWireMode: Boolean = _state.value.activeTool == EraserTool.WIRES, description: String = "Erase object") {
         val st = _state.value
         val src = st.currentBitmap ?: return
         val budget = st.budget ?: return
         if (!st.hasMask) {
-            showBanner("请先选择或涂抹一个区域。")
+            showBanner("Select or paint an area first.")
             return
         }
         val maskSnapshot = activeMask.copyOf()
@@ -424,7 +424,7 @@ class MagicEraserViewModel @Inject constructor(
         runInpaintInternal(src, maskSnapshot, st.maskWidth, st.maskHeight, budget, thinWireMode, seed = 1, description = description)
     }
 
-    /** Generates a new fill variation for the most recent removal ("重试"). */
+    /** Generates a new fill variation for the most recent removal ("Try again"). */
     fun tryAgainVariation() {
         val base = lastAppliedBase ?: return
         val mask = lastAppliedMask ?: return
@@ -512,7 +512,7 @@ class MagicEraserViewModel @Inject constructor(
                 it.copy(
                     processing = false,
                     progress = 1f,
-                    bannerMessage = res.lowConfidenceNotice ?: "已减弱反光",
+                    bannerMessage = res.lowConfidenceNotice ?: "Reflections reduced",
                 )
             }
         }
@@ -524,7 +524,7 @@ class MagicEraserViewModel @Inject constructor(
             _state.update { it.copy(processing = true, processingLabel = "Cleaning lens haze…", progress = 0.4f) }
             val fixed = specializedTools.cleanLensSmudges(src, _state.value.hazeStrength)
             pushHistoryStep(EraserTool.LENS_FIX, "Fix haze (${(_state.value.hazeStrength * 100).toInt()}%)", fixed, null)
-            _state.update { it.copy(processing = false, progress = 1f, bannerMessage = "已减弱雾霾与光晕") }
+            _state.update { it.copy(processing = false, progress = 1f, bannerMessage = "Haze & glow reduced") }
         }
     }
 
@@ -544,7 +544,7 @@ class MagicEraserViewModel @Inject constructor(
                 out,
                 GeneratedRegionMeta("SmartFill", 0f, 0f, 1f, 1f),
             )
-            _state.update { it.copy(processing = false, progress = 1f, straightenAngleDeg = 0f, bannerMessage = "边缘已无缝填充") }
+            _state.update { it.copy(processing = false, progress = 1f, straightenAngleDeg = 0f, bannerMessage = "Edges filled seamlessly") }
         }
     }
 
@@ -563,7 +563,7 @@ class MagicEraserViewModel @Inject constructor(
         val src = st.currentBitmap ?: return
         val budget = st.budget ?: return
         if (!st.outpaintPadding.isNonZero) {
-            showBanner("请先选择比例或扩展一条边。")
+            showBanner("Choose a ratio or expand an edge first.")
             return
         }
         viewModelScope.launch {
@@ -615,7 +615,7 @@ class MagicEraserViewModel @Inject constructor(
             val maskW = minOf(512, copy.width)
             val maskH = (maskW * copy.height / copy.width.coerceAtLeast(1)).coerceAtLeast(32)
             activeMask = MaskEngine.createEmpty(maskW, maskH)
-            _state.update { it.copy(maskWidth = maskW, maskHeight = maskH, maskRevision = it.maskRevision + 1, bannerMessage = "背景已扩展") }
+            _state.update { it.copy(maskWidth = maskW, maskHeight = maskH, maskRevision = it.maskRevision + 1, bannerMessage = "Background expanded") }
         }
     }
 
@@ -653,7 +653,7 @@ class MagicEraserViewModel @Inject constructor(
         val src = st.currentBitmap ?: return
         val budget = st.budget ?: return
         if (!st.hasMask) {
-            showBanner("请先点选主体再移动。")
+            showBanner("Tap a subject to select it before moving.")
             return
         }
         val maskCopy = activeMask.copyOf()
@@ -665,12 +665,12 @@ class MagicEraserViewModel @Inject constructor(
             val box = MaskEngine.boundingBoxNormalised(maskCopy, st.maskWidth, st.maskHeight)
             pushHistoryStep(
                 EraserTool.MOVE,
-                "移动主体",
+                "Move subject",
                 result,
                 box?.let { GeneratedRegionMeta("MoveSubject", it[0], it[1], it[2], it[3]) },
             )
             clearMask()
-            _state.update { it.copy(processing = false, progress = 1f, moveTransform = SubjectTransform(), moveSnappedToGrid = false, bannerMessage = "主体已移动") }
+            _state.update { it.copy(processing = false, progress = 1f, moveTransform = SubjectTransform(), moveSnappedToGrid = false, bannerMessage = "Subject moved") }
         }
     }
 
@@ -762,8 +762,8 @@ class MagicEraserViewModel @Inject constructor(
             try {
                 val settings = settingsRepo.settings.first()
                 val provenance = EditProvenance(
-                    feature = "魔法橡皮擦",
-                    toolsUsed = undoStack.drop(1).map { it.tool.label }.ifEmpty { listOf("魔法橡皮擦") },
+                    feature = "Magic Eraser",
+                    toolsUsed = undoStack.drop(1).map { it.tool.label }.ifEmpty { listOf("Magic Eraser") },
                     generatedRegions = st.generatedRegions,
                     modelSummary = if (modelManager.installedFile(ModelKind.INPAINT_LAMA) != null) {
                         "LaMa-Dilated FP16 (${st.delegateLabel})"

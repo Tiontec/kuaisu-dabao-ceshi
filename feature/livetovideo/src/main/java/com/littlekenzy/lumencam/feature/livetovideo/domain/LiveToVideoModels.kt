@@ -7,13 +7,13 @@ import com.littlekenzy.lumencam.domain.model.ToneCurve
 
 enum class LivePhotoFormat(val label: String) {
     LUMENCAM_NATIVE("LumenCam Live"),
-    ANDROID_MOTION_PHOTO("安卓动态照片"),
-    PIXEL_MOTION_PHOTO("Pixel 动态照片"),
-    SAMSUNG_MOTION_PHOTO("三星动态照片"),
-    PAIRED_STILL_VIDEO("配对实况照片"),
+    ANDROID_MOTION_PHOTO("Android Motion Photo"),
+    PIXEL_MOTION_PHOTO("Pixel Motion Photo"),
+    SAMSUNG_MOTION_PHOTO("Samsung Motion Photo"),
+    PAIRED_STILL_VIDEO("Paired Live Photo"),
     IPHONE_HEIC_MOV("iPhone Live Photo"),
-    PLAIN_VIDEO("短视频"),
-    STILL_FALLBACK("静态图片"),
+    PLAIN_VIDEO("Short Video"),
+    STILL_FALLBACK("Still Image"),
 }
 
 enum class ColorSpaceKind(val label: String) {
@@ -97,14 +97,14 @@ data class ClipAnalysis(
 
 enum class TimelineStrategy(val label: String, val description: String) {
     SMART("Smart", "Motion-weighted timing around key frames"),
-    EQUAL("Equal", "每个片段分配 T / N 秒"),
+    EQUAL("Equal", "Every clip gets T / N seconds"),
     NATURAL("Natural", "Real speed; trims or holds edges to hit T"),
-    KEY_FRAME_FOCUS("Key-frame", "以每个关键帧为中心并停留"),
-    MANUAL("Manual", "总时长锁定，可自由拖动边缘"),
+    KEY_FRAME_FOCUS("Key-frame", "Centred on each key frame with hold"),
+    MANUAL("Manual", "Drag edges freely while total stays locked"),
 }
 
 enum class FillMethod(val label: String) {
-    SLOW_MOTION("慢动作"),
+    SLOW_MOTION("Slow motion"),
     STILL_HOLD("Key-frame hold"),
     BOUNCE("Bounce"),
     LOOP("Loop"),
@@ -113,11 +113,11 @@ enum class FillMethod(val label: String) {
 enum class TransitionKind(val label: String) {
     NONE("None"),
     CROSSFADE("Crossfade"),
-    DIP_BLACK("黑场过渡"),
-    DIP_WHITE("白场过渡"),
+    DIP_BLACK("Dip black"),
+    DIP_WHITE("Dip white"),
     SLIDE("Slide"),
     ZOOM("Zoom"),
-    LIQUID_GLASS_MORPH("液态玻璃"),
+    LIQUID_GLASS_MORPH("Liquid Glass"),
 }
 
 enum class AspectPreset(val label: String, val widthRatio: Int, val heightRatio: Int) {
@@ -166,7 +166,7 @@ enum class InterpolationMethod(val label: String) {
     AUTO("Auto"),
     OPTICAL_FLOW("GPU Optical Flow"),
     ML_RIFE("ML (RIFE)"),
-    FRAME_BLEND("帧混合"),
+    FRAME_BLEND("Frame Blending"),
     OFF("Off (Duplicate)"),
 }
 
@@ -179,14 +179,14 @@ enum class StabilizationStrength(val label: String, val cropScale: Float, val sm
 enum class AudioMode(val label: String) {
     ORIGINAL("Original"),
     MUTE("Mute"),
-    MUSIC("添加配乐"),
+    MUSIC("Add music"),
 }
 
 enum class WatermarkPosition(val label: String) {
-    TOP_LEFT("左上"),
-    TOP_RIGHT("右上"),
-    BOTTOM_LEFT("左下"),
-    BOTTOM_RIGHT("右下"),
+    TOP_LEFT("Top left"),
+    TOP_RIGHT("Top right"),
+    BOTTOM_LEFT("Bottom left"),
+    BOTTOM_RIGHT("Bottom right"),
 }
 
 enum class PlatformPreset(
@@ -428,7 +428,7 @@ data class EncoderCapabilities(
 
     fun resolvedInterpolationLabel(requested: InterpolationMethod): String = when (requested) {
         InterpolationMethod.OFF -> "Off (Frame duplication)"
-        InterpolationMethod.FRAME_BLEND -> "帧混合"
+        InterpolationMethod.FRAME_BLEND -> "Frame blending"
         InterpolationMethod.ML_RIFE -> when {
             tier == DeviceTier.HIGH && mlInterpolationAvailable -> "ML RIFE (LiteRT)"
             gpuOpticalFlowAvailable && tier != DeviceTier.LOW -> "GPU Optical Flow (ML fallback)"
@@ -440,8 +440,8 @@ data class EncoderCapabilities(
         }
         InterpolationMethod.AUTO -> when (tier) {
             DeviceTier.HIGH -> if (mlInterpolationAvailable) "ML RIFE (LiteRT) + GPU Optical Flow" else "GPU Optical Flow"
-            DeviceTier.MID -> if (gpuOpticalFlowAvailable) "GPU Optical Flow" else "帧混合"
-            DeviceTier.LOW -> "帧混合"
+            DeviceTier.MID -> if (gpuOpticalFlowAvailable) "GPU Optical Flow" else "Frame blending"
+            DeviceTier.LOW -> "Frame blending"
         }
     }
 }
@@ -465,18 +465,18 @@ data class SavedProject(
 
 enum class ExportPhase(val label: String) {
     IDLE("Idle"),
-    PARSING("正在解析实况照片"),
-    ANALYZING("正在分析运动与人脸"),
-    PLANNING("正在规划时间线"),
-    RENDERING("正在渲染画面"),
-    AUDIO("正在混音与音量归一化"),
+    PARSING("Parsing Live Photos"),
+    ANALYZING("Analyzing motion & faces"),
+    PLANNING("Planning timeline"),
+    RENDERING("Rendering frames"),
+    AUDIO("Mixing & normalizing audio"),
     MUXING("Finalizing fast-start MP4"),
-    VERIFYING("正在校验输出"),
+    VERIFYING("Verifying output"),
     SAVING("Saving to Movies/LumenCam"),
     PAUSED("Paused"),
-    COMPLETED("导出完成"),
+    COMPLETED("Export complete"),
     CANCELLED("Cancelled"),
-    FAILED("导出失败"),
+    FAILED("Export failed"),
 }
 
 data class ExportSummary(

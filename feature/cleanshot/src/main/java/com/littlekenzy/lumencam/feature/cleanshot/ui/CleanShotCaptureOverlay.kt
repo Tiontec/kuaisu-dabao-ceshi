@@ -35,7 +35,7 @@ import com.littlekenzy.lumencam.feature.cleanshot.domain.CleanShotCaptureProgres
  *  - Subtle 16×16 cleanliness heatmap showing areas still occluded by moving people fading out
  *    as clean background pixels are collected
  *  - Circular Liquid Glass progress ring
- *  - Dynamic guidance banner ("请保持稳定…", "请保持手机稳定", "检测到三脚架")
+ *  - Dynamic guidance banner ("Hold steady...", "Keep the phone still", "Tripod detected")
  *  - Stop Early chip once >= 2 frames are captured
  */
 @Composable
@@ -129,7 +129,7 @@ fun CleanShotCaptureOverlay(
 
             if (progress.capturedFrames >= 2) {
                 GlassChip(
-                    text = "立即完成",
+                    text = "Finish now",
                     selected = false,
                     onClick = onStopEarly,
                     overGpuGlass = false,

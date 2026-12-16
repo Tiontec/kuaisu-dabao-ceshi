@@ -5,14 +5,14 @@ package com.littlekenzy.lumencam.domain.model
  * needs; the mode switcher filters this list against the live [CameraCapabilities].
  */
 enum class CaptureMode(val label: String, val isVideo: Boolean) {
-    NIGHT("夜景", false),
-    CLEAN_SHOT("干净拍摄", false),
-    PORTRAIT("人像", false),
-    PHOTO("照片", false),
-    VIDEO("视频", true),
-    SLOW_MOTION("慢动作", true),
-    TIME_LAPSE("延时摄影", true),
-    PRO("专业", false);
+    NIGHT("Night", false),
+    CLEAN_SHOT("Clean", false),
+    PORTRAIT("Portrait", false),
+    PHOTO("Photo", false),
+    VIDEO("Video", true),
+    SLOW_MOTION("Slo-mo", true),
+    TIME_LAPSE("Time-lapse", true),
+    PRO("Pro", false);
 }
 
 enum class FlashMode { OFF, AUTO, ON, TORCH }
@@ -22,7 +22,7 @@ enum class AspectRatioMode(val label: String, val widthOverHeight: Float) {
     RATIO_4_3("4:3", 3f / 4f),
     RATIO_16_9("16:9", 9f / 16f),
     RATIO_1_1("1:1", 1f),
-    FULL("全屏", 0f);
+    FULL("Full", 0f);
 }
 
 enum class TimerMode(val seconds: Int) { OFF(0), THREE(3), TEN(10) }

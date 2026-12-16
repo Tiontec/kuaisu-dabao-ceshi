@@ -25,7 +25,7 @@ interface TemplateCloudSyncProvider {
 }
 
 object NoOpTemplateCloudSyncProvider : TemplateCloudSyncProvider {
-    override val providerName: String = "仅本地"
+    override val providerName: String = "Local Only"
     override suspend fun pushTemplates(bundleBytes: ByteArray): Result<Unit> = Result.success(Unit)
     override suspend fun pullTemplates(): Result<ByteArray?> = Result.success(null)
 }

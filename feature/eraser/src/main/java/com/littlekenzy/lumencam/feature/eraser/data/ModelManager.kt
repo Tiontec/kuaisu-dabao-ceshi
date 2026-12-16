@@ -142,7 +142,7 @@ class ModelManager(private val context: Context) {
             emit(ready)
         } catch (t: Throwable) {
             tmp.delete()
-            val err = ModelDownloadState.Error(t.message ?: "模型下载失败")
+            val err = ModelDownloadState.Error(t.message ?: "Model download failed")
             updateState(spec.id, err)
             emit(err)
         }

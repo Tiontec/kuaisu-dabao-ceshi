@@ -98,7 +98,7 @@ class ApkDownloader @Inject constructor(
                     }
                     out.flush()
                     if (totalRead < 100_000L) {
-                        throw IllegalStateException("APK 文件无效或不完整")
+                        throw IllegalStateException("File APK tidak valid atau terpotong")
                     }
                 }
             }
@@ -133,20 +133,20 @@ class ApkDownloader @Inject constructor(
             if (code in listOf(301, 302, 303, 307, 308)) {
                 val loc = conn.getHeaderField("Location")
                 conn.disconnect()
-                if (loc.isNullOrBlank()) throw IllegalStateException("重定向地址为空")
+                if (loc.isNullOrBlank()) throw IllegalStateException("Redirect URL kosong")
                 current = URL(URL(current), loc).toString()
             } else {
                 return conn
             }
         }
-        throw IllegalStateException("下载 APK 时重定向次数过多")
+        throw IllegalStateException("Terlalu banyak redirect saat download APK")
     }
 
     companion object {
         /** Opens Android's native APK installer directly for [apkFile], or Unknown Sources settings if needed. */
         fun installApk(context: Context, apkFile: File): InstallLaunchResult {
             if (!apkFile.exists() || apkFile.length() == 0L) {
-                return InstallLaunchResult.Failed("未找到 APK 文件")
+                return InstallLaunchResult.Failed("File APK tidak ditemukan")
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
                 return runCatching {
@@ -157,7 +157,7 @@ class ApkDownloader @Inject constructor(
                     context.startActivity(settingsIntent)
                     InstallLaunchResult.NeedsUnknownSourcesPermission
                 }.getOrElse {
-                    InstallLaunchResult.Failed("请在设置中开启安装应用的权限")
+                    InstallLaunchResult.Failed("Aktifkan izin install aplikasi di Settings")
                 }
             }
             return runCatching {
@@ -174,7 +174,7 @@ class ApkDownloader @Inject constructor(
                 context.startActivity(installIntent)
                 InstallLaunchResult.Launched
             }.getOrElse { t ->
-                InstallLaunchResult.Failed(t.message ?: "无法打开安卓安装程序")
+                InstallLaunchResult.Failed(t.message ?: "Gagal membuka installer Android")
             }
         }
     }

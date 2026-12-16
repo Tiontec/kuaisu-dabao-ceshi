@@ -675,7 +675,7 @@ class CaptureSuperResZoomUseCase(
                 src.getAttribute(tag)?.let { dst.setAttribute(tag, it) }
             }
             dst.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())
-            dst.setAttribute(ExifInterface.TAG_SOFTWARE, "液态相机")
+            dst.setAttribute(ExifInterface.TAG_SOFTWARE, "Lumen Cam")
             val comment = String.format(
                 Locale.US,
                 "LumenCam Super-Res Zoom %.1fx (%d frames, %dx MFSR, shift %.2fpx)",

@@ -1,8 +1,8 @@
 package com.littlekenzy.lumencam.domain.model
 
 enum class FilterCategory(val label: String) {
-    PRO_STYLE("专业风格"),
-    CREATIVE("胶片与创意"),
+    PRO_STYLE("Pro Styles"),
+    CREATIVE("Film & Creative"),
 }
 
 /**
@@ -25,15 +25,15 @@ data class FilterPreset(
             // Flagship iPhone 16/17 Pro Photographic Styles & Pro Video Cine
             ORIGINAL,
             FilterPreset("amber", "Amber", "luts/amber.png", FilterCategory.PRO_STYLE, 0xFFE9A84C),
-            FilterPreset("rose_gold", "玫瑰金", "luts/rose_gold.png", FilterCategory.PRO_STYLE, 0xFFE6A4A0),
+            FilterPreset("rose_gold", "Rose Gold", "luts/rose_gold.png", FilterCategory.PRO_STYLE, 0xFFE6A4A0),
             FilterPreset("vibrant_pro", "Vibrant", "luts/vibrant_pro.png", FilterCategory.PRO_STYLE, 0xFF34C759),
             FilterPreset("luminous", "Luminous", "luts/luminous.png", FilterCategory.PRO_STYLE, 0xFFFDF6E3),
             FilterPreset("dramatic", "Dramatic", "luts/dramatic.png", FilterCategory.PRO_STYLE, 0xFF4A6FA5),
-            FilterPreset("pro_cine", "专业电影", "luts/pro_cine.png", FilterCategory.PRO_STYLE, 0xFF2FA4B8),
+            FilterPreset("pro_cine", "Pro Cine", "luts/pro_cine.png", FilterCategory.PRO_STYLE, 0xFF2FA4B8),
             FilterPreset("quiet", "Quiet", "luts/quiet.png", FilterCategory.PRO_STYLE, 0xFF8E9AA0),
             FilterPreset("cozy", "Cozy", "luts/cozy.png", FilterCategory.PRO_STYLE, 0xFFD98A4E),
             FilterPreset("ethereal", "Ethereal", "luts/ethereal.png", FilterCategory.PRO_STYLE, 0xFFDCC9E8),
-            FilterPreset("stark_bw", "强烈黑白", "luts/stark_bw.png", FilterCategory.PRO_STYLE, 0xFF636366),
+            FilterPreset("stark_bw", "Stark B&W", "luts/stark_bw.png", FilterCategory.PRO_STYLE, 0xFF636366),
             // Classic Film & Creative LUTs
             FilterPreset("cinema", "Cinema", "luts/cinema.png", FilterCategory.CREATIVE, 0xFF2C7DA0),
             FilterPreset("golden", "Golden", "luts/golden.png", FilterCategory.CREATIVE, 0xFFF4B942),

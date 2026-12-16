@@ -180,7 +180,7 @@ class PresetRepository @Inject constructor(
     fun savePreset(name: String, settings: ExportSettings): SavedPreset {
         val preset = SavedPreset(
             id = UUID.randomUUID().toString(),
-            name = name.trim().ifBlank { "自定义预设" },
+            name = name.trim().ifBlank { "Custom Preset" },
             settings = settings,
         )
         val updated = (_presets.value + preset).sortedByDescending { it.createdAtMs }
@@ -297,7 +297,7 @@ class ProjectRepository @Inject constructor(
         }
         SavedProject(
             id = o.getString("id"),
-            name = o.optString("name", "实况项目"),
+            name = o.optString("name", "Live Project"),
             sourceUris = uris,
             overridesByUri = overrides,
             settings = LiveToVideoJsonCodec.decodeSettings(o.getJSONObject("settings")),

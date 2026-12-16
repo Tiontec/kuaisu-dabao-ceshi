@@ -11,7 +11,7 @@ import kotlin.math.sqrt
  * Gyroscope-based handheld vs tripod stability detector (Section 7):
  *  - Detects rock-steady tripod placement (`meanAngularRate < 0.015 rad/s` for > 1 s) so Smart Duration
  *    can comfortably extend up to 15–30 s.
- *  - Detects excessive camera shake (`peakRate > 0.45 rad/s`) so UI displays `"请保持手机稳定"`.
+ *  - Detects excessive camera shake (`peakRate > 0.45 rad/s`) so UI displays `"Keep the phone still"`.
  */
 class TripodDetector(context: Context) : SensorEventListener {
 

@@ -422,7 +422,7 @@ class CameraViewModel @Inject constructor(
             videoResolution = st.settings.videoResolution,
             useExtensions = flags.cameraXExtensions,
             hdr = st.hdr,
-            livePhoto = st.mode == CaptureMode.PHOTO && st.settings.livePhoto && st.quality.livePhoto,
+            livePhoto = st.mode == CaptureMode.PHOTO && st.settings.livePhoto,
             jpegQuality = st.settings.jpegQuality,
         )
     }
@@ -499,6 +499,7 @@ class CameraViewModel @Inject constructor(
         viewModelScope.launch { settingsRepo.update { it.copy(lastCaptureMode = mode) } }
         _events.tryEmit(CameraEvent.LightHaptic())
         requestBind()
+        updateLivePhoto()
     }
 
     fun onLensSelected(lens: CameraLens) {
@@ -1214,7 +1215,7 @@ class CameraViewModel @Inject constructor(
 
     private fun updateLivePhoto() {
         val st = _state.value
-        val want = started && st.mode == CaptureMode.PHOTO && st.settings.livePhoto && st.quality.livePhoto && !st.isRecording
+        val want = started && st.mode == CaptureMode.PHOTO && st.settings.livePhoto && !st.isRecording
         if (!want) {
             if (live.isArmed.value) live.disarm()
             _state.update { it.copy(liveArmed = false) }
@@ -1233,10 +1234,15 @@ class CameraViewModel @Inject constructor(
                 if (w > 0 && h > 0) {
                     live.arm(w, h, targetFps)
                     _state.update { it.copy(liveArmed = live.isArmed.value) }
+                    if (!live.isArmed.value) {
+                        // 编码器初始化失败（部分低端机 HEVC/H264 组合问题）：明确提示，不再静默
+                        showMessage("实况初始化失败，已按普通照片拍摄")
+                    }
                     return@launch
                 }
                 delay(100)
             }
+            showMessage("实况初始化超时，已按普通照片拍摄")
         }
     }
 

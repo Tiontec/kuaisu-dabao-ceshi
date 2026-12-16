@@ -794,7 +794,8 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
         // COHESION.reachMax = 6 CSS px (bilalgursen/liquid-glass v3.2): crisp liquid bridge when controls touch.
         GLES30.glUniform1f(u["uMerge"], 6f * displayDensity)
         val tint = glassTint
-        GLES30.glUniform4f(u["uGlassTint"], tint.r, tint.g, tint.b, tint.amount * (1f - glassOpacity) + 0.10f)
+        GLES30.glUniform4f(u["uGlassTint"], tint.r, tint.g, tint.b, tint.amount)
+        GLES30.glUniform1f(u["uGlassOpacity"], glassOpacity)
         GLES30.glUniform1f(u["uReflectivity"], glassReflectivity)
         GLES30.glUniform1f(u["uDensity"], displayDensity)
         GLES30.glUniform1f(u["uAmbientDim"], 0.42f)

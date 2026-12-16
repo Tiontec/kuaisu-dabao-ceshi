@@ -35,6 +35,7 @@ in vec2 vUv;
 out vec4 fragColor;
 // 需求2（修订）：保留 uniform 兼容 Renderer 传参；当前恒为 1.0（Surface 不再半透明）
 uniform float uBgAlpha;
+uniform float uGlassOpacity;   // 液态玻璃透明度 0..1（低=实，高=透）
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
@@ -257,7 +258,9 @@ void main() {
                 glass *= dim3(1.0 - vec3(1.0, 1.0, 0.72) * top);
 
                 // Clean translucent glass tint so icons & labels always stay razor legible over bright scenes.
-                float tintAmt = uGlassTint.a * mix(0.92, 0.62, clamp((refl - 0.15) / 0.70, 0.0, 1.0));
+                // 透明度设置直接驱动玻璃的"实↔透"：低 → tint 重（实的深色玻璃）；高 → tint 轻（透出背后画面）
+                float opacityK = clamp(uGlassOpacity, 0.0, 1.0);
+                float tintAmt = uGlassTint.a * mix(0.92, 0.62, clamp((refl - 0.15) / 0.70, 0.0, 1.0)) * mix(1.55, 0.30, opacityK);
                 glass = mix(glass, uGlassTint.rgb, tintAmt);
 
                 // Multi-band inner shading (engine.ts lines 1480-1492): subtle optical wall thickness.

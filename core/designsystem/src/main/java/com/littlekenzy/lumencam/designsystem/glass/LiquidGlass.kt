@@ -404,6 +404,7 @@ fun Modifier.liquidGlass(
             val outline = shape.createOutline(size, layoutDirection, this)
             if (!overGpuGlass) {
                 // 液态玻璃透明度（设置项）：按系数调淡 fill，不改 DarkGlass 本体
+                val glassOpacity = com.littlekenzy.lumencam.designsystem.theme.LocalGlassOpacity.current
                 val fill = style.fill.copy(alpha = style.fill.alpha * glassOpacity)
                 drawOutline(outline, fill)
             }

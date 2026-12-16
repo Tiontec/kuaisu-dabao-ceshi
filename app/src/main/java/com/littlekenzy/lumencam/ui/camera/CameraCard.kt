@@ -123,10 +123,6 @@ import com.littlekenzy.lumencam.ui.camera.SpecPill
 import com.littlekenzy.lumencam.ui.camera.RoundGlassButton
 import com.littlekenzy.lumencam.ui.camera.ZoomTicksBar
 import com.littlekenzy.lumencam.ui.camera.QuickPanel
-import com.littlekenzy.lumencam.ui.camera.ModeHint
-import com.littlekenzy.lumencam.ui.camera.TopBar
-import com.littlekenzy.lumencam.ui.camera.BottomControls
-import com.littlekenzy.lumencam.ui.camera.FatalState
 import com.littlekenzy.lumencam.designsystem.glass.LiquidPicker
 import com.littlekenzy.lumencam.designsystem.theme.CameraGlassTheme
 import com.littlekenzy.lumencam.designsystem.theme.LumenColors

@@ -110,10 +110,6 @@ class CameraViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val profileRepo: DeviceProfileRepository,
     private val settingsRepo: SettingsRepository,
-
-    /** 设置流（公开给 UI：玻璃透明度等在主题层读取）。 */
-    val settings: StateFlow<AppSettings> = settingsRepo.settings
-        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings()),
     private val controllerFactory: CameraControllerFactory,
     pipelineFactory: CameraPipelineFactory,
     private val flags: FeatureFlags,
@@ -146,6 +142,10 @@ class CameraViewModel @Inject constructor(
     val exposure: StateFlow<ExposureInfo?> = _exposure.asStateFlow()
 
     private val _events = MutableSharedFlow<CameraEvent>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    /** 设置流（公开给 UI：玻璃透明度等在主题层读取）。 */
+    val settings: StateFlow<AppSettings> = settingsRepo.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
     val events: SharedFlow<CameraEvent> = _events
 
     private var controller: CameraController? = null

@@ -398,14 +398,15 @@ fun Modifier.liquidGlass(
         }
     }
 
+    // 液态玻璃透明度（设置项）：在 Composable 上下文读取，drawBehind 里只读捕获的值
+    val glassOpacityFactor = com.littlekenzy.lumencam.designsystem.theme.LocalGlassOpacity.current
     val base = this
         .clip(shape)
         .drawBehind {
             val outline = shape.createOutline(size, layoutDirection, this)
             if (!overGpuGlass) {
-                // 液态玻璃透明度（设置项）：按系数调淡 fill，不改 DarkGlass 本体
-                val glassOpacity = com.littlekenzy.lumencam.designsystem.theme.LocalGlassOpacity.current
-                val fill = style.fill.copy(alpha = style.fill.alpha * glassOpacity)
+                // 按系数调淡 fill，不改 DarkGlass 本体
+                val fill = style.fill.copy(alpha = style.fill.alpha * glassOpacityFactor)
                 drawOutline(outline, fill)
             }
             if (sheen != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -33,7 +33,7 @@ uniform float uTime;
 
 in vec2 vUv;
 out vec4 fragColor;
-// 需求2：取景框外背景为半透明（uBgAlpha < 1 时），Surface 需为 TRANSLUCENT 合成
+// 需求2（修订）：保留 uniform 兼容 Renderer 传参；当前恒为 1.0（Surface 不再半透明）
 uniform float uBgAlpha;
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
@@ -147,9 +147,9 @@ void main() {
             col = mix(col, col * 0.35, over * stripe);
         }
     } else {
-        // 需求2+融合：取景框外 = 5×5 高斯重度模糊 + 半透明（uBgAlpha 由 Renderer 传入）
-        float alpha = 0.55;
-        col = mix(vec3(0.0), ambientBlur(px) * uAmbientDim, alpha);
+        // 需求2（修订）：框外 = 5×5 高斯重度模糊的深色背景（Surface 不再半透明，
+        // 半透明窗口层会挡住整个预览——已回退；模糊+压暗保留"框内外有别"的观感）
+        col = ambientBlur(px) * uAmbientDim;
     }
 
     if (uRectCount > 0) {
@@ -316,9 +316,6 @@ void main() {
     }
 
     col = mix(col, vec3(0.0), uFlash);
-    // 需求2：取景框内必须完全不透明（alpha=1），只有框外的"黑边"用 uBgAlpha 半透明；
-    // premultiplied 合成（GL_ONE, GL_ONE_MINUS_SRC_ALPHA）要求 RGB 预乘 alpha。
-    float outAlpha = mix(1.0, uBgAlpha, 1.0 - p.z);
-    vec3 outCol = col * outAlpha;
-    fragColor = vec4(clamp(outCol, 0.0, 1.0), outAlpha);
+    // 需求2（修订）：Surface 回归不透明，全屏 alpha 恒为 1；框外观感由 ambientBlur 呈现。
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }

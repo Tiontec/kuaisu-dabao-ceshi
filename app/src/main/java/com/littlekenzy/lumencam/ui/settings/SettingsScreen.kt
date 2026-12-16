@@ -205,6 +205,11 @@ fun SettingsScreen(
                     subtitle = "玻璃面板的通透程度：越透明越能透出背后的画面",
                     leading = Icons.Rounded.Extension,
                 )
+                Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SegChip("低", s.glassOpacity < 0.5f, onClick = { vm.update { it.copy(glassOpacity = 0.35f) }; Unit })
+                    SegChip("中", s.glassOpacity >= 0.5f && s.glassOpacity < 0.85f, onClick = { vm.update { it.copy(glassOpacity = 0.62f) }; Unit })
+                    SegChip("高", s.glassOpacity >= 0.85f, onClick = { vm.update { it.copy(glassOpacity = 1.0f) }; Unit })
+                }
                 androidx.compose.material3.Slider(
                     value = s.glassOpacity,
                     onValueChange = { v -> vm.update { it.copy(glassOpacity = v.coerceIn(0f, 1f)) } },

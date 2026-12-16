@@ -798,10 +798,10 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
         GLES30.glUniform1f(u["uReflectivity"], glassReflectivity)
         GLES30.glUniform1f(u["uDensity"], displayDensity)
         GLES30.glUniform1f(u["uAmbientDim"], 0.42f)
-        // 需求2：取景框外"黑边"半透明（仅框外生效，框内由 shader 强制 alpha=1）
-        GLES30.glUniform1f(u["uBgAlpha"], 0.55f)
-        GLES30.glEnable(GLES30.GL_BLEND)
-        GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+        // 需求2（修订）：Surface 回归不透明层级后，框外用 shader 内的 ambientBlur 呈现
+        // 高模糊深色背景（不再做窗口级半透明——实机上会挡住整个预览）。
+        GLES30.glUniform1f(u["uBgAlpha"], 1.0f)
+        GLES30.glDisable(GLES30.GL_BLEND)
         GLES30.glUniform1f(u["uPeaking"], if (peaking && q.focusPeaking) 1f else 0f)
         GLES30.glUniform1f(u["uZebra"], if (zebra) 1f else 0f)
         GLES30.glUniform2f(u["uSceneTexel"], 1f / sceneW, 1f / sceneH)

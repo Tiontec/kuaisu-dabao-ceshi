@@ -74,7 +74,7 @@ fun SplashWaveOverlay(
                             onFinish()
                             (root.parent as? ViewGroup)?.removeView(root)
                         }
-                    }, 4500)
+                    }, 2600)
                     val onDone = Runnable {
                         onFinish()
                         (root.parent as? ViewGroup)?.removeView(root)
@@ -95,7 +95,7 @@ fun SplashWaveOverlay(
                             onFinish()
                             (root.parent as? ViewGroup)?.removeView(root)
                         }
-                    }, 4500)
+                    }, 2600)
                     val onDone = Runnable {
                         onFinish()
                         (root.parent as? ViewGroup)?.removeView(root)

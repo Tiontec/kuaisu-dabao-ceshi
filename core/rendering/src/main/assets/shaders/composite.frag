@@ -16,7 +16,7 @@ uniform sampler2D uScene;     // graded viewfinder (sharp)
 uniform sampler2D uBlur;      // downsampled + blurred viewfinder
 uniform vec2 uResolution;     // surface size in px
 uniform vec4 uPreviewRect;    // left, top, width, height in px (top-left origin)
-uniform vec4 uRects[10];      // glass boxes: left, top, width, height (px)
+uniform vec4 uRects[16];      // glass boxes: left, top, width, height (px)
 uniform float uRadii[10];     // corner radius per box (px)
 uniform int uRectCount;
 uniform float uRefraction;    // 0 = flat frosted glass (low tier), 1 = full Liquid Glass v3.2
@@ -48,7 +48,7 @@ float melt(float a, float b, float k) {
 
 float glassSdf(vec2 px) {
     float d = 1e5;
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 16; i++) {
         if (i >= uRectCount) break;
         vec4 r = uRects[i];
         vec2 half_ = r.zw * 0.5;
@@ -158,7 +158,7 @@ void main() {
         float bestD = 1e5;
         vec2 bestCenter = vec2(0.0);
         vec2 bestHalf = vec2(22.0);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 16; i++) {
             if (i >= uRectCount) break;
             vec4 r = uRects[i];
             vec2 half_ = r.zw * 0.5;

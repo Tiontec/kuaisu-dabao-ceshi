@@ -258,7 +258,9 @@ private fun CameraScreen(
     LaunchedEffect(registry) {
         vm.renderer.setGlassTint(GlassTint.DARK)
         snapshotFlow {
-            registry.regions.values.sortedBy { it.order }.take(10).map {
+            // 融合后主界面玻璃区域增多（顶栏4+胶囊+模式条+底栏3+卡片若干），上限扩到 16
+            //（shader uRects[16]、Renderer rectData/radiiData 已同步扩容）
+            registry.regions.values.sortedBy { it.order }.take(16).map {
                 GlassRegion(it.bounds.left, it.bounds.top, it.bounds.width, it.bounds.height, it.cornerRadiusPx)
             }
         }.collect { vm.onGlassRegions(it) }

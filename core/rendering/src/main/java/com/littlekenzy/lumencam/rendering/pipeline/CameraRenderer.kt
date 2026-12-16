@@ -186,8 +186,8 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     private val stab = FloatArray(3)
     private val stabB = FloatArray(3)
     private var rsActive = false
-    private val rectData = FloatArray(40)
-    private val radiiData = FloatArray(10)
+    private val rectData = FloatArray(64)
+    private val radiiData = FloatArray(16)
     private val histBuffer: ByteBuffer = ByteBuffer.allocateDirect(64 * 64 * 4).order(ByteOrder.nativeOrder())
 
     private val sinks = ArrayList<RenderSink>()
@@ -305,7 +305,7 @@ class CameraRenderer(private val context: Context) : PreviewTarget {
     }
 
     fun setGlassRegions(regions: List<GlassRegion>) {
-        val clamped = regions.take(10)
+        val clamped = regions.take(16)
         if (clamped == glassRegions) return
         glassRegions = clamped
         requestRender()

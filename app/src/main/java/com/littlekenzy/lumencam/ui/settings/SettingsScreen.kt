@@ -140,7 +140,13 @@ fun SettingsScreen(
         return
     }
     if (showDevicePage) {
-        DeviceCheckPage(profile = profile, tierScore = vm.tierScore, onBack = { showDevicePage = false })
+        DeviceCheckPage(
+            profile = profile,
+            tierScore = vm.tierScore,
+            currentOverride = s.tierOverride,
+            onTierOverride = { t -> vm.update { it.copy(tierOverride = t) } },
+            onBack = { showDevicePage = false },
+        )
         return
     }
 
@@ -601,7 +607,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SegChip(
+internal fun SegChip(
     text: String,
     selected: Boolean,
     modifier: Modifier = Modifier,

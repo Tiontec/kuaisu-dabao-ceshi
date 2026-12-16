@@ -49,6 +49,7 @@ import com.littlekenzy.lumencam.designsystem.components.GlassChip
 import com.littlekenzy.lumencam.designsystem.components.GlassIconButton
 import com.littlekenzy.lumencam.designsystem.theme.ChengyingUi
 import com.littlekenzy.lumencam.domain.model.DeviceProfile
+import com.littlekenzy.lumencam.domain.model.DeviceTier
 import com.littlekenzy.lumencam.feature.eraser.data.ModelCatalog
 import com.littlekenzy.lumencam.feature.eraser.data.ModelDownloadState
 
@@ -291,10 +292,23 @@ private fun AboutSection(title: String, body: () -> String) {
  * 设备与检测子页：画质档位说明 + 硬件规格。
  */
 @Composable
-fun DeviceCheckPage(profile: DeviceProfile?, tierScore: Int, onBack: () -> Unit) {
+fun DeviceCheckPage(
+    profile: DeviceProfile?,
+    tierScore: Int,
+    currentOverride: DeviceTier?,
+    onTierOverride: (DeviceTier?) -> Unit,
+    onBack: () -> Unit,
+) {
     SubPageScaffold(title = "设备与检测", onBack = onBack) {
         SettingsGroupCard {
             SettingsRow(title = "画质档位", subtitle = "按设备性能自动分配渲染质量；可手动覆盖")
+            // 液态玻璃的折射只在「中 / 高」档开启；「低」档是磨砂平板。手动选「高」即可强制开启折射。
+            Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegChip("自动", selected = currentOverride == null, onClick = { onTierOverride(null) })
+                SegChip("低", selected = currentOverride == DeviceTier.LOW, onClick = { onTierOverride(DeviceTier.LOW) })
+                SegChip("中", selected = currentOverride == DeviceTier.MID, onClick = { onTierOverride(DeviceTier.MID) })
+                SegChip("高", selected = currentOverride == DeviceTier.HIGH, onClick = { onTierOverride(DeviceTier.HIGH) })
+            }
             Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "当前评分 $tierScore/100",
